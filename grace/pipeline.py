@@ -180,8 +180,8 @@ class WindowPipeline:
         """img: (1, 3, H, W) CLIP-normalised (MMSeg data_preprocessor output).
 
         refine: True / False for all / none, a (N,) bool tensor over windows, or a callable
-        policy(base_logits=(N,Q,gh,gw), boxes=list) -> (N,) bool tensor. Policies see only the
-        cheap outputs, so skipped windows never touch the VFM.
+        policy(base_logits=(N,Q,gh,gw), boxes=list, pooled=(N,E), image_size=(H,W)) -> (N,) bool.
+        Policies see only the cheap outputs, so skipped windows never touch the VFM.
         """
         assert img.shape[0] == 1, "batch_size must be 1 (as in the baseline configs)"
         _, _, H, W = img.shape
@@ -207,7 +207,7 @@ class WindowPipeline:
         if isinstance(refine, bool):
             mask = (torch.ones if refine else torch.zeros)(len(boxes), dtype=torch.bool, device=img.device)
         elif callable(refine):
-            mask = refine(base_logits=base, boxes=boxes).to(img.device).bool()
+            mask = refine(base_logits=base, boxes=boxes, pooled=pooled, image_size=(H, W)).to(img.device).bool()
         else:
             mask = refine.to(img.device).bool()
         assert mask.shape == (len(boxes),)

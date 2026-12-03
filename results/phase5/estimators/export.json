@@ -1,0 +1,50 @@
+{
+ "coco": {
+  "est_val": {
+   "spearman": 0.3986,
+   "share@0.1": 0.266,
+   "share@0.2": 0.4455,
+   "share@0.3": 0.5781,
+   "share@0.5": 0.7595
+  },
+  "oracle_coco": {
+   "spearman": 0.4126,
+   "share@0.1": 0.2599,
+   "share@0.2": 0.4252,
+   "share@0.3": 0.568,
+   "share@0.5": 0.7637
+  },
+  "oracle_ade (cross-dataset)": {
+   "spearman": 0.0946,
+   "share@0.1": 0.1349,
+   "share@0.2": 0.2658,
+   "share@0.3": 0.3731,
+   "share@0.5": 0.5669
+  }
+ },
+ "ade": {
+  "oracle_ade (5-fold OOF)": {
+   "spearman": 0.293,
+   "share@0.1": 0.2267,
+   "share@0.2": 0.3823,
+   "share@0.3": 0.5266,
+   "share@0.5": 0.7575
+  }
+ },
+ "reference_ade": {
+  "entropy": {
+   "spearman": -0.0318,
+   "share@0.1": 0.0968,
+   "share@0.2": 0.1923,
+   "share@0.3": 0.2914,
+   "share@0.5": 0.4824
+  },
+  "oracle": {
+   "spearman": 1.0,
+   "share@0.1": 0.6076,
+   "share@0.2": 0.9069,
+   "share@0.3": 1.1027,
+   "share@0.5": 1.3164
+  }
+ }
+}

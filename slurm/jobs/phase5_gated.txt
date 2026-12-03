@@ -1,0 +1,30 @@
+# Phase 5 gated pipeline: one run per line. Run with
+#   GRACE_TIME=1 JOBS_FILE=phase5_gated.txt sbatch --constraint=V100 --array=0-26%6 slurm/phase2_reproduce.sbatch
+# benchmark val sets; estimator coco for COCO-Stuff, ade for ADE20K (+ coco on ADE20K = cross-dataset)
+--method grace --dataset coco_stuff --refine none --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase5/coco_stuff/none
+--method grace --dataset coco_stuff --refine all --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase5/coco_stuff/all
+--method grace --dataset coco_stuff --refine grace:coco:0.1 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase5/coco_stuff/grace_coco_0.1
+--method grace --dataset coco_stuff --refine grace:coco:0.2 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase5/coco_stuff/grace_coco_0.2
+--method grace --dataset coco_stuff --refine grace:coco:0.3 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase5/coco_stuff/grace_coco_0.3
+--method grace --dataset coco_stuff --refine grace:coco:0.5 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase5/coco_stuff/grace_coco_0.5
+--method grace --dataset coco_stuff --refine gentropy:coco:0.2 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase5/coco_stuff/gentropy_coco_0.2
+--method grace --dataset coco_stuff --refine gentropy:coco:0.3 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase5/coco_stuff/gentropy_coco_0.3
+--method grace --dataset coco_stuff --refine gentropy:coco:0.5 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase5/coco_stuff/gentropy_coco_0.5
+--method grace --dataset coco_stuff --refine grandom:0.2 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase5/coco_stuff/grandom_0.2
+--method grace --dataset coco_stuff --refine grandom:0.3 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase5/coco_stuff/grandom_0.3
+--method grace --dataset coco_stuff --refine grandom:0.5 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase5/coco_stuff/grandom_0.5
+--method grace --dataset ade20k --refine none --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase5/ade20k/none
+--method grace --dataset ade20k --refine all --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase5/ade20k/all
+--method grace --dataset ade20k --refine grace:ade:0.1 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase5/ade20k/grace_ade_0.1
+--method grace --dataset ade20k --refine grace:ade:0.2 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase5/ade20k/grace_ade_0.2
+--method grace --dataset ade20k --refine grace:ade:0.3 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase5/ade20k/grace_ade_0.3
+--method grace --dataset ade20k --refine grace:ade:0.5 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase5/ade20k/grace_ade_0.5
+--method grace --dataset ade20k --refine gentropy:ade:0.2 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase5/ade20k/gentropy_ade_0.2
+--method grace --dataset ade20k --refine gentropy:ade:0.3 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase5/ade20k/gentropy_ade_0.3
+--method grace --dataset ade20k --refine gentropy:ade:0.5 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase5/ade20k/gentropy_ade_0.5
+--method grace --dataset ade20k --refine grandom:0.2 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase5/ade20k/grandom_0.2
+--method grace --dataset ade20k --refine grandom:0.3 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase5/ade20k/grandom_0.3
+--method grace --dataset ade20k --refine grandom:0.5 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase5/ade20k/grandom_0.5
+--method grace --dataset ade20k --refine grace:coco:0.2 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase5/ade20k/grace_coco_0.2
+--method grace --dataset ade20k --refine grace:coco:0.3 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase5/ade20k/grace_coco_0.3
+--method grace --dataset ade20k --refine grace:coco:0.5 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase5/ade20k/grace_coco_0.5

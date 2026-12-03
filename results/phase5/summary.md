@@ -1,0 +1,29 @@
+| dataset | refine | rate | mIoU | share of gain | ms/img (mean) | vs all |
+|---|---|---|---|---|---|---|
+| ade20k | all | 1.000 | 20.17 | 1.00 | 191.6 | 1.00x |
+| ade20k | gentropy:ade:0.2 | 0.198 | 18.56 | 0.17 | 64.3 | 2.98x |
+| ade20k | gentropy:ade:0.3 | 0.298 | 18.78 | 0.29 | 81.1 | 2.36x |
+| ade20k | gentropy:ade:0.5 | 0.515 | 19.27 | 0.54 | 116.8 | 1.64x |
+| ade20k | grace:ade:0.1 | 0.088 | 18.66 | 0.23 | 48.6 | 3.94x |
+| ade20k | grace:ade:0.2 | 0.176 | 18.94 | 0.37 | 63.7 | 3.01x |
+| ade20k | grace:ade:0.3 | 0.273 | 19.20 | 0.50 | 79.8 | 2.40x |
+| ade20k | grace:ade:0.5 | 0.464 | 19.58 | 0.70 | 110.7 | 1.73x |
+| ade20k | grace:coco:0.2 | 0.001 | 18.22 | 0.00 | 32.6 | 5.88x |
+| ade20k | grace:coco:0.3 | 0.004 | 18.23 | 0.01 | 33.6 | 5.69x |
+| ade20k | grace:coco:0.5 | 0.032 | 18.28 | 0.03 | 38.4 | 4.99x |
+| ade20k | grandom:0.2 | 0.198 | 18.80 | 0.30 | 68.2 | 2.81x |
+| ade20k | grandom:0.3 | 0.296 | 19.07 | 0.44 | 84.4 | 2.27x |
+| ade20k | grandom:0.5 | 0.496 | 19.55 | 0.68 | 115.8 | 1.65x |
+| ade20k | none | 0.000 | 18.22 | 0.00 | 29.5 | 6.50x |
+| coco_stuff | all | 1.000 | 26.53 | 1.00 | 78.5 | 1.00x |
+| coco_stuff | gentropy:coco:0.2 | 0.194 | 23.90 | 0.13 | 27.9 | 2.81x |
+| coco_stuff | gentropy:coco:0.3 | 0.281 | 24.14 | 0.21 | 33.7 | 2.33x |
+| coco_stuff | gentropy:coco:0.5 | 0.465 | 24.72 | 0.40 | 45.8 | 1.72x |
+| coco_stuff | grace:coco:0.1 | 0.094 | 24.27 | 0.25 | 24.4 | 3.22x |
+| coco_stuff | grace:coco:0.2 | 0.183 | 24.72 | 0.40 | 30.4 | 2.59x |
+| coco_stuff | grace:coco:0.3 | 0.276 | 25.14 | 0.54 | 36.5 | 2.15x |
+| coco_stuff | grace:coco:0.5 | 0.479 | 25.81 | 0.76 | 49.7 | 1.58x |
+| coco_stuff | grandom:0.2 | 0.199 | 24.33 | 0.27 | 30.0 | 2.62x |
+| coco_stuff | grandom:0.3 | 0.294 | 24.66 | 0.38 | 36.6 | 2.15x |
+| coco_stuff | grandom:0.5 | 0.496 | 25.29 | 0.59 | 49.8 | 1.58x |
+| coco_stuff | none | 0.000 | 23.51 | 0.00 | 14.6 | 5.37x |

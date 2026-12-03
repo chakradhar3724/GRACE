@@ -54,6 +54,14 @@ def git_hash(path):
         return "unknown"
 
 
+def _ms_stats(ms):
+    if not ms:
+        return None
+    import numpy as np
+    ms = np.array(ms[5:] if len(ms) > 20 else ms)          # drop warm-up images
+    return {"median": round(float(np.median(ms)), 2), "mean": round(float(ms.mean()), 2), "n": int(len(ms))}
+
+
 def parse_args():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--method", required=True, choices=METHODS)
@@ -68,7 +76,8 @@ def parse_args():
     ap.add_argument("--prob-thd", type=float, help="override the config's background threshold")
     ap.add_argument("--limit", type=int, default=0, help="evaluate only the first N images (debug)")
     # GRACE
-    ap.add_argument("--refine", default="all", help="all | none | random:f | entropy:f | margin:f")
+    ap.add_argument("--refine", default="all",
+                    help="all | none | random:f | entropy:f | margin:f | grace:<est>:b | gentropy:<est>:b | grandom:b")
     ap.add_argument("--base-head", default="naclip", choices=["naclip", "vanilla"])
     ap.add_argument("--window-batch", type=int, default=32, help="windows per forward (0 = all)")
     # NACLIP
@@ -134,6 +143,9 @@ def main():
         "commits": {"grace": git_hash(REPO), repo_dir: git_hash(repo)},
         "gpu": torch.cuda.get_device_name(0) if torch.cuda.is_available() else "cpu",
         "limit": args.limit, "wall_seconds": round(wall, 1),
+        "forward_ms": _ms_stats(getattr(model, "forward_ms", [])),
+        "policy_ms": _ms_stats(getattr(getattr(model, "policy", None), "ms", [])),
+        "policy_threshold": getattr(getattr(model, "policy", None), "threshold", None),
         "slurm_job": os.environ.get("SLURM_JOB_ID"),
     }
     (out / "metrics.json").write_text(json.dumps(record, indent=2) + "\n")

@@ -10,6 +10,7 @@ Config (see configs/methods/grace.py):
 """
 import os
 import sys
+import time
 
 import torch
 import torch.nn as nn
@@ -36,7 +37,13 @@ class GraceSegmentation(ProxyCLIPSegmentation):
             self.clip, self.vfm, self.vfm_model, self.query_features, base_head=base_head,
             gaussian_std=gaussian_std, beta=self.beta, gamma=self.gamma,
             slide_crop=self.slide_crop, slide_stride=self.slide_stride, max_batch=max_window_batch)
+        if hasattr(self.policy, "bind"):
+            self.policy.bind(self.pipeline.text, self.query_idx, self.logit_scale)
         self.stats = {"images": 0, "windows": 0, "refined": 0}
+        # per-image GPU time of pipeline.forward (cheap path + decision + refinement + merge);
+        # synchronises once per image, so it is on only when GRACE_TIME=1
+        self.timing = os.environ.get("GRACE_TIME") == "1"
+        self.forward_ms = []
 
     def predict(self, inputs, data_samples):
         if data_samples is not None:
@@ -44,7 +51,13 @@ class GraceSegmentation(ProxyCLIPSegmentation):
         else:
             metas = [dict(ori_shape=inputs.shape[2:])] * inputs.shape[0]
         img = inputs[0].unsqueeze(0) if isinstance(inputs, list) else inputs
+        if self.timing:
+            torch.cuda.synchronize()
+            t0 = time.perf_counter()
         res = self.pipeline.forward(img, refine=self.policy)
+        if self.timing:
+            torch.cuda.synchronize()
+            self.forward_ms.append((time.perf_counter() - t0) * 1e3)
         self.stats["images"] += 1
         self.stats["windows"] += len(res.boxes)
         self.stats["refined"] += int(res.refined.sum())

@@ -1,13 +1,27 @@
 """Window-selection policies. Each sees only the cheap outputs and returns a (N,) bool mask.
 
 Spec strings (used in configs and on the command line):
-  all | none | random:<frac> | entropy:<frac> | margin:<frac>
-<frac> is the share of an image's windows to refine (rounded up, at least 1 if frac > 0).
-The learned GRACE estimator is added in Phase 4/5 with the same interface.
+  all | none                       refine every / no window
+  random:<f> | entropy:<f> | margin:<f>
+                                   per image: refine the top share f of that image's windows
+                                   (rounded up, at least 1 if f > 0)
+  grace:<est>:<b>                  Phase 5, learned estimator: refine a window when its predicted
+                                   gain is above the threshold that refines a share b of all
+                                   windows on the estimator's calibration set (global budget)
+  gentropy:<est>:<b>               same global threshold rule on the cheap-pass entropy
+  grandom:<b>                      each window independently with probability b
+<est> is coco | ade (results/phase5/estimators/grace_<est>.pt under $GRACE_ESTIMATORS,
+default $PROJ/results/phase5/estimators) or a path to such a file (estimator/export.py).
+Policies are called as policy(base_logits=, boxes=, pooled=, image_size=); the learned ones need
+bind(text, query_idx, logit_scale) once (GraceSegmentation does it).
 """
 import math
+import os
+import time
+from pathlib import Path
 
 import torch
+import torch.nn as nn
 
 
 def _topk_mask(score, frac):
@@ -30,18 +44,100 @@ def window_low_margin(base_logits, logit_scale=40.0):
     return -(top2[:, 0] - top2[:, 1]).mean((1, 2))   # higher = less confident
 
 
+def _estimator_path(est):
+    p = Path(est)
+    if p.suffix == ".pt":
+        return p
+    root = os.environ.get("GRACE_ESTIMATORS") or Path(os.environ.get("PROJ", ".")) / "results" / "phase5" / "estimators"
+    return Path(root) / f"grace_{est}.pt"
+
+
+class GlobalThresholdPolicy:
+    """Refine windows whose score is above a fixed threshold, chosen so that a share b of the
+    windows of the calibration set would be refined. kind = learned (GRACE MLP) or entropy."""
+
+    def __init__(self, est, budget, kind="learned"):
+        ck = torch.load(_estimator_path(est), map_location="cpu")
+        self.kind, self.budget, self.ck = kind, float(budget), ck
+        q = ck["calib"][kind]
+        self.threshold = float(torch.quantile(q, 1 - self.budget)) if 0 < self.budget < 1 else None
+        if kind == "learned":
+            L = ck["layers"]
+            self.net = nn.Sequential(nn.Linear(L[0], L[1]), nn.GELU(), nn.Dropout(0.2),
+                                     nn.Linear(L[1], L[2]), nn.GELU(), nn.Linear(L[2], 1)).eval()
+            self.net.load_state_dict(ck["state"])
+        self.bound = False
+        self.timing = os.environ.get("GRACE_TIME_POLICY") == "1"
+        self.ms = []
+        self.last_scores = None
+
+    def bind(self, text, query_idx, logit_scale):
+        self.text, self.query_idx, self.logit_scale = text, query_idx, float(logit_scale)
+        dev = text.device
+        if self.kind == "learned":
+            self.net = self.net.to(dev)
+            self.mu, self.sd = self.ck["mu"].float().to(dev), self.ck["sd"].float().to(dev)
+        self.bound = True
+        return self
+
+    @torch.no_grad()
+    def scores(self, base_logits, boxes, pooled, image_size):
+        from estimator.features import window_features, _class_probs, _entropy
+        if self.kind == "entropy":
+            p, _ = _class_probs(base_logits, self.logit_scale, self.query_idx)
+            return _entropy(p).flatten(1).mean(1)
+        H, W = image_size
+        f, emb = window_features(base_logits, pooled, self.text, self.query_idx, boxes, H, W, self.logit_scale)
+        X = torch.cat([torch.stack([f[k] for k in self.ck["scalar_names"]], 1), emb], 1)
+        return self.net((X - self.mu) / self.sd).squeeze(1)
+
+    def __call__(self, base_logits, boxes, pooled=None, image_size=None, **_):
+        assert self.bound, "call bind(text, query_idx, logit_scale) first"
+        if self.timing:
+            torch.cuda.synchronize()
+            t0 = time.perf_counter()
+        n = len(boxes)
+        if self.budget <= 0:
+            mask = torch.zeros(n, dtype=torch.bool, device=base_logits.device)
+        elif self.budget >= 1:
+            mask = torch.ones(n, dtype=torch.bool, device=base_logits.device)
+        else:
+            s = self.scores(base_logits, boxes, pooled, image_size)
+            self.last_scores = s
+            mask = s > self.threshold
+        if self.timing:
+            torch.cuda.synchronize()
+            self.ms.append((time.perf_counter() - t0) * 1e3)
+        return mask
+
+
+class BernoulliPolicy:
+    def __init__(self, budget, seed=0):
+        self.budget, self.gen = float(budget), torch.Generator().manual_seed(seed)
+
+    def __call__(self, base_logits, boxes, **_):
+        return torch.rand(len(boxes), generator=self.gen) < self.budget
+
+
 def make_policy(spec, logit_scale=40.0, seed=0):
     if spec in (True, "all"):
         return True
     if spec in (False, None, "none"):
         return False
-    name, frac = spec.split(":")
+    parts = spec.split(":")
+    if parts[0] == "grace":
+        return GlobalThresholdPolicy(parts[1], parts[2], "learned")
+    if parts[0] == "gentropy":
+        return GlobalThresholdPolicy(parts[1], parts[2], "entropy")
+    if parts[0] == "grandom":
+        return BernoulliPolicy(parts[1], seed)
+    name, frac = parts
     frac = float(frac)
     if name == "random":
         gen = torch.Generator().manual_seed(seed)
-        return lambda base_logits, boxes: _topk_mask(torch.rand(len(boxes), generator=gen), frac)
+        return lambda base_logits, boxes, **_: _topk_mask(torch.rand(len(boxes), generator=gen), frac)
     if name == "entropy":
-        return lambda base_logits, boxes: _topk_mask(window_entropy(base_logits, logit_scale), frac)
+        return lambda base_logits, boxes, **_: _topk_mask(window_entropy(base_logits, logit_scale), frac)
     if name == "margin":
-        return lambda base_logits, boxes: _topk_mask(window_low_margin(base_logits, logit_scale), frac)
+        return lambda base_logits, boxes, **_: _topk_mask(window_low_margin(base_logits, logit_scale), frac)
     raise ValueError(f"unknown refine policy {spec!r}")

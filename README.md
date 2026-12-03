@@ -42,7 +42,7 @@ grace/
 | 2 Baselines | 4–6 | `baselines/`, `grace/`, `eval/` | done 2026-12-02 on all 8 sets: ProxyCLIP/NACLIP reproduced; refine=all = ProxyCLIP exactly; see `docs/Phase0-3_Complete_Report.pdf` |
 | 3 Oracle study + gate | 7–10 | `gain_logging/`, `analysis/` | done 2026-12-02: GO on COCO-Stuff and ADE20K (oracle keeps 80% of gain at 30% / 20% of windows; entropy ≈ random). Report: `docs/Phase3_Feasibility_Report.pdf`; see `docs/run_log.md`, `analysis/figures/phase3_*` |
 | 4 Estimator | 11–13 | `estimator/` | first version 2026-12-02: GBT+embeddings keeps 53% of gain at 30% of windows on held-out COCO-Stuff (random 37%, entropy 29%, oracle 86%); on ADE20K needs ADE training images (800 images: 51% vs random 40%); features now 3 ms/image (0.4–1.4 ms/window) vs 22–24 ms to refine one window. See `docs/run_log.md`, `analysis/figures/phase4_*` |
-| 5 Gated pipeline | 14–16 | `gating/` | to do |
+| 5 Gated pipeline | 14–16 | `grace/policies.py`, `estimator/export.py` | done 2026-12-03 (full val, V100): learned gate at ~28% of windows keeps 54% of the refine-all gain on COCO-Stuff (random 38%, entropy 21%) at 2.15x faster than refine-all, and 50% on ADE20K with the ADE estimator (random 44%) at 2.4x faster. The COCO estimator's threshold does not carry over to ADE20K (refines <4% of windows). See `docs/run_log.md`, `analysis/figures/phase5_*` |
 | 6 Evaluation | 17–21 | `eval/`, `slurm/` | to do |
 | 7 Delivery | 22–26 | `docs/` | to do |
 

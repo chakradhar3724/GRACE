@@ -262,3 +262,38 @@ the estimator beats random by +11 points of gain share at 30 % (real mIoU), and 
 So the estimator is per-dataset: GRACE needs a small labelled calibration set from the target domain (or more ADE
 training images; raw ADE20K was deleted from $DATA to save space, re-download ~1 GB needed).
 Also: bench job 26987499 shows FAILED only because Python segfaulted at exit after writing its results.
+
+## Phase 5: gated pipeline, full val (2026-12-03)
+
+Array job 26987756 (27 runs, all V100-PCIE-32GB, `GRACE_TIME=1`, `slurm/jobs/phase5_gated.txt`). Policies:
+`grace:<est>:<b>` = MLP estimator (`estimator/export.py`, no disagree_merged), one global threshold at the
+(1-b) quantile of its calibration scores; `gentropy` = same with cheap-pass entropy; `grandom` = Bernoulli(b).
+Estimators: grace_coco.pt (trained estimator_train, calibrated estimator_val); grace_ade.pt (1,000 oracle_ade20k
+train images, calibrated on 5-fold out-of-fold scores). Live policy scores match offline features (max diff 5e-4,
+same decisions). none/all reproduce Phase 2 (COCO-Stuff 23.51/26.53, ADE20K 18.22/20.17).
+Time = mean synced forward ms per image (first 5 images dropped), includes features + estimator.
+
+| dataset | policy | rate | mIoU | share of gain | ms/img | vs all |
+|---|---|---|---|---|---|---|
+| COCO-Stuff | none / all | 0 / 1 | 23.51 / 26.53 | 0 / 1 | 14.6 / 78.5 | |
+| COCO-Stuff | GRACE b=0.1 / 0.2 / 0.3 / 0.5 | 0.09 / 0.18 / 0.28 / 0.48 | 24.27 / 24.72 / 25.14 / 25.81 | 0.25 / 0.40 / 0.54 / 0.76 | 24.4 / 30.4 / 36.5 / 49.7 | 3.2x / 2.6x / 2.15x / 1.6x |
+| COCO-Stuff | random b=0.2 / 0.3 / 0.5 | 0.20 / 0.29 / 0.50 | 24.33 / 24.66 / 25.29 | 0.27 / 0.38 / 0.59 | 30.0 / 36.6 / 49.8 | |
+| COCO-Stuff | entropy b=0.2 / 0.3 / 0.5 | 0.19 / 0.28 / 0.47 | 23.90 / 24.14 / 24.72 | 0.13 / 0.21 / 0.40 | 27.9 / 33.7 / 45.8 | |
+| ADE20K | none / all | 0 / 1 | 18.22 / 20.17 | 0 / 1 | 29.5 / 191.6 | |
+| ADE20K | GRACE (ADE est.) b=0.1 / 0.2 / 0.3 / 0.5 | 0.09 / 0.18 / 0.27 / 0.46 | 18.66 / 18.94 / 19.20 / 19.58 | 0.23 / 0.37 / 0.50 / 0.70 | 48.6 / 63.7 / 79.8 / 110.7 | 3.9x / 3.0x / 2.4x / 1.7x |
+| ADE20K | random b=0.2 / 0.3 / 0.5 | 0.20 / 0.30 / 0.50 | 18.80 / 19.07 / 19.55 | 0.30 / 0.44 / 0.68 | 68.2 / 84.4 / 115.8 | |
+| ADE20K | entropy b=0.2 / 0.3 / 0.5 | 0.20 / 0.30 / 0.52 | 18.56 / 18.78 / 19.27 | 0.17 / 0.29 / 0.54 | 64.3 / 81.1 / 116.8 | |
+| ADE20K | GRACE (COCO est.) b=0.2 / 0.3 / 0.5 | 0.001 / 0.004 / 0.03 | 18.22 / 18.23 / 18.28 | 0.00 / 0.01 / 0.03 | 32.6 / 33.6 / 38.4 | |
+
+Reading:
+- The offline Phase 4 curves hold end to end: COCO-Stuff GRACE keeps 54% of the gain at 28% of windows (Phase 4
+  predicted 53% at 30%); ADE20K 50% at 27% (Phase 4: 51%).
+- At equal time GRACE is above random and entropy on both sets (figures). Gate overhead is negligible: GRACE and
+  random cost the same ms at the same refine rate.
+- Realised refine rate is a little below the budget (0.28 for b=0.3): val scores sit slightly lower than the
+  calibration set. Fine for a budget, but a per-image top-k policy would hit it exactly.
+- The COCO estimator's global threshold is far too high for ADE20K, so it barely refines (consistent with Phase 4:
+  the estimator is per-dataset and its calibration too).
+- ADE20K margin over random is small (+6 points at 30%); more ADE training images is the lever (curve still rising).
+- Median ms is step-shaped (windows refined in batches of 32), so use the mean.
+Files: results/phase5/summary.{csv,md}, results/phase5/runs/*/*/metrics.json, analysis/phase5_plots.py.
