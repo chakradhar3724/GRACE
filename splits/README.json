@@ -1,0 +1,23 @@
+{
+  "seed": 2026,
+  "coco_stuff_train_pool": 118287,
+  "ade20k_train_pool": 20210,
+  "files": {
+    "oracle_coco_stuff.txt": {
+      "n": 1000,
+      "sha1_10": "4a0e853cd5"
+    },
+    "oracle_ade20k.txt": {
+      "n": 1000,
+      "sha1_10": "f92fecd8b2"
+    },
+    "estimator_train.txt": {
+      "n": 19000,
+      "sha1_10": "c8b477b93e"
+    },
+    "estimator_val.txt": {
+      "n": 1000,
+      "sha1_10": "d6f71dabf2"
+    }
+  }
+}

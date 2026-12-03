@@ -1,0 +1,140 @@
+{
+ "coco_only/full": {
+  "oracle_coco": {
+   "rho": 0.443,
+   "share@0.1": 0.2729,
+   "share@0.2": 0.4585,
+   "share@0.3": 0.585
+  },
+  "oracle_ade": {
+   "rho": 0.133,
+   "share@0.1": 0.1652,
+   "share@0.2": 0.2745,
+   "share@0.3": 0.3873
+  }
+ },
+ "coco_only/no_text": {
+  "oracle_coco": {
+   "rho": 0.409,
+   "share@0.1": 0.2582,
+   "share@0.2": 0.4334,
+   "share@0.3": 0.5496
+  },
+  "oracle_ade": {
+   "rho": 0.14,
+   "share@0.1": 0.1664,
+   "share@0.2": 0.2904,
+   "share@0.3": 0.4036
+  }
+ },
+ "coco_only/no_pooled": {
+  "oracle_coco": {
+   "rho": 0.438,
+   "share@0.1": 0.2674,
+   "share@0.2": 0.441,
+   "share@0.3": 0.5688
+  },
+  "oracle_ade": {
+   "rho": 0.071,
+   "share@0.1": 0.1357,
+   "share@0.2": 0.2404,
+   "share@0.3": 0.3445
+  }
+ },
+ "coco_only/scalars": {
+  "oracle_coco": {
+   "rho": 0.287,
+   "share@0.1": 0.2375,
+   "share@0.2": 0.3784,
+   "share@0.3": 0.5097
+  },
+  "oracle_ade": {
+   "rho": 0.016,
+   "share@0.1": 0.1003,
+   "share@0.2": 0.1957,
+   "share@0.3": 0.294
+  }
+ },
+ "coco_only/scalars+imgz": {
+  "oracle_coco": {
+   "rho": 0.272,
+   "share@0.1": 0.2271,
+   "share@0.2": 0.3922,
+   "share@0.3": 0.4952
+  },
+  "oracle_ade": {
+   "rho": 0.023,
+   "share@0.1": 0.0964,
+   "share@0.2": 0.2078,
+   "share@0.3": 0.3082
+  }
+ },
+ "coco+ade_w1/full": {
+  "oracle_ade_5fold": {
+   "rho": 0.222,
+   "share@0.1": 0.1935,
+   "share@0.2": 0.3605,
+   "share@0.3": 0.4926
+  }
+ },
+ "coco+ade_w4/full": {
+  "oracle_ade_5fold": {
+   "rho": 0.28,
+   "share@0.1": 0.223,
+   "share@0.2": 0.3909,
+   "share@0.3": 0.5378
+  }
+ },
+ "ade_only/full": {
+  "oracle_ade_5fold": {
+   "rho": 0.319,
+   "share@0.1": 0.2567,
+   "share@0.2": 0.4112,
+   "share@0.3": 0.556
+  }
+ },
+ "coco+ade_w1/scalars+imgz": {
+  "oracle_ade_5fold": {
+   "rho": 0.098,
+   "share@0.1": 0.1132,
+   "share@0.2": 0.2289,
+   "share@0.3": 0.3512
+  }
+ },
+ "coco+ade_w4/scalars+imgz": {
+  "oracle_ade_5fold": {
+   "rho": 0.166,
+   "share@0.1": 0.1599,
+   "share@0.2": 0.294,
+   "share@0.3": 0.4351
+  }
+ },
+ "ade_only/scalars+imgz": {
+  "oracle_ade_5fold": {
+   "rho": 0.218,
+   "share@0.1": 0.2078,
+   "share@0.2": 0.3638,
+   "share@0.3": 0.4777
+  }
+ },
+ "reference": {
+  "entropy": {
+   "rho": -0.032,
+   "share@0.1": 0.0968,
+   "share@0.2": 0.1923,
+   "share@0.3": 0.2914
+  },
+  "oracle": {
+   "rho": 1.0,
+   "share@0.1": 0.6076,
+   "share@0.2": 0.9069,
+   "share@0.3": 1.1027
+  },
+  "random": {
+   "rho": 0.0,
+   "share@0.1": 0.0975,
+   "share@0.2": 0.2035,
+   "share@0.3": 0.2974
+  }
+ }
+}

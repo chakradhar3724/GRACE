@@ -1,0 +1,32 @@
+# One job per line: arguments for eval/run_eval.py. Lines starting with # are skipped.
+# Official ProxyCLIP (DINO B/8, paper main setting) on all 7 non-Cityscapes benchmarks
+--method proxyclip --dataset voc21
+--method proxyclip --dataset context60
+--method proxyclip --dataset ade20k
+--method proxyclip --dataset coco_stuff
+--method proxyclip --dataset voc20
+--method proxyclip --dataset context59
+--method proxyclip --dataset coco_object
+# Official NACLIP, no PAMR (paper's Post ✗ row), ProxyCLIP data pipeline
+--method naclip --dataset voc21 --pamr off
+--method naclip --dataset context60 --pamr off
+--method naclip --dataset ade20k --pamr off
+--method naclip --dataset coco_stuff --pamr off
+# Shared pipeline mask checks (all = ProxyCLIP, none = NACLIP head under ProxyCLIP protocol)
+--method grace --dataset voc21 --refine all --tag all
+--method grace --dataset voc21 --refine none --tag none
+--method grace --dataset context60 --refine all --tag all
+--method grace --dataset context60 --refine none --tag none
+--method grace --dataset ade20k --refine all --tag all
+--method grace --dataset ade20k --refine none --tag none
+--method grace --dataset coco_stuff --refine all --tag all
+--method grace --dataset coco_stuff --refine none --tag none
+# SCLIP (CLIP-DINOiser runs from its own env, see baselines/README.md)
+--method sclip --dataset voc21
+--method sclip --dataset context60
+--method sclip --dataset ade20k
+# Cityscapes (cityscapes_val.tar packed 2026-12-02)
+--method proxyclip --dataset cityscapes
+--method naclip --dataset cityscapes --pamr off
+--method grace --dataset cityscapes --refine all --tag all
+--method grace --dataset cityscapes --refine none --tag none

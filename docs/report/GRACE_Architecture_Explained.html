@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>How GRACE works — architecture compared with ProxyCLIP, NACLIP, SCLIP and CLIP-DINOiser</title>
+<style>
+  @page { size: Letter; margin: 16mm 15mm 16mm 15mm; }
+  :root { --ink:#1b1f24; --muted:#5b6470; --rule:#d9dde3; --ok:#1a7f37; --warn:#9a6700; --bad:#cf222e; --accent:#0b5cad; --soft:#f4f6f8; }
+  * { box-sizing: border-box; }
+  body { font: 10.2pt/1.45 -apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif; color: var(--ink); margin: 0; }
+  h1 { font-size: 21pt; margin: 0 0 2mm; letter-spacing: -0.2px; }
+  h2 { font-size: 13.5pt; margin: 7mm 0 2.5mm; padding-bottom: 1.2mm; border-bottom: 1.5px solid var(--ink); break-after: avoid; }
+  h3 { font-size: 11pt; margin: 4.5mm 0 1.5mm; break-after: avoid; }
+  p { margin: 0 0 2.2mm; }
+  .sub { color: var(--muted); font-size: 10pt; margin-bottom: 5mm; }
+  .tldr { background: var(--soft); border-left: 3px solid var(--accent); padding: 3mm 4mm; margin: 3mm 0 2mm; }
+  .tldr ul { margin: 1mm 0 0; padding-left: 5mm; }
+  .tldr li { margin: 0.8mm 0; }
+  .remember { border: 1.5px solid var(--warn); background: #fff8e6; padding: 3mm 4mm; margin: 2mm 0 3mm; }
+  table { border-collapse: collapse; width: 100%; margin: 2mm 0 3mm; font-size: 8.9pt; break-inside: avoid; }
+  th, td { border-bottom: 1px solid var(--rule); padding: 1.3mm 1.6mm; text-align: left; vertical-align: top; }
+  th { background: var(--soft); font-weight: 600; }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ok { color: var(--ok); font-weight: 600; }
+  .warn { color: var(--warn); font-weight: 600; }
+  .bad { color: var(--bad); font-weight: 600; }
+  code { font: 8.6pt/1.3 "SF Mono", Menlo, Consolas, monospace; background: var(--soft); padding: 0 1mm; border-radius: 2px; }
+  pre { font: 8.2pt/1.35 "SF Mono", Menlo, Consolas, monospace; background: var(--soft); padding: 2.5mm 3mm; margin: 1.5mm 0 3mm; white-space: pre-wrap; break-inside: avoid; }
+  .small { font-size: 8.6pt; color: var(--muted); }
+  .timeline td:first-child { white-space: nowrap; color: var(--muted); width: 22mm; }
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2mm; margin: 2mm 0; break-inside: avoid; }
+  .grid figure { margin: 0; }
+  .grid img { width: 100%; height: 30mm; object-fit: cover; border: 1px solid var(--rule); }
+  .grid figcaption { font-size: 8pt; color: var(--muted); text-align: center; }
+  .pb { break-before: page; }
+  ol, ul { margin: 1mm 0 2.5mm; padding-left: 5.5mm; }
+  li { margin: 0.7mm 0; }
+  .kpi { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2.5mm; margin: 3mm 0; }
+  .kpi div { border: 1px solid var(--rule); padding: 2.5mm; }
+  .kpi b { display: block; font-size: 15pt; }
+  .kpi span { font-size: 8.4pt; color: var(--muted); }
+  .two { display: grid; grid-template-columns: 1.15fr 1fr; gap: 4mm; }
+  .two pre { font-size: 7.4pt; white-space: pre; overflow: hidden; }
+  .figs { display:grid; grid-template-columns: 1fr 1fr; gap: 3mm; margin: 2mm 0; break-inside: avoid; }
+  .figs img { width:100%; border:1px solid var(--rule); }
+  figure { margin:0; break-inside: avoid; }
+  figcaption { font-size: 8.2pt; color: var(--muted); margin-top: 1mm; }
+  .ex { display:grid; grid-template-columns:1fr 1fr; gap:2mm 4mm; }
+  .ex > div { break-inside: avoid; }
+  .ex img { width:100%; border:1px solid var(--rule); }
+  .verdict { border:2px solid var(--ok); background:#eef8f0; padding:3mm 4mm; margin:3mm 0; }
+  .figs.sm img { width:78%; }
+  .keep { break-inside: avoid; }
+  svg text { font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; }
+  .diagram { border:1px solid var(--rule); padding:2mm; margin:2mm 0 3mm; break-inside: avoid; }
+  .diagram svg { width:100%; height:auto; display:block; }
+  .cards { display:grid; grid-template-columns: 1fr 1fr; gap: 3mm; margin: 2mm 0 3mm; }
+  .card { border:1px solid var(--rule); padding: 2.5mm 3mm; break-inside: avoid; }
+  .card h4 { margin: 0 0 1mm; font-size: 10.5pt; }
+  .card .tag { font-size: 8pt; color: var(--muted); margin-bottom: 1.2mm; }
+  .card p { font-size: 9pt; margin: 0 0 1mm; }
+  .eq { font: 9pt "SF Mono", Menlo, monospace; background: var(--soft); padding: 1mm 2mm; display:block; margin: 1mm 0; }
+</style>
+</head>
+<body>
+<h1>How GRACE works</h1>
+<div class="sub">A short guide to the architecture, compared with the models used in the project: CLIP, NACLIP, SCLIP, ProxyCLIP and CLIP-DINOiser · 2 December 2026 · all details are taken from the project code (<code>grace/</code>) and the pinned baseline code</div>
+
+<div class="tldr"><b>In one paragraph.</b> All of these methods do <i>training-free open-vocabulary segmentation</i>: they label each pixel with one of a list of class names, using CLIP, which was trained to match whole images with captions. Plain CLIP gives noisy maps. NACLIP and SCLIP fix part of the problem by changing CLIP's <b>last attention layer</b>, and they cost almost nothing extra. ProxyCLIP fixes more of it by also running a second model, <b>DINO</b>, which knows which pixels belong together. But it does this on every window of every image, and DINO is about 84 % of the total compute. <b>GRACE</b> runs the cheap path (CLIP with a NACLIP-style last layer) everywhere. A small <b>benefit estimator</b> then looks at that cheap result and predicts, window by window, how much the expensive ProxyCLIP refinement would help. DINO runs only on the windows where it is worth it.</div>
+
+<h2>1. The shared starting point: CLIP for segmentation</h2>
+<p>CLIP has two encoders: an <b>image encoder</b> (here a ViT-B/16 vision transformer, which cuts the image into 16×16-pixel patches) and a <b>text encoder</b>. To segment, every class name ("sky", "person", "grass", …) is turned into a text embedding, using several prompt templates such as "a photo of a {}". Each image <b>patch</b> also gets an embedding, and each patch is labelled with the class whose text embedding is most similar (cosine similarity).</p>
+<p><b>Why plain CLIP is noisy.</b> CLIP was trained to match the <i>whole</i> image to a caption. In its last layer, every patch attends to the same few "global" patches, so patch features carry image-level meaning rather than <i>local</i> meaning. The resulting maps are speckled. Every method below changes <b>only the last transformer block</b> to make patch features more local. Blocks 1 to 11 of the 12 stay exactly as in CLIP.</p>
+<p><b>Sliding windows.</b> All methods in this project use the same protocol:
+<ul>
+<li>The image is resized so its short side is 336 px (448 px for ADE20K).</li>
+<li>It is cut into 336×336 windows with a stride of 112 px. A COCO image gives about 2–3 windows; an ADE20K image gives about 8.</li>
+<li>Each window becomes a 21×21 grid of CLIP patches, which is scored against all class texts.</li>
+<li>The per-window score maps are upsampled, averaged where windows overlap, and resized to the original image.</li>
+<li>Each pixel takes the class with the highest score. The scores are multiplied by 40 before the softmax.</li>
+</ul></p>
+
+<h2>2. The models, one at a time</h2>
+<p>The difference between the methods is only in <b>how the last block's attention decides which patches to mix together</b>. In standard attention, each patch builds its new feature as a weighted average of the other patches' <i>value</i> vectors (v). The weights come from comparing <i>query</i> (q) and <i>key</i> (k) vectors.</p>
+
+<div class="cards">
+<div class="card"><h4>CLIP (vanilla)</h4><div class="tag">baseline idea · no extra cost · not used as a method here</div>
+<p>Attention weights = softmax(q·kᵀ). Patches end up attending to a few global tokens, so the features lose locality.</p>
+<span class="eq">w = softmax(q kᵀ / √d)</span></div>
+
+<div class="card"><h4>SCLIP</h4><div class="tag">training-free · CLIP only · ~same cost as CLIP</div>
+<p><b>Correlative self-attention:</b> a patch attends to patches that look like <i>itself</i> (query to query, key to key), rather than query to key. This keeps features local. The last block is also "reduced": attention only, with no residual and no MLP.</p>
+<span class="eq">w = softmax(q qᵀ) + softmax(k kᵀ)</span></div>
+
+<div class="card"><h4>NACLIP</h4><div class="tag">training-free · CLIP only · ~same cost as CLIP · <b>GRACE's cheap head</b></div>
+<p><b>Neighbourhood-aware attention:</b> key-to-key similarity plus a <b>Gaussian spatial prior</b> (σ = 5 patches), so nearby patches get extra weight. The last block is reduced in the same way. In this project it runs inside ProxyCLIP's protocol, which is why GRACE's "refine none" score is not exactly official NACLIP.</p>
+<span class="eq">w = softmax(k kᵀ / √d + Gaussian(distance))</span></div>
+
+<div class="card"><h4>ProxyCLIP</h4><div class="tag">training-free · CLIP + DINO ViT-B/8 · ~6× the FLOPs of the CLIP-only path</div>
+<p><b>Proxy attention:</b> the attention weights come from a <b>different model</b>. DINO's patch features are very good at showing which pixels belong to the same object. ProxyCLIP computes the cosine similarity between DINO patches, centres and sharpens it (β = 1.2, γ = 3.0), and drops negative values. It then uses the result to mix CLIP's value vectors. DINO B/8 also has a finer grid: 42×42 instead of 21×21.</p>
+<span class="eq">w = softmax(γ·(cos(dᵢ,dⱼ) − β·mean)), negatives set to −∞</span></div>
+
+<div class="card"><h4>CLIP-DINOiser</h4><div class="tag">trained (light) · CLIP only at test time · cloned, not yet run</div>
+<p>It learns DINO's "which patches belong together" information from CLIP features, using two small convolutional layers trained once. At test time it runs CLIP only, plus those layers, and no DINO. This is the strongest <i>efficiency</i> competitor: it gets some of DINO's benefit without ever running DINO.</p></div>
+
+<div class="card"><h4>GRACE (ours)</h4><div class="tag">training-free segmenter + one small trained estimator · CLIP everywhere, DINO only where it helps</div>
+<p>It uses the NACLIP head as the cheap path on <i>every</i> window and the ProxyCLIP head as the expensive path on <i>selected</i> windows. Both heads share CLIP blocks 1–11, so they are computed once. A benefit estimator decides which windows to refine. If every window is refined, GRACE <b>is</b> ProxyCLIP: Phase 2 showed the same mIoU to 2 decimals.</p></div>
+</div>
+
+<h2>3. GRACE, step by step</h2>
+<div class="diagram">
+<svg viewBox="0 0 760 330" xmlns="http://www.w3.org/2000/svg">
+ <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5b6470"/></marker></defs>
+ <g font-size="11" fill="#1b1f24">
+ <!-- input -->
+ <rect x="10" y="120" width="88" height="56" rx="4" fill="#f4f6f8" stroke="#5b6470"/>
+ <text x="54" y="143" text-anchor="middle" font-weight="600">Image</text><text x="54" y="159" text-anchor="middle" font-size="9.5">resize, cut into</text><text x="54" y="170" text-anchor="middle" font-size="9.5">336×336 windows</text>
+ <!-- trunk -->
+ <rect x="122" y="120" width="104" height="56" rx="4" fill="#eaf2fb" stroke="#0b5cad"/>
+ <text x="174" y="143" text-anchor="middle" font-weight="600">CLIP blocks 1–11</text><text x="174" y="159" text-anchor="middle" font-size="9.5">ViT-B/16, all windows,</text><text x="174" y="170" text-anchor="middle" font-size="9.5">computed once (shared)</text>
+ <!-- cheap head -->
+ <rect x="250" y="40" width="118" height="56" rx="4" fill="#eaf2fb" stroke="#0b5cad"/>
+ <text x="309" y="62" text-anchor="middle" font-weight="600">Cheap head</text><text x="309" y="77" text-anchor="middle" font-size="9.5">NACLIP attention</text><text x="309" y="88" text-anchor="middle" font-size="9.5">→ 21×21 class scores</text>
+ <!-- estimator -->
+ <rect x="392" y="40" width="128" height="56" rx="4" fill="#fff8e6" stroke="#9a6700"/>
+ <text x="456" y="62" text-anchor="middle" font-weight="600">Benefit estimator</text><text x="456" y="77" text-anchor="middle" font-size="9.5">features → predicted gain</text><text x="456" y="88" text-anchor="middle" font-size="9.5">per window (Phase 4)</text>
+ <!-- policy -->
+ <rect x="544" y="40" width="100" height="56" rx="4" fill="#fff8e6" stroke="#9a6700"/>
+ <text x="594" y="62" text-anchor="middle" font-weight="600">Select</text><text x="594" y="77" text-anchor="middle" font-size="9.5">top windows by</text><text x="594" y="88" text-anchor="middle" font-size="9.5">budget or threshold</text>
+ <!-- expensive -->
+ <rect x="392" y="200" width="252" height="62" rx="4" fill="#eef8f0" stroke="#1a7f37"/>
+ <text x="518" y="221" text-anchor="middle" font-weight="600">Expensive head (only selected windows)</text>
+ <text x="518" y="237" text-anchor="middle" font-size="9.5">DINO ViT-B/8 forward pass → 42×42 patch similarities</text>
+ <text x="518" y="250" text-anchor="middle" font-size="9.5">→ ProxyCLIP proxy attention on CLIP values → 42×42 scores</text>
+ <!-- merge -->
+ <rect x="668" y="120" width="84" height="56" rx="4" fill="#f4f6f8" stroke="#5b6470"/>
+ <text x="710" y="143" text-anchor="middle" font-weight="600">Merge</text><text x="710" y="159" text-anchor="middle" font-size="9.5">upsample, average</text><text x="710" y="170" text-anchor="middle" font-size="9.5">overlaps, argmax</text>
+ <!-- arrows -->
+ <g stroke="#5b6470" stroke-width="1.3" fill="none" marker-end="url(#ar)">
+  <path d="M98,148 L120,148"/>
+  <path d="M226,140 C238,120 238,68 248,68"/>
+  <path d="M368,68 L390,68"/><path d="M520,68 L542,68"/>
+  <path d="M226,160 C300,200 330,231 390,231"/>
+  <path d="M594,96 L594,198"/>
+  <path d="M644,68 C690,68 700,100 706,118"/>
+  <path d="M644,231 C690,231 705,200 708,178"/>
+ </g>
+ <text x="236" y="262" font-size="9.5" fill="#5b6470">last-block q/k/v of the</text><text x="236" y="274" font-size="9.5" fill="#5b6470">same CLIP pass (reused)</text>
+ <text x="600" y="150" font-size="9.5" fill="#9a6700">which windows</text>
+ <text x="652" y="22" font-size="9.5" fill="#5b6470">skipped windows:</text><text x="652" y="34" font-size="9.5" fill="#5b6470">cheap scores</text>
+ <text x="652" y="282" font-size="9.5" fill="#5b6470">refined windows:</text><text x="652" y="294" font-size="9.5" fill="#5b6470">refined scores</text>
+ <!-- cost bar -->
+ <text x="10" y="316" font-size="9.5" fill="#5b6470">Cost per COCO image (2 windows, A100, Phase 2): cheap path only 79 GFLOPs · 7 ms; every window refined 508 GFLOPs · 39 ms. DINO is ~84 % of the total.</text>
+ </g>
+</svg>
+</div>
+<ol>
+<li><b>Windows.</b> The image is resized and cut into overlapping 336×336 windows, exactly as in ProxyCLIP.</li>
+<li><b>Shared trunk.</b> CLIP blocks 1–11 run once on all windows in one batch. Both heads read the same last-block queries, keys and values, so the cheap and expensive paths never pay for CLIP twice.</li>
+<li><b>Cheap head on every window.</b> The NACLIP attention gives a 21×21 map of class scores per window: GRACE's <i>base</i> prediction. It costs almost nothing extra.</li>
+<li><b>Benefit estimator</b> (being built now, Phase 4). From each window's cheap map it computes 34 small features plus two 512-number embeddings, and predicts the window's <b>gain</b>: how many more pixels would be correct if this window were refined.
+  <ul>
+  <li>The features cover confidence, which labels compete and how much of the window each holds, how fragmented the map is, and what a cheap smoothing would change.</li>
+  <li>They also include how similar the competing class names are in CLIP's text space, agreement with overlapping windows, and window position.</li>
+  </ul></li>
+<li><b>Select.</b> Windows are ranked by predicted gain. The top ones are refined, either a fixed share (a "budget", e.g. 30 %) or all above a threshold.</li>
+<li><b>Expensive head on selected windows only.</b> DINO ViT-B/8 runs on those windows, and ProxyCLIP's proxy attention produces a finer 42×42 score map. Skipped windows never touch DINO.</li>
+<li><b>Merge.</b> Each window contributes either its cheap or its refined scores. These are upsampled, averaged over overlaps, resized to the original image, and turned into labels as in ProxyCLIP.</li>
+</ol>
+
+<h2>4. Side-by-side comparison</h2>
+<table>
+<tr><th>Method</th><th>Models at test time</th><th>Last-block attention weights from</th><th>Training</th><th class="n">Published 8-set avg mIoU</th><th>Cost (vs cheap path)</th><th>Status in project</th></tr>
+<tr><td>CLIP</td><td>CLIP ViT-B/16</td><td>query–key (unchanged)</td><td>none</td><td class="n">much lower</td><td>1×</td><td>idea only</td></tr>
+<tr><td>SCLIP</td><td>CLIP</td><td>query–query + key–key</td><td>none</td><td class="n">38.2</td><td>≈1×</td><td>reproduced (3 sets)</td></tr>
+<tr><td>NACLIP</td><td>CLIP</td><td>key–key + Gaussian neighbourhood</td><td>none</td><td class="n">39.4</td><td>≈1×</td><td>reproduced (5 sets)</td></tr>
+<tr><td>CLIP-DINOiser</td><td>CLIP + 2 small conv layers</td><td>DINO-like correlations predicted from CLIP</td><td>light, once</td><td class="n">—</td><td>≈1×</td><td>cloned, not run</td></tr>
+<tr><td><b>ProxyCLIP</b></td><td>CLIP + DINO ViT-B/8</td><td>DINO patch similarity</td><td>none</td><td class="n">42.3 <span class="small">(ours 42.49)</span></td><td>≈6.4× FLOPs</td><td>reproduced (8 sets)</td></tr>
+<tr><td><b>GRACE</b></td><td>CLIP everywhere + DINO on chosen windows + tiny estimator</td><td>NACLIP head, or ProxyCLIP head where chosen</td><td>estimator only</td><td class="n">goal: close to 42.3</td><td>between 1× and 6.4×, set by the budget</td><td>Phases 0–3 done; Phase 4 now</td></tr>
+</table>
+<p class="small">Published averages are over the 8 benchmarks (VOC-21/20, Context-60/59, COCO-Stuff/Object, ADE20K, Cityscapes), computed from <code>configs/published.yaml</code>: NACLIP and SCLIP without post-processing, ProxyCLIP with CLIP ViT-B/16 + DINO B/8. The cost ratio is GFLOPs from the Phase 2 A100 profile (508 / 79).</p>
+
+<h2>5. What makes GRACE different</h2>
+<ul>
+<li><b>It decides before paying.</b> Other "adaptive" methods (uncertainty-guided fusion, confidence pruning) choose how to <i>combine</i> outputs after the expensive branch has already run. GRACE decides <i>whether to run it</i>, per window, from the cheap output alone.</li>
+<li><b>It predicts benefit, not uncertainty.</b> Phase 3 showed that entropy and margin (how unsure CLIP is) are no better than random at finding the windows refinement improves. The best windows are often ones CLIP got <i>partly</i> right, where DINO's smoothing pushes the correct label over the whole region. That is why the estimator is trained on measured gain.</li>
+<li><b>It can be more accurate, not only cheaper.</b> About a quarter of windows get <i>worse</i> when refined. A perfect selector beat refine-all by 0.6 mIoU on both COCO-Stuff and ADE20K training images. The learned estimator tries to capture some of that.</li>
+<li><b>Exact at the extremes.</b> Refine all = ProxyCLIP (same mIoU). Refine none = the NACLIP head under ProxyCLIP's protocol. Every budget in between is a well-defined mix of the two, so accuracy-versus-cost curves are easy to compare.</li>
+</ul>
+
+<h2>6. Where each piece lives in the code</h2>
+<table>
+<tr><th>Piece</th><th>File</th></tr>
+<tr><td>Sliding windows, shared trunk, cheap / expensive paths, merge</td><td><code>grace/pipeline.py</code> (<code>WindowPipeline.forward</code>)</td></tr>
+<tr><td>NACLIP head, ProxyCLIP proxy attention, shared q/k/v</td><td><code>grace/heads.py</code></td></tr>
+<tr><td>Window-selection policies (all, none, random, entropy, margin; estimator next)</td><td><code>grace/policies.py</code></td></tr>
+<tr><td>MMSeg wrapper (loads ProxyCLIP's models and text embeddings)</td><td><code>grace/segmentor.py</code></td></tr>
+<tr><td>Estimator features / training (Phase 4)</td><td><code>estimator/features.py</code>, <code>estimator/train.py</code></td></tr>
+<tr><td>Proof that the code equals the official ProxyCLIP / NACLIP</td><td><code>tests/test_equivalence.py</code> (12 tests), <code>eval/mask_check.py</code></td></tr>
+</table>
+</body>
+</html>

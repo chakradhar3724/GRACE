@@ -1,0 +1,18 @@
+{
+  "dataset": "coco_stuff",
+  "split": "splits/estimator_train.txt",
+  "shard": "2/4",
+  "images": 4750,
+  "windows": 12249,
+  "refine_none": {
+    "mIoU": 24.507,
+    "aAcc": 40.019
+  },
+  "refine_all": {
+    "mIoU": 27.699,
+    "aAcc": 44.468
+  },
+  "seconds": 852,
+  "gpu": "Tesla V100-PCIE-32GB",
+  "slurm_job": "26986195"
+}

@@ -1,0 +1,264 @@
+# CCR run log (Phases 0–2)
+
+Chronological notes kept while running; the morning PDF report is built from this.
+
+## 2026-12-01
+
+- 15:37 User opened an SSH ControlMaster to vortex (user `cpeddave`); all commands reuse it.
+- Discovery: Slurm account `shamsadp` (partitions debug, general-compute, scavenger);
+  GPUs on general-compute: 24 A100-PCIe-40GB, 4 H100, 16 V100. No conda module.
+- **Blocker:** group storage `/projects/academic/shamsadp` 965 GB / 1 TB (34 GB free, shared
+  by ~5 people); home 21 / 25 GB. Plan needed ~100 GB. User chose "lean" over a quota request.
+- Lean redesign: everything big happens on node-local scratch inside the job; only val sets
+  and the Phase 3/4 train subsets are packed back (~10 GB). `paths.sh` now honours DATA/RAW/
+  PACKED/TOOLS overrides; `download.sh` gains DROP_RAW=1; `pack.sh` rewritten to pack only
+  val ids + split subsets; new `slurm/phase1_lean.sbatch`. One env (`grace`) replaces
+  `grace-prep` + `grace` to save ~3 GB.
+- Mistake: a `du` over the whole group folder (965 GB) hung for 2 min; stopped it.
+- Test job 26967236 (A100 node cpn-c04-33): A100 OK, driver 580; node-local scratch
+  `/scratch/<jobid>` 880 GB disk, 811 GB free, 427 MB/s. Mistake: the internet test used
+  `curl`, which compute nodes do not have; rerun with `wget`.
+- Env build, attempt 1: `conda config --set pkgs_dirs` is invalid (it is a list). Fixed with
+  `CONDA_PKGS_DIRS` env var (also avoids touching ~/.condarc).
+- Attempt 2 never ran: my `sed` edit of the script broke on a quote; redone with an exact edit.
+- Attempt 3: `detail-api` (Pascal Context converter) needs Cython at build time; added
+  `pip install cython` + `--no-build-isolation`.
+- ProxyCLIP's `requirements.txt` is not installable as is (numpy 2.0 with torch 1.13, horovod,
+  a bogus `skimage` line, pip `myutils` shadowing its own module): pinned a working subset in
+  `envs/setup_grace_env.sh`.
+- Attempt 4: `detail` imports `skimage`; added scikit-image. Env OK: torch 1.13.1+cu117,
+  mmcv 2.0.1, mmseg 1.1.1, timm 0.4.12, numpy 1.26.4. Size: miniforge 0.6 GB + env 4.3 GB.
+- Compute-node internet confirmed (2nd test job 26968712, wget): github, pypi, HF, VOC OK.
+  All dataset + weight URLs checked: OK except **Pascal Context `trainval_merged.json`**
+  (codalabuser blob is dead; the Detail API's own download.py points to the same dead host).
+- Fix: `data_prep/context_from_mat.py` builds the same labels from the original Stanford
+  release (`trainval.tar.gz`, 10,103 .mat files + labels.txt) using MMSeg's own 459→59 mapping
+  table; split from VOC2010 ImageSets/Main {train,val}. Verified locally: the 60 mapped names
+  match ProxyCLIP's `cls_context60.txt` in order (0 differences). Final check = reproduced
+  Context-60 mIoU vs published 35.3.
+- Filled `configs/published.yaml` from the arXiv papers (ProxyCLIP Table 1/2, NACLIP Table 1
+  no-PAMR row, SCLIP Table 1 no-PAMR). ProxyCLIP main = DINO ViT-B/8, avg 42.3 (the "44.4" in
+  the proposal does not match any ViT-B/16 row; check where it came from).
+- Cityscapes: user has no cityscapes-dataset.com account yet → deferred. Lean script ready
+  (`data_prep/download_cityscapes.sh`, val only, ~1.5 GB kept).
+- 16:2x Submitted Phase 1 lean job 26969440. Started baselines setup on the login node.
+- Phase 2 prep: baselines cloned at pinned commits, all weights cached (DINO B/8, DINOv2
+  B/14-reg, open_clip + clip ViT-B/16). **Equivalence tests on CCR: 12/12 passed** (torch 1.13).
+- Cost profile job 26970214 submitted (synthetic inputs; no data needed).
+- **Mistake:** Phase 1 job 26969440 FAILED after 24 min: COCO train (18 GB) downloaded fine,
+  then `unzip: command not found` on compute nodes (my test job checked curl/wget, not unzip).
+  The download was lost with the node-local scratch. Fix: `unzip` installed into the conda env
+  (and added to setup_grace_env.sh); resubmitted.
+- **Phase 1 done** (job 26970244, 28 min, node-local NVMe, peak 30 GB used of 880 GB).
+  Sanity check 7/7 passed: VOC 1449, Context 5105 (labels 0..59), COCO-Stuff 5000 (0..170),
+  COCO-Object 5000 (0..80), ADE20K 2000 (0..150). Context fallback produced 4998 train / 5105 val,
+  matching the official split sizes. File lists (seed 2026): oracle_coco_stuff 1000
+  (sha1 4a0e853cd5), oracle_ade20k 1000 (f92fecd8b2), estimator_train 19000 (c8b477b93e),
+  estimator_val 1000 (d6f71dabf2). Packed: 5.0 GB total (val sets 1.67 GB + train subsets 3.4 GB).
+- Mistake: submitted the debug eval with a stray argument; cancelled within seconds, resubmitted
+  as 26970397 (array 0,7,11,12,19 = proxyclip/naclip/grace-all/grace-none/sclip on VOC21, 20 imgs).
+- **Mistake:** debug eval 26970397 — all 5 tasks failed in <40 s: mmengine 0.8.4 calls
+  `yapf.FormatCode(verify=...)`, removed in yapf 0.40.2 (pip pulled 0.43). My env check only
+  imported packages and never built a Runner. Fix: pin `yapf==0.40.1` (env + setup script);
+  resubmitted as 26970440.
+- Debug eval 26970440 (20 VOC images each): all 5 OK. proxyclip 47.19 vs grace refine=all 47.21
+  mIoU (0.33 vs 0.12 s/img: the official per-window loop + empty_cache is ~2.7x slower);
+  naclip 37.24, grace refine=none 37.05, sclip 46.72.
+- Submitted full array 26970465 (22 runs, max 8 at once) and mask checks 26970466.
+- Mask check 26970466: **B (NACLIP head vs official NACLIP) PASS**, cosine 1.0000 (min 0.99996).
+  **A (refine=all vs official ProxyCLIP, DINO) 99.870 % pixel agreement**, just under my 99.9 %
+  threshold; max |logit diff| 0.0044. Hypothesis: fp16 noise from batching 32 windows vs the
+  official one-at-a-time loop. Test: rerun with --window-batch 1 (added to mask_check.py).
+- **Mistake / environment bug:** DINOv2 crashed — torch.hub pulls dinov2 `main`, which since
+  2025-06-11 calls F.scaled_dot_product_attention (torch ≥ 2.0 only). Fix: cached hub code
+  pinned to 4d83ffd (2025-05-19); setup_baselines.sh now does this. Tested: loads, runs.
+- Queue: A100s heavily contended ("Priority"). Accuracy jobs now accept A100|V100 (GPU type
+  does not change mIoU; latency/profile job stays A100-exclusive). Mask checks rerun: 26970478.
+- **Mask checks 26970478 (V100), 50 VOC val images:**
+  | VFM | window batch | A: pixel agreement (mean / min) | max abs logit diff | B: NACLIP cosine |
+  |---|---|---|---|---|
+  | DINO B/8 | 1 | 1.00000 / 1.00000 | 0.0000 | 1.000002 |
+  | DINO B/8 | 32 | 0.99860 / 0.99589 | 0.0026 | 1.000002 |
+  | DINOv2 B/14-reg | 1 | 1.00000 / 1.00000 | 0.0000 | 1.000002 |
+  | DINOv2 B/14-reg | 32 | 0.99842 / 0.99543 | 0.0061 | 1.000002 |
+  → With one window at a time the shared pipeline is **bit-identical** to official ProxyCLIP;
+  batching 32 windows only changes fp16 summation order (≈0.15 % of pixels flip at near-ties).
+  My 99.9 % threshold for the batched mode was too strict for fp16; the job "FAILED" only on
+  that threshold. Decision: keep batching (2.7x faster) and judge by full-set mIoU (|Δ| ≤ 0.1).
+- Scheduling: the A100-exclusive profile job was estimated to start **Dec 4** (`--exclusive`
+  needs a whole 2-GPU node). Resubmitted as 26970486 without `--exclusive` (1 dedicated A100;
+  the node's other GPU may be in use, noted as a caveat for latency). Eval array limits cut
+  8 h→3 h and 64→32 GB so backfill can place them sooner.
+- **Mistake:** profile job 26970486 crashed in FLOP counting: torch 1.13's JIT tracer (used by
+  fvcore) fails on `F.interpolate(scale_factor=...)` inside open_clip's pos-embedding resize.
+  My local tests used torch 2.9, where tracing works. Fix: during FLOP counting only, convert
+  scale_factor to an explicit size (`_interp_by_size`); any other tracing error now records
+  gflops=null instead of killing the timing run. Debug test 26970501 (A40) OK.
+  A40, VOC preset (336×448), GFLOPs: trunk 77.6, base 1.5, DINO-B/8 415.5, proxy 13.1;
+  refine none 79.1 vs all 507.8 → max saving 84 % (DINOv2: 79.1 vs 193.1 → 59 %).
+  Official ProxyCLIP forward_slide 506.3 GFLOPs (same compute) but 66.8 ms vs 51.9 ms batched.
+- Final A100 profile resubmitted: 26970503.
+- **A100 cost profile 26970503 done** (10 min, cpn-c04-33, all FLOPs counted, 0 warnings).
+- First full results (V100): ProxyCLIP VOC21 **61.24** vs published 61.3 (−0.06 ✓);
+  Context60 **36.70** vs 35.3 (**+1.40**, gap). Suspect: my Stanford-.mat Context labels differ
+  from the Detail JSON ("PASCAL in Detail" relabelled some regions; JSON not obtainable — no
+  mirror on HF/Kaggle/OpenDataLab/ModelScope). Diagnostic: if NACLIP/SCLIP Context60 are also
+  ~+1.4 above their papers, the shift is the label source, not the code.
+- **Full evaluation array 26970465: 22/22 COMPLETED** (V100s, 1–24 min each). Table in
+  results/phase2/phase2_table.md. Key facts:
+  - ProxyCLIP reproduces the paper on 6/7 sets within ±0.06 (VOC21 61.24, VOC20 80.33,
+    COCO-Stuff 26.53, COCO-Object 37.54, ADE 20.17), Context59 +0.22, Context60 +1.40.
+  - NACLIP (no PAMR) reproduces within ±0.02 on VOC21/COCO-Stuff/ADE; Context60 +1.17.
+  - SCLIP: VOC21 +0.53, ADE +0.36, Context60 +2.20.
+  - All three methods are high on Context60 only, Context59 (background excluded) is +0.22
+    → the shift is the background labelling of my Stanford-.mat Context labels, not the code.
+  - **Shared pipeline refine=all = official ProxyCLIP to 0.00 mIoU on all 4 sets** (despite the
+    0.15 % pixel flips from fp16 batching).
+  - refine=none (NACLIP head under ProxyCLIP protocol) vs official NACLIP: VOC21 −4.19, Ctx60
+    −0.80, COCO-Stuff +0.21, ADE +0.80 — protocol differences (VOC whole-image vs windows,
+    background threshold 0.2 vs 0.1, 336 vs 224 windows).
+  - Headroom GRACE targets (refine all − none): VOC21 +6.54, Ctx60 +4.13, COCO-Stuff +3.02,
+    ADE +1.95 mIoU, for 84 % of the GFLOPs (DINO B/8) / 59 % (DINOv2).
+- Storage used: 11 GB in group project (group now 977 GB / 1 TB); home unchanged.
+
+## 2026-12-02
+
+- 13:08 User ran the Cityscapes script in tmux on login2; first login attempt "Bad credentials"
+  (the script removes a stored file on failure). A second attempt (user, login1 tab) logged in,
+  stored the login in ~/.local/share/cityscapesscripts/credentials.json and started downloading.
+- I re-started the script in the login2 tmux; it reused the stored login. That run was
+  interrupted at 699 MB of 11 GB (13:14), and a rerun failed on "file already exists".
+- **Mistake:** I deleted the partial zips (13:15) and restarted in the background (setsid nohup,
+  log logs/cityscapes_download.log) without checking login1. The user's login1 download was
+  still writing the same file; it failed at 98 % with OSError 521 (file deleted under it).
+  Lesson: processes on other login nodes are invisible to pgrep on this one; check every login
+  node (or use a lock file) before deleting shared files.
+- Background run finished (13:59): both zips pass `unzip -t`, val extracted, zips deleted.
+- **Mistake:** MMSeg's cityscapes.py converter converted all 500 val polygons, then crashed
+  listing gtFine/train (never extracted in the lean design). Fix: script now creates empty
+  train/ and test/ first. Finished by hand: sanity check OK (500 images, labels 0..18, 19 classes),
+  cityscapes_val.tar 1.2 GB, temp folder removed.
+- Stored Cityscapes credentials file deleted at the user's request (14:00); folder empty.
+- Cityscapes eval tasks 22–25 submitted: job 26983745.
+- **Cityscapes evals 26983745: 4/4 COMPLETED** (V100). ProxyCLIP 38.07 (published 38.1, −0.03),
+  NACLIP no-PAMR 35.49 (35.5, −0.01), grace refine=all 38.07 (= ProxyCLIP, 0.00),
+  grace refine=none 33.52 → headroom +4.55. Phase 2 now covers all 8 benchmarks (26 runs).
+- Final report: docs/Phase0-2_Final_Report.pdf.
+
+## Phase 3 (started 2026-12-02, after the user's go-ahead)
+
+- Design (storage is ~22 GB free): one job per dataset keeps all per-window logits in RAM and
+  computes every selector x budget curve on the GPU; only small tables are written
+  (`gain_logging/run.py`, `slurm/phase3_oracle.sbatch`, plots `analysis/phase3_plots.py`).
+  Two gain definitions: g_win (window-local pixel-accuracy gain, the plan's) and dcorrect
+  (change in correct pixels of the merged full-resolution image when only that window is
+  refined). Selectors: oracle (dcorrect), oracle_acc (g_win), entropy, margin, random x3;
+  global budgets 0..100 % of all windows; scoring = MMSeg IoUMetric over the dataset.
+- Debug 26984554/5 (20 images each, A40): stopped by my exactness check, re-merge agreed with
+  the pipeline on 99.90 % of pixels: I upsampled the fp16 window logits in fp32, the pipeline
+  in fp16. Fixed (upsample in fp16, accumulate in fp32), threshold raised to 99.99 %.
+- Debug 26984575/6: re-merge = pipeline merge 100.0000 % on all checked images; 0 %/100 %
+  self-checks pass; ~1 min per 20 images.
+- Full runs submitted: 26984587 (coco_stuff), 26984588 (ade20k), 1,000 oracle train images each.
+
+### Phase 3 full results (2026-12-02; jobs 26984587 coco_stuff 11 min, 26984588 ade20k 17 min; self_check ok on both)
+| | COCO-Stuff (1000 train imgs, 2551 windows) | ADE20K (1000 train imgs, 7450 windows) |
+|---|---|---|
+| refine none / all mIoU | 24.31 / 28.00 (headroom +3.69) | 18.42 / 20.73 (headroom +2.31) |
+| windows improve / worse (dcorrect) | 78% / 22% | 70% / 29% |
+| positive gain in top 30% of windows | 75% | 80% |
+| oracle budget for 80% of gain | 30% | 20% |
+| oracle best point | 28.63 @ 80% (above refine-all) | 21.29 @ 60% (above refine-all) |
+| entropy gap to oracle at that budget | 2.14 mIoU | 1.35 mIoU |
+| entropy Spearman vs dcorrect | -0.14 | -0.03 |
+**GO on both criteria, both datasets.** Entropy and top-2 margin do no better than random (slightly worse), so the
+cheap confidence signals do not find the windows that gain; a learned selector (Phase 4) is needed. Refining only the
+oracle-chosen windows beats refining everything, because ~25% of windows get worse when refined.
+Figures: analysis/figures/phase3_{coco_stuff,ade20k}_{curves,gain_hist,entropy_vs_gain}.png; data: results/phase3/.
+
+Phase 3 feasibility report (6 pages) for the go/no-go meeting: docs/Phase3_Feasibility_Report.pdf (source docs/report/Phase3_Feasibility_Report.html).
+
+Complete Phase 0-3 report (14 pages, short + detailed per phase): docs/Phase0-3_Complete_Report.pdf (source docs/report/Phase0-3_Complete_Report.html). Supersedes Phase0-2_Final_Report.pdf.
+
+## Phase 4: benefit estimator, first version (2026-12-02)
+
+Feature jobs 26986193-99 (V100): 34 scalars + 1024-d embedding per window from the cheap pass only.
+Train 19k COCO-Stuff images (48,825 windows, estimator_train, 4 shards), select on estimator_val (2,527 windows),
+test on oracle_coco (held out) and oracle_ade (cross-dataset). Models trained on the Mac: `estimator/train.py`,
+outputs in results/phase4/models/. Real mIoU curves: jobs 26986246-48 (`run.py --scores`), self_check ok,
+results/phase4/curves_{val,oracle_coco,oracle_ade}, figures analysis/figures/phase4_*_curves.png.
+
+Share of the refine-all gain kept (mIoU) when refining 10/20/30/50% of windows:
+
+| set | selector | 10% | 20% | 30% | 50% | Spearman w/ dcorrect |
+|---|---|---|---|---|---|---|
+| oracle_coco (24.30 -> 28.00) | oracle | 0.42 | 0.65 | 0.86 | 1.10 | 1 |
+| | gbt_reg_emb | 0.19 | 0.38 | 0.53 | 0.76 | 0.44 |
+| | mlp_reg | 0.18 | 0.40 | 0.53 | 0.73 | 0.43 |
+| | gbt_reg (scalars) | 0.22 | 0.34 | 0.44 | 0.63 | 0.29 |
+| | random | 0.13 | 0.26 | 0.37 | 0.61 | 0 |
+| | entropy | 0.10 | 0.20 | 0.29 | 0.49 | ~0.2 |
+| | confidnet | 0.05 | 0.14 | 0.23 | 0.51 | -0.20 |
+| oracle_ade (18.42 -> 20.73) | oracle | 0.55 | 0.81 | 0.99 | 1.21 | 1 |
+| | gbt_reg_emb | 0.11 | 0.25 | 0.38 | 0.63 | 0.14 |
+| | mlp_reg | 0.09 | 0.23 | 0.36 | 0.64 | 0.07 |
+| | random | 0.14 | 0.28 | 0.40 | 0.64 | 0 |
+| | entropy | 0.10 | 0.23 | 0.35 | 0.55 | ~0 |
+| | confidnet | 0.13 | 0.28 | 0.46 | 0.68 | -0.18 |
+
+Reading: in-domain the estimator clearly beats random/entropy (Spearman 0.44 >= 0.3 target) but keeps 53% of the gain
+at 30%, under the 60% target; the oracle shows 86% is possible. Cross-dataset (ADE20K) it is at random level.
+Embeddings carry most of the signal (pooled CLIP 49%, text 38%, scalars 13% of GBT importance), which explains the poor transfer.
+Feature cost 2.3-2.5 ms/window on V100 (target ~0.3 ms); disagree_merged per-window loop is the main suspect.
+Next: cut feature cost; try training on a COCO+ADE mix or dataset-agnostic features for transfer; then Phase 5.
+
+### Phase 4 v2: feature cost (2026-12-02)
+
+`estimator/features.py` vectorised (class max by scatter_reduce, one quantile call, text-similarity matrix
+cached, exact 1/C class pruning for the bilinear argmax, batched window upsampling). Old code kept as
+`estimator/features_ref.py`. Bench `estimator/bench_features.py` (jobs 26987499/500, V100, 100 images each,
+results/phase4/bench/): all features identical to the reference (max |diff| 0 except txt_sim_* <= 4e-7 rounding).
+
+| | COCO-Stuff (2.5 win/img) | ADE20K (8.4 win/img) |
+|---|---|---|
+| v1 features (ms/window) | 2.90 | 1.14 |
+| v2, same features | 1.94 | 0.71 |
+| v2 without disagree_merged (ms/window / ms/image) | 1.36 / 3.1 | 0.39 / 3.2 |
+| cheap pipeline (ms/image) | 16.6 | 31.1 |
+| refinement (ms/window) | 24.3 | 21.6 |
+
+disagree_merged dropped: retraining the GBTs without it (results/phase4/models_nodis, `train.py --drop disagree_merged`)
+gives the same ranking quality (gbt_reg_emb Spearman val 0.403 -> 0.403, oracle_coco 0.442 -> 0.443,
+oracle_ade 0.140 -> 0.133). It is now 0 unless `merged=` is passed; run.py no longer passes it.
+Remaining ~3 ms/image is fixed per-call overhead (about 150 kernel launches; GPU time ~0.5 ms), i.e. 1.6-5.6 %
+of one window's refinement. Selected estimator: results/phase4/models_nodis/gbt_reg_emb.txt.
+
+### Phase 4 v3: ADE20K transfer (2026-12-03)
+
+`estimator/transfer_exp.py`, `estimator/transfer_curve.py` (Mac), results/phase4/transfer/. GBT huber on dcorrect,
+no disagree_merged. ADE-trained variants use 5 folds by image over oracle_ade (always scored on unseen images).
+Proxy (Spearman / share of gain at 30 %) on oracle_ade:
+
+| training | rho / share@30% |
+|---|---|
+| COCO only: full / no text emb / no pooled / scalars / scalars+per-image z | 0.13/0.39, 0.14/0.40, 0.07/0.34, 0.02/0.29, 0.02/0.31 |
+| ADE only, 100 / 200 / 400 / 800 images | 0.17/0.41, 0.26/0.49, 0.29/0.52, 0.32/0.56 |
+| COCO + 800 ADE (weight 1 / 4 / 16) | 0.22/0.49, 0.28/0.54, 0.32/0.56 |
+
+Real mIoU (job 26987605, `run.py --scores`, self_check ok, results/phase4/curves_ade_transfer), share of the
+refine-all gain kept (none 18.42, all 20.73):
+
+| selector | 10% | 20% | 30% | 50% |
+|---|---|---|---|---|
+| oracle | 0.55 | 0.81 | 0.99 | 1.21 |
+| ADE only (800 img, out-of-fold) | 0.21 | 0.37 | 0.51 | 0.66 |
+| COCO + ADE w4 | 0.17 | 0.30 | 0.40 | 0.67 |
+| COCO only | 0.13 | 0.24 | 0.37 | 0.62 |
+| random | 0.14 | 0.28 | 0.40 | 0.64 |
+| entropy | 0.10 | 0.23 | 0.35 | 0.55 |
+
+Reading: no feature change makes the COCO model transfer; labelled target-domain images do. With ~800 ADE images
+the estimator beats random by +11 points of gain share at 30 % (real mIoU), and the learning curve is still rising.
+So the estimator is per-dataset: GRACE needs a small labelled calibration set from the target domain (or more ADE
+training images; raw ADE20K was deleted from $DATA to save space, re-download ~1 GB needed).
+Also: bench job 26987499 shows FAILED only because Python segfaulted at exit after writing its results.

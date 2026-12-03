@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>GRACE — Phases 0–2 on CCR: what happened</title>
+<style>
+  @page { size: Letter; margin: 16mm 15mm 16mm 15mm; }
+  :root { --ink:#1b1f24; --muted:#5b6470; --rule:#d9dde3; --ok:#1a7f37; --warn:#9a6700; --bad:#cf222e; --accent:#0b5cad; --soft:#f4f6f8; }
+  * { box-sizing: border-box; }
+  body { font: 10.2pt/1.45 -apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif; color: var(--ink); margin: 0; }
+  h1 { font-size: 21pt; margin: 0 0 2mm; letter-spacing: -0.2px; }
+  h2 { font-size: 13.5pt; margin: 7mm 0 2.5mm; padding-bottom: 1.2mm; border-bottom: 1.5px solid var(--ink); break-after: avoid; }
+  h3 { font-size: 11pt; margin: 4.5mm 0 1.5mm; break-after: avoid; }
+  p { margin: 0 0 2.2mm; }
+  .sub { color: var(--muted); font-size: 10pt; margin-bottom: 5mm; }
+  .tldr { background: var(--soft); border-left: 3px solid var(--accent); padding: 3mm 4mm; margin: 3mm 0 2mm; }
+  .tldr ul { margin: 1mm 0 0; padding-left: 5mm; }
+  .tldr li { margin: 0.8mm 0; }
+  table { border-collapse: collapse; width: 100%; margin: 2mm 0 3mm; font-size: 8.9pt; break-inside: avoid; }
+  th, td { border-bottom: 1px solid var(--rule); padding: 1.3mm 1.6mm; text-align: left; vertical-align: top; }
+  th { background: var(--soft); font-weight: 600; }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ok { color: var(--ok); font-weight: 600; }
+  .warn { color: var(--warn); font-weight: 600; }
+  .bad { color: var(--bad); font-weight: 600; }
+  code { font: 8.6pt/1.3 "SF Mono", Menlo, Consolas, monospace; background: var(--soft); padding: 0 1mm; border-radius: 2px; }
+  pre { font: 8.4pt/1.35 "SF Mono", Menlo, Consolas, monospace; background: var(--soft); padding: 2.5mm 3mm; margin: 1.5mm 0 3mm; white-space: pre-wrap; break-inside: avoid; }
+  .small { font-size: 8.6pt; color: var(--muted); }
+  .timeline td:first-child { white-space: nowrap; color: var(--muted); width: 13mm; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2mm; margin: 2mm 0; break-inside: avoid; }
+  .grid figure { margin: 0; }
+  .grid img { width: 100%; border: 1px solid var(--rule); }
+  .grid figcaption { font-size: 8pt; color: var(--muted); text-align: center; }
+  .pb { break-before: page; }
+  ol, ul { margin: 1mm 0 2.5mm; padding-left: 5.5mm; }
+  li { margin: 0.7mm 0; }
+  .kpi { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2.5mm; margin: 3mm 0; }
+  .kpi div { border: 1px solid var(--rule); padding: 2.5mm; }
+  .kpi b { display: block; font-size: 15pt; }
+  .kpi span { font-size: 8.4pt; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<h1>GRACE — Phases 0, 1 and 2 on CCR</h1>
+<div class="sub">Run report · 1 December 2026, 15:37 → evening · UB CCR (ub-hpc), Slurm account <code>shamsadp</code> · written by Claude for the morning hand-over</div>
+
+<div class="tldr"><b>In one paragraph.</b> CCR is set up, the datasets are prepared (all but Cityscapes), and the Phase 2 reproduction is done on 7 benchmarks. ProxyCLIP and NACLIP reproduce their papers to within ±0.06 mIoU on every benchmark except Pascal Context-60, where all three methods score high because of a forced change in how the Context labels were built (explained below). The GRACE shared pipeline with every window refined gives <b>exactly</b> ProxyCLIP's mIoU (0.00 difference on all 4 test sets) while being faster, and skipping refinement everywhere removes <b>84 %</b> of the compute. That gap of 2–6.5 mIoU for 84 % of the FLOPs is the headroom Phase 3 will measure window by window.
+<ul>
+<li><b>Not done:</b> Cityscapes (needs your Cityscapes login in a terminal; the account is approved), CLIP-DINOiser (needs its own environment).</li>
+<li><b>Mistakes made and fixed:</b> 11, listed in section 5. None affected a final number; three cost queue time.</li>
+<li><b>Start tomorrow with:</b> the Cityscapes login (5 minutes of your time), then a review of the Context decision, then Phase 3. See section 7.</li>
+</ul></div>
+
+<div class="kpi">
+  <div><b class="ok">0.00</b><span>mIoU gap, shared pipeline (refine=all) vs official ProxyCLIP, on all 4 test sets</span></div>
+  <div><b>±0.06</b><span>ProxyCLIP vs paper on 6 of 7 benchmarks (Context-60 is the exception)</span></div>
+  <div><b>84 %</b><span>GFLOPs removed by refine=none, DINO ViT-B/8 (59 % with DINOv2)</span></div>
+  <div><b>11 GB</b><span>project storage used (group had 34 GB free); home untouched</span></div>
+</div>
+
+<h2>1. Starting point</h2>
+<p>You connected to CCR once (SSH ControlMaster), and every command after that reused the connection; I never saw or typed a password. The checks I ran first:</p>
+<table>
+<tr><th>Item</th><th>Found</th><th>Consequence</th></tr>
+<tr><td>Slurm account</td><td><code>shamsadp</code>; partitions debug, general-compute, scavenger</td><td>filled into all <code>slurm/*.sbatch</code></td></tr>
+<tr><td>GPUs (general-compute)</td><td>24 × A100-PCIe-40GB, 16 × V100-32GB, 4 × H100</td><td>torch 1.13 + CUDA 11.7 (ProxyCLIP's pin) runs on A100/V100, not H100</td></tr>
+<tr><td>Group storage</td><td class="bad">965 GB / 1 TB used, 34 GB free, shared by ~5 people</td><td>the plan needed ~100 GB → redesigned as "lean" (below)</td></tr>
+<tr><td>Home</td><td>21 / 25 GB used (20 GB is <code>DR-Seg</code>)</td><td>nothing large goes in home</td></tr>
+<tr><td>Node-local scratch</td><td>880 GB NVMe per node, 811 GB free, 427 MB/s</td><td>all heavy work happens there, inside jobs</td></tr>
+<tr><td>Compute-node internet</td><td>yes (github, pypi, HF, dataset hosts)</td><td>downloads can run as batch jobs</td></tr>
+<tr><td>Conda</td><td>no module</td><td>Miniforge installed into project storage</td></tr>
+</table>
+<p><b>Lean design (your choice instead of a quota request).</b> Each data job downloads the full archives to the node-local disk, converts them, checks them, and copies back only the validation sets and the Phase 3/4 training subsets as tar files. Everything else is wiped when the job ends. Result: <b>5.0 GB</b> of data, 4.9 GB of environment, 0.7 GB of model weights, so <b>11 GB in total</b>. The group directory is now at 977 GB / 1 TB.</p>
+
+<h2>2. Phase 0 — CCR setup</h2>
+<ul>
+<li><b>Environment:</b> one env <code>$PROJ/envs/grace</code> for both data preparation and all models (saves ~3 GB vs two envs): Python 3.10, torch 1.13.1+cu117, mmcv 2.0.1, mmengine 0.8.4, mmsegmentation 1.1.1, timm 0.4.12, numpy 1.26.4, fvcore, yapf 0.40.1, detail-api, cityscapesscripts, unzip. Script: <code>envs/setup_grace_env.sh</code>; exact versions: <code>envs/grace.yml</code>.</li>
+<li><b>Why not ProxyCLIP's requirements.txt:</b> it cannot be installed as written (numpy 2.0 with torch 1.13, horovod, an invalid <code>skimage</code> line, and a pip package <code>myutils</code> that shadows ProxyCLIP's own file). The env pins the working subset.</li>
+<li><b>GPU test jobs</b> 26967236 and 26968712: A100 visible, driver 580, CUDA works, local disk and internet confirmed.</li>
+</ul>
+
+<h2>3. Phase 1 — datasets</h2>
+<p>One job (<code>slurm/phase1_lean.sbatch</code>, job 26970244) ran download → extract → convert → sanity check → file lists → pack in <b>28 minutes</b> on node-local NVMe (peak 30 GB used of 880 GB).</p>
+<table>
+<tr><th>Benchmark</th><th class="n">Val images</th><th>Labels found</th><th>Check</th></tr>
+<tr><td>Pascal VOC-21 / VOC-20</td><td class="n">1,449</td><td>0..20 (+255 border)</td><td class="ok">OK</td></tr>
+<tr><td>Pascal Context-60 / 59</td><td class="n">5,105</td><td>0..59</td><td class="ok">OK</td></tr>
+<tr><td>COCO-Stuff-171</td><td class="n">5,000</td><td>0..170 (+255)</td><td class="ok">OK</td></tr>
+<tr><td>COCO-Object-81</td><td class="n">5,000</td><td>0..80</td><td class="ok">OK</td></tr>
+<tr><td>ADE20K-150</td><td class="n">2,000</td><td>0..150 (0 = ignore)</td><td class="ok">OK</td></tr>
+<tr><td>Cityscapes-19</td><td class="n">500</td><td>—</td><td class="warn">deferred (needs your login)</td></tr>
+</table>
+<p><b>Fixed file lists</b> (seed 2026, from TRAIN splits only, committed in <code>splits/</code>): <code>oracle_coco_stuff.txt</code> 1,000 (sha1 4a0e853cd5), <code>oracle_ade20k.txt</code> 1,000 (f92fecd8b2), <code>estimator_train.txt</code> 19,000 (c8b477b93e), <code>estimator_val.txt</code> 1,000 (d6f71dabf2). The images in these lists are packed as <code>coco_stuff164k_train_subset.tar</code> (3.4 GB) and <code>ade20k_train_subset.tar</code>, ready for Phase 3.</p>
+<p><b>Pascal Context: a forced change.</b> MMSegmentation's converter needs <code>trainval_merged.json</code>, whose only download host (codalabuser.blob.core.windows.net) is dead; the Detail API's own download script points to the same host, and I found no mirror on Hugging Face, Kaggle, OpenDataLab or ModelScope. I wrote <code>data_prep/context_from_mat.py</code>, which builds the same 60-class labels from the original Stanford release (<code>trainval.tar.gz</code>, one <code>.mat</code> per image) with MMSeg's own 459→59 mapping table. The 60 class names come out in exactly ProxyCLIP's order and the split sizes are the official 4,998 / 5,105. The effect on scores is in section 4.</p>
+<div class="grid">
+  <figure><img src="../../results/phase1/phase1_viz/voc21/0_2007_008747.jpg"><figcaption>VOC-21 preview</figcaption></figure>
+  <figure><img src="../../results/phase1/phase1_viz/context60/0_2008_004263.jpg"><figcaption>Context-60 preview (Stanford labels)</figcaption></figure>
+  <figure><img src="../../results/phase1/phase1_viz/ade20k/0_ADE_val_00000276.jpg"><figcaption>ADE20K preview</figcaption></figure>
+</div>
+
+<h2 class="pb">4. Phase 2 — baselines and the shared pipeline</h2>
+<h3>4.1 Code checks</h3>
+<ul>
+<li><b>Equivalence tests on CCR</b> (torch 1.13): <span class="ok">12 / 12 passed</span>, i.e. the GRACE code matches the official ProxyCLIP and NACLIP code on random small models.</li>
+<li><b>Mask checks with the real weights</b>, 50 VOC images (job 26970478):</li>
+</ul>
+<table>
+<tr><th>Proxy VFM</th><th class="n">Windows per batch</th><th class="n">refine=all vs ProxyCLIP: pixels agreeing</th><th class="n">max logit diff</th><th class="n">NACLIP head vs NACLIP: cosine</th></tr>
+<tr><td>DINO ViT-B/8</td><td class="n">1</td><td class="n ok">100.000 %</td><td class="n">0.0000</td><td class="n ok">1.0000</td></tr>
+<tr><td>DINO ViT-B/8</td><td class="n">32</td><td class="n">99.860 %</td><td class="n">0.0026</td><td class="n ok">1.0000</td></tr>
+<tr><td>DINOv2 ViT-B/14-reg</td><td class="n">1</td><td class="n ok">100.000 %</td><td class="n">0.0000</td><td class="n ok">1.0000</td></tr>
+<tr><td>DINOv2 ViT-B/14-reg</td><td class="n">32</td><td class="n">99.842 %</td><td class="n">0.0061</td><td class="n ok">1.0000</td></tr>
+</table>
+<p>Processing one window at a time, the shared pipeline is <b>bit-identical</b> to official ProxyCLIP. Batching 32 windows only changes the order of fp16 additions, which flips ~0.15 % of near-tie pixels. On full datasets that makes no difference to mIoU (next table), so batching is kept.</p>
+
+<h3>4.2 Reproduced mIoU (22 runs, job 26970465, all completed)</h3>
+<table>
+<tr><th>Method</th><th class="n">VOC-21</th><th class="n">VOC-20</th><th class="n">Context-60</th><th class="n">Context-59</th><th class="n">COCO-Stuff</th><th class="n">COCO-Object</th><th class="n">ADE20K</th></tr>
+<tr><td>ProxyCLIP (ours)</td><td class="n">61.24</td><td class="n">80.33</td><td class="n">36.70</td><td class="n">39.32</td><td class="n">26.53</td><td class="n">37.54</td><td class="n">20.17</td></tr>
+<tr><td class="small">published</td><td class="n small">61.3</td><td class="n small">80.3</td><td class="n small">35.3</td><td class="n small">39.1</td><td class="n small">26.5</td><td class="n small">37.5</td><td class="n small">20.2</td></tr>
+<tr><td class="small">difference</td><td class="n ok">−0.06</td><td class="n ok">+0.03</td><td class="n warn">+1.40</td><td class="n ok">+0.22</td><td class="n ok">+0.03</td><td class="n ok">+0.04</td><td class="n ok">−0.03</td></tr>
+<tr><td>NACLIP, no PAMR (ours)</td><td class="n">58.89</td><td class="n">—</td><td class="n">33.37</td><td class="n">—</td><td class="n">23.30</td><td class="n">—</td><td class="n">17.42</td></tr>
+<tr><td class="small">published · difference</td><td class="n small">58.9 · <span class="ok">−0.01</span></td><td class="n small">79.7</td><td class="n small">32.2 · <span class="warn">+1.17</span></td><td class="n small">35.2</td><td class="n small">23.3 · <span class="ok">0.00</span></td><td class="n small">33.2</td><td class="n small">17.4 · <span class="ok">+0.02</span></td></tr>
+<tr><td>SCLIP, no PAMR (ours)</td><td class="n">59.63</td><td class="n">—</td><td class="n">32.60</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td class="n">16.46</td></tr>
+<tr><td class="small">published · difference</td><td class="n small">59.1 · <span class="warn">+0.53</span></td><td class="n small">80.4</td><td class="n small">30.4 · <span class="warn">+2.20</span></td><td class="n small">34.2</td><td class="n small">22.4</td><td class="n small">30.5</td><td class="n small">16.1 · <span class="ok">+0.36</span></td></tr>
+<tr><td><b>GRACE pipeline, refine=all</b></td><td class="n"><b>61.24</b></td><td class="n">—</td><td class="n"><b>36.70</b></td><td class="n">—</td><td class="n"><b>26.53</b></td><td class="n">—</td><td class="n"><b>20.17</b></td></tr>
+<tr><td><b>GRACE pipeline, refine=none</b></td><td class="n">54.70</td><td class="n">—</td><td class="n">32.57</td><td class="n">—</td><td class="n">23.51</td><td class="n">—</td><td class="n">18.22</td></tr>
+<tr><td class="small">headroom (all − none)</td><td class="n">+6.54</td><td class="n">—</td><td class="n">+4.13</td><td class="n">—</td><td class="n">+3.02</td><td class="n">—</td><td class="n">+1.95</td></tr>
+</table>
+<p class="small">Published numbers: ProxyCLIP Table 1 (CLIP ViT-B/16 + DINO ViT-B/8, the paper's main setting, average 42.3), NACLIP Table 1 row without post-processing (average 39.4), SCLIP Table 1 without PAMR (average 38.2); taken from the arXiv HTML versions, stored in <code>configs/published.yaml</code>. Check against the camera-ready PDFs before citing. Accuracy runs used V100s (GPU type does not change mIoU).</p>
+
+<h3>4.3 What the numbers say</h3>
+<ol>
+<li><b>The baselines are reproduced.</b> ProxyCLIP is within ±0.06 of the paper on 6 of 7 benchmarks; NACLIP within ±0.02 on 3 of 4. SCLIP is +0.4–0.5 high on VOC/ADE, acceptable (it is a comparison baseline, not one we build on).</li>
+<li><b>The Context-60 gap is the label source, not the code.</b> All three methods are high on Context-60 only (+1.17, +1.40, +2.20), while Context-59 — the same images with the background class removed — is only +0.22. So the difference sits in what counts as background in the Stanford labels versus the unobtainable JSON. Decision for you (section 7): report Context-60 with this caveat, keep Context-59 as the clean number, or keep searching for the JSON.</li>
+<li><b>The GRACE pipeline is a faithful ProxyCLIP.</b> refine=all equals official ProxyCLIP to two decimals on all four sets, so any later accuracy loss comes from skipping refinement, not from our re-implementation.</li>
+<li><b>refine=none is not the same as official NACLIP</b> (VOC-21 −4.19; others within ±0.8), as expected: it runs the NACLIP head under ProxyCLIP's protocol (336-px windows instead of whole images on VOC, background threshold 0.2 instead of 0.1). This is the correct "cheap path" for GRACE, but the paper must state it.</li>
+<li><b>The opportunity is real.</b> Refinement adds 2.0–6.5 mIoU and costs 84 % of the compute with DINO B/8.</li>
+</ol>
+
+<h3>4.4 Cost per image (A100-PCIe-40GB, fp16, batch 1, median of 200 runs; job 26970503)</h3>
+<table>
+<tr><th>Setting</th><th class="n">Windows</th><th class="n">refine=none</th><th class="n">refine=all</th><th class="n">official ProxyCLIP</th><th class="n">Max saving</th></tr>
+<tr><td>VOC / Context / COCO, DINO B/8</td><td class="n">2</td><td class="n">79 GFLOPs · 7.0 ms</td><td class="n">508 GFLOPs · 38.6 ms</td><td class="n">506 GFLOPs · 52.6 ms</td><td class="n">84 % FLOPs · 82 % time</td></tr>
+<tr><td>VOC / Context / COCO, DINOv2</td><td class="n">2</td><td class="n">79 · 7.2 ms</td><td class="n">193 · 18.3 ms</td><td class="n">192 · 31.5 ms</td><td class="n">59 % · 61 %</td></tr>
+<tr><td>ADE20K, DINO B/8</td><td class="n">8</td><td class="n">317 · 18.4 ms</td><td class="n">2,032 · 125.3 ms</td><td class="n">2,026 · 211.3 ms</td><td class="n">84 % · 85 %</td></tr>
+<tr><td>ADE20K, DINOv2</td><td class="n">8</td><td class="n">317 · 18.2 ms</td><td class="n">773 · 45.8 ms</td><td class="n">767 · 130.1 ms</td><td class="n">59 % · 60 %</td></tr>
+<tr><td>Cityscapes (synthetic input), DINO B/8</td><td class="n">21</td><td class="n">351 · 13.7 ms</td><td class="n">2,030 · 92.6 ms</td><td class="n">2,025 · 297.2 ms</td><td class="n">83 % · 85 %</td></tr>
+<tr><td>Cityscapes (synthetic input), DINOv2</td><td class="n">21</td><td class="n">351 · 13.6 ms</td><td class="n">854 · 42.3 ms</td><td class="n">848 · 287.2 ms</td><td class="n">59 % · 68 %</td></tr>
+</table>
+<p>Per refined window with DINO B/8, the DINO pass is ~92 % of the extra cost (e.g. 415 of 429 GFLOPs at VOC size); the proxy attention itself is small. Official ProxyCLIP does the same FLOPs but is 1.4–3.4× slower because it runs windows one by one and empties the CUDA cache after each. All method comparisons must therefore use the shared pipeline, with the official latency reported separately. Caveat: this job had one A100 to itself but not the whole node (a whole-node request was queued until 4 Dec).</p>
+
+<h2 class="pb">5. Mistakes I made, and how each was fixed</h2>
+<table>
+<tr><th>#</th><th>What went wrong</th><th>Cause (my part)</th><th>Fix</th><th>Cost</th></tr>
+<tr><td>1</td><td><code>du</code> over the whole 965 GB group folder hung</td><td>ran a slow command on shared storage to explore</td><td>stopped it; not needed</td><td>2 min</td></tr>
+<tr><td>2</td><td>First GPU test could not check internet</td><td>used <code>curl</code>, which compute nodes lack</td><td>re-tested with <code>wget</code></td><td>1 extra test job</td></tr>
+<tr><td>3</td><td>Env build failed: <code>conda config --set pkgs_dirs</code> invalid</td><td>wrong command for a list setting</td><td><code>CONDA_PKGS_DIRS</code> env var (also leaves <code>~/.condarc</code> alone)</td><td>~5 min</td></tr>
+<tr><td>4</td><td>The fix for #3 never applied</td><td>a <code>sed</code> edit broke on a quote character</td><td>redone as an exact file edit</td><td>~2 min</td></tr>
+<tr><td>5</td><td><code>detail-api</code> would not build (no Cython), then would not import (no scikit-image)</td><td>did not check its build/import needs first</td><td>Cython + scikit-image added, <code>--no-build-isolation</code></td><td>2 rebuilds</td></tr>
+<tr><td>6</td><td>Phase 1 job 26969440 failed after downloading 18 GB</td><td><code>unzip</code> is missing on compute nodes; my test job checked download tools but not unpack tools</td><td><code>unzip</code> installed into the env; converters smoke-tested on the login node before resubmitting</td><td><b>25 min of node time</b>; download lost</td></tr>
+<tr><td>7</td><td>Debug eval submitted with a stray argument</td><td>typo in the submit command</td><td>cancelled within seconds, resubmitted</td><td>none</td></tr>
+<tr><td>8</td><td>All 5 debug evals crashed in &lt; 40 s</td><td>pip installed yapf 0.43, which mmengine 0.8.4 cannot use; my env check imported packages but never built a Runner</td><td>pinned <code>yapf==0.40.1</code></td><td>1 queue round</td></tr>
+<tr><td>9</td><td>DINOv2 crashed in the mask check</td><td>torch.hub fetches DINOv2 <code>main</code>, which since June 2025 needs torch ≥ 2</td><td>cached hub code pinned to commit 4d83ffd (May 2025); <code>setup_baselines.sh</code> now does this</td><td>1 job</td></tr>
+<tr><td>10</td><td>Mask check "failed" at 99.86 % agreement</td><td>my 99.9 % threshold was too strict for batched fp16</td><td>proved bit-exact with batch 1; judged by full-set mIoU (0.00 difference)</td><td>none</td></tr>
+<tr><td>11</td><td>Cost profile crashed during FLOP counting; earlier, its whole-node request queued for 3 days</td><td>tested locally on torch 2.9, where tracing works; <code>--exclusive</code> too demanding on a busy cluster</td><td>tracing-only fix for <code>interpolate</code>; FLOP errors no longer kill timing; one dedicated A100 instead of a whole node</td><td>~1 h of queue</td></tr>
+</table>
+<p><b>Not my mistakes, but things that changed the plan:</b> the group quota (lean design), the dead Pascal Context JSON (Stanford fallback + Context-60 caveat), ProxyCLIP's uninstallable requirements file, and a busy A100 queue (accuracy jobs moved to A100-or-V100).</p>
+<p><b>Lesson applied:</b> before a long job, run every tool it uses once in the same environment it will run in (compute node, torch 1.13), not just an import check.</p>
+
+<h2>6. Where everything is</h2>
+<table>
+<tr><th>What</th><th>Where</th></tr>
+<tr><td>Code (synced)</td><td>Mac: <code>~/Desktop/GRACE</code> · CCR: <code>~/grace</code> (not a git repo yet)</td></tr>
+<tr><td>Environment, weights, data packs</td><td><code>/projects/academic/shamsadp/cpeddave/grace/{envs,cache,data/_packed}</code></td></tr>
+<tr><td>Results table, cost and mask-check JSONs</td><td><code>results/phase2/</code> (copied to the Mac)</td></tr>
+<tr><td>Per-run metrics</td><td><code>outputs/phase2/&lt;method&gt;/&lt;dataset&gt;/metrics.json</code></td></tr>
+<tr><td>Dataset previews, sanity output</td><td><code>results/phase1/</code></td></tr>
+<tr><td>Chronological log behind this report</td><td><code>docs/run_log.md</code></td></tr>
+</table>
+
+<h2>7. Where we start tomorrow</h2>
+<ol>
+<li><b>Cityscapes (needs you, ~5 minutes).</b> Your account is approved. Run the command below in a terminal, type your Cityscapes login when asked, answer <b>n</b> to storing it, then press Ctrl-b then d. The script keeps only the val split (~1.5 GB). After it finishes I run the 4 Cityscapes evaluations (they are already written, commented out at the end of <code>slurm/jobs/phase2_reproduce.txt</code>).
+<pre>ssh -t -S ~/.ssh/cm-ccr cpeddave@vortex.ccr.buffalo.edu "tmux new -A -s cs 'bash ~/grace/data_prep/download_cityscapes.sh; exec bash'"</pre>
+(If the overnight connection has dropped, first reconnect with the same <code>ssh -fN …</code> command as yesterday.)</li>
+<li><b>Decide on Pascal Context-60</b> (section 4.3, point 2): (a) report it with the label-source caveat and lean on Context-59, (b) ask the authors / mmseg community for <code>trainval_merged.json</code>, or (c) drop Context-60 from the main table. My recommendation: (a) plus a short email for (b).</li>
+<li><b>Choose the main proxy VFM.</b> The paper's main setting is DINO ViT-B/8 (average 42.3); the "44.4" in the proposal matches no ViT-B/16 row in the ProxyCLIP paper; please check where it came from. DINO B/8 also gives GRACE more to save (84 % vs 59 %).</li>
+<li><b>Put the code under git</b> (private repo) and commit <code>splits/</code>, <code>envs/grace.yml</code> and <code>configs/published.yaml</code>, as the plan requires.</li>
+<li><b>Small Phase 2 gaps you may want closed:</b> CLIP-DINOiser (needs its own MMSeg 0.x env); NACLIP / SCLIP / GRACE on VOC-20, Context-59, COCO-Object (one line each in the job file, ~1 h of GPU time).</li>
+<li><b>Then Phase 3 (oracle study, weeks 7–10).</b> Log, per window, the base and refined predictions and the true gain g(w) on the 1,000 + 1,000 oracle images (already packed), then the go / no-go analysis: how concentrated the gain is, and what share of the 2–6.5 mIoU headroom the best 20–40 % of windows recover. Phase 3 code has not been started, as agreed.</li>
+</ol>
+
+<p class="small" style="margin-top:6mm">Job IDs for reference: GPU tests 26967236, 26968712 · Phase 1 26969440 (failed, unzip), 26970244 (done) · debug evals 26970397 (failed, yapf), 26970440 (done) · evaluations 26970465 (22/22) · mask checks 26970466 (DINOv2 crash), 26970478 (done) · cost 26970214 (cancelled), 26970486 (crash), 26970501 (A40 test), 26970503 (done).</p>
+
+</body>
+</html>

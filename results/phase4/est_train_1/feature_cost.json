@@ -1,0 +1,5 @@
+{
+ "feature_ms_per_window_median": 2.526,
+ "feature_ms_per_window_mean": 2.94,
+ "gpu": "Tesla V100-PCIE-32GB"
+}

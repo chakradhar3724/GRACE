@@ -1,0 +1,10 @@
+# Eight evaluation benchmarks. data_root is relative to $PROJ/data (CCR) or ./data (local).
+# Counts are checked by data_prep/sanity_check.py.
+voc21:       {data_root: VOCdevkit/VOC2012, img_dir: JPEGImages, ann_dir: SegmentationClass, split: ImageSets/Segmentation/val.txt, num_classes: 21, val_images: 1449}
+voc20:       {data_root: VOCdevkit/VOC2012, img_dir: JPEGImages, ann_dir: SegmentationClass, split: ImageSets/Segmentation/val.txt, num_classes: 20, val_images: 1449, ignore_background: true}
+context60:   {data_root: VOCdevkit/VOC2010, img_dir: JPEGImages, ann_dir: SegmentationClassContext, split: ImageSets/SegmentationContext/val.txt, num_classes: 60, val_images: 5105}
+context59:   {data_root: VOCdevkit/VOC2010, img_dir: JPEGImages, ann_dir: SegmentationClassContext, split: ImageSets/SegmentationContext/val.txt, num_classes: 59, val_images: 5105, reduce_zero_label: true}
+coco_stuff:  {data_root: coco_stuff164k, img_dir: images/val2017, ann_dir: annotations/val2017, seg_map_suffix: _labelTrainIds.png, num_classes: 171, val_images: 5000}
+coco_object: {data_root: coco_stuff164k, img_dir: images/val2017, ann_dir: annotations/val2017, seg_map_suffix: _instanceTrainIds.png, num_classes: 81, val_images: 5000}
+ade20k:      {data_root: ade/ADEChallengeData2016, img_dir: images/validation, ann_dir: annotations/validation, num_classes: 150, val_images: 2000, reduce_zero_label: true}
+cityscapes:  {data_root: cityscapes, img_dir: leftImg8bit/val, ann_dir: gtFine/val, img_suffix: _leftImg8bit.png, seg_map_suffix: _gtFine_labelTrainIds.png, num_classes: 19, val_images: 500}

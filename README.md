@@ -1,0 +1,57 @@
+# GRACE
+
+**Gain-guided Refinement with Adaptive Conditional Execution** for efficient open-vocabulary
+semantic segmentation. A lightweight estimator looks at the cheap CLIP-only prediction for each
+sliding window and predicts how much DINOv2 (or SAM) refinement would improve it; only windows
+worth the cost are refined.
+
+All heavy computation runs on UB CCR. This repository holds code, configs, small file lists
+and documentation; datasets and outputs live in CCR project storage (`$PROJ`).
+
+## Layout
+
+```
+grace/
+  README.md
+  docs/            proposal, review notes, execution plan (open the .html in a browser)
+  envs/            environment specs: model envs + grace-prep (dataset conversion)
+  configs/
+    datasets/      paths and class counts for the eight benchmarks
+    methods/       base model, refiner, budget settings
+  data/            mirror of the CCR data layout; empty locally (datasets are ~35 GB)
+  data_prep/       Phase 1: download, convert, sanity_check.py, make_file_lists.py, pack.sh
+  splits/          fixed oracle / estimator image lists (committed, never regenerated)
+  baselines/       setup_baselines.sh clones NACLIP, SCLIP, ProxyCLIP, CLIP-DINOiser at pinned commits
+  grace/           core: shared CLIP trunk, NACLIP + proxy heads, refine_mask pipeline, policies, MMSeg segmentor
+  gain_logging/    Phase 3: base + refined per window, true gain g(w)
+  estimator/       Phase 4: features, models, training
+  gating/          Phase 5: budget / threshold policies, batched refinement, merge
+  eval/            run_eval.py, profile_cost.py, mask_check.py, collect_results.py
+  slurm/           one .sbatch per experiment type
+  analysis/        notebooks; figures/ for exported plots
+  tests/           equivalence tests against the official code (CPU)
+  outputs/ results/ logs/   local placeholders; on CCR these point to $PROJ
+```
+
+## Phase status
+
+| Phase | Weeks | Folder | Status |
+|---|---|---|---|
+| 0 CCR setup | 1 | `envs/` | done 2026-12-01: account `shamsadp`, env `grace` (torch 1.13.1+cu117), GPU test OK |
+| 1 Datasets | 2–3 | `data_prep/`, `splits/` | done 2026-12-02: 8/8 sanity checks pass (Cityscapes added); lean packs 6.2 GB |
+| 2 Baselines | 4–6 | `baselines/`, `grace/`, `eval/` | done 2026-12-02 on all 8 sets: ProxyCLIP/NACLIP reproduced; refine=all = ProxyCLIP exactly; see `docs/Phase0-3_Complete_Report.pdf` |
+| 3 Oracle study + gate | 7–10 | `gain_logging/`, `analysis/` | done 2026-12-02: GO on COCO-Stuff and ADE20K (oracle keeps 80% of gain at 30% / 20% of windows; entropy ≈ random). Report: `docs/Phase3_Feasibility_Report.pdf`; see `docs/run_log.md`, `analysis/figures/phase3_*` |
+| 4 Estimator | 11–13 | `estimator/` | first version 2026-12-02: GBT+embeddings keeps 53% of gain at 30% of windows on held-out COCO-Stuff (random 37%, entropy 29%, oracle 86%); on ADE20K needs ADE training images (800 images: 51% vs random 40%); features now 3 ms/image (0.4–1.4 ms/window) vs 22–24 ms to refine one window. See `docs/run_log.md`, `analysis/figures/phase4_*` |
+| 5 Gated pipeline | 14–16 | `gating/` | to do |
+| 6 Evaluation | 17–21 | `eval/`, `slurm/` | to do |
+| 7 Delivery | 22–26 | `docs/` | to do |
+
+## Getting started on CCR
+
+```bash
+git clone <your-private-repo> ~/grace && cd ~/grace
+# edit data_prep/paths.sh (PROJ) and <your-account> in slurm/*.sbatch
+bash data_prep/setup_prep_env.sh
+```
+
+Then follow `data_prep/README.md`.

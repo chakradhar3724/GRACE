@@ -1,0 +1,6 @@
+method,ade20k,ade20k_delta,ade20k_published,ade20k_refine_rate,cityscapes,cityscapes_delta,cityscapes_published,cityscapes_refine_rate,coco_object,coco_object_delta,coco_object_published,coco_stuff,coco_stuff_delta,coco_stuff_published,coco_stuff_refine_rate,context59,context59_delta,context59_published,context60,context60_delta,context60_published,context60_refine_rate,voc20,voc20_delta,voc20_published,voc21,voc21_delta,voc21_published,voc21_refine_rate
+grace_all,20.17,,,1.0,38.07,,,1.0,,,,26.53,,,1.0,,,,36.7,,,1.0,,,,61.24,,,1.0
+grace_none,18.22,,,0.0,33.52,,,0.0,,,,23.51,,,0.0,,,,32.57,,,0.0,,,,54.7,,,0.0
+naclip,17.42,0.020000000000003126,17.4,,35.49,-0.00999999999999801,35.5,,,,33.2,23.3,0.0,23.3,,,,35.2,33.37,1.1699999999999946,32.2,,,,79.7,58.89,-0.00999999999999801,58.9,
+proxyclip,20.17,-0.029999999999997584,20.2,,38.07,-0.030000000000001137,38.1,,37.54,0.03999999999999915,37.5,26.53,0.030000000000001137,26.5,,39.32,0.21999999999999886,39.1,36.7,1.4000000000000057,35.3,,80.33,0.030000000000001137,80.3,61.24,-0.05999999999999517,61.3,
+sclip,16.46,0.35999999999999943,16.1,,,,32.2,,,,30.5,,,22.4,,,,34.2,32.6,2.200000000000003,30.4,,,,80.4,59.63,0.5300000000000011,59.1,

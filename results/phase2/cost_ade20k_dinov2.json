@@ -1,0 +1,61 @@
+{
+  "gpu": "NVIDIA A100-PCIE-40GB",
+  "torch": "1.13.1+cu117",
+  "input_hw": [
+    448,
+    597
+  ],
+  "crop": 336,
+  "windows": 8,
+  "vfm": "dinov2",
+  "clip": "openai:ViT-B/16",
+  "components": {
+    "trunk": {
+      "gflops": 310.372,
+      "ms_median": 13.16,
+      "ms_p90": 13.23,
+      "peak_mem_mb": 654.9
+    },
+    "base": {
+      "gflops": 6.158,
+      "ms_median": 0.66,
+      "ms_p90": 0.67,
+      "peak_mem_mb": 629.4
+    },
+    "vfm": {
+      "gflops": 447.079,
+      "ms_median": 17.88,
+      "ms_p90": 18.09,
+      "peak_mem_mb": 717.1
+    },
+    "proxy": {
+      "gflops": 8.992,
+      "ms_median": 9.45,
+      "ms_p90": 27.46,
+      "peak_mem_mb": 717.1,
+      "note": "proxy attention + projection only (vfm subtracted)"
+    }
+  },
+  "end_to_end": {
+    "grace_refine_none": {
+      "gflops": 317.072,
+      "ms_median": 18.24,
+      "ms_p90": 18.36,
+      "peak_mem_mb": 922.5
+    },
+    "grace_refine_all": {
+      "gflops": 773.143,
+      "ms_median": 45.84,
+      "ms_p90": 46.32,
+      "peak_mem_mb": 925.9
+    },
+    "proxyclip_official_forward_slide": {
+      "gflops": 767.146,
+      "ms_median": 130.11,
+      "ms_p90": 130.79,
+      "peak_mem_mb": 890.1
+    }
+  },
+  "max_saving_fraction_gflops": 0.59,
+  "max_saving_fraction_latency": 0.602
+}

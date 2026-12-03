@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>GRACE — Phase 3 feasibility report (oracle study and go/no-go)</title>
+<style>
+  @page { size: Letter; margin: 16mm 15mm 16mm 15mm; }
+  :root { --ink:#1b1f24; --muted:#5b6470; --rule:#d9dde3; --ok:#1a7f37; --warn:#9a6700; --bad:#cf222e; --accent:#0b5cad; --soft:#f4f6f8; }
+  * { box-sizing: border-box; }
+  body { font: 10.2pt/1.45 -apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif; color: var(--ink); margin: 0; }
+  h1 { font-size: 21pt; margin: 0 0 2mm; letter-spacing: -0.2px; }
+  h2 { font-size: 13.5pt; margin: 7mm 0 2.5mm; padding-bottom: 1.2mm; border-bottom: 1.5px solid var(--ink); break-after: avoid; }
+  h3 { font-size: 11pt; margin: 4.5mm 0 1.5mm; break-after: avoid; }
+  p { margin: 0 0 2.2mm; }
+  .sub { color: var(--muted); font-size: 10pt; margin-bottom: 5mm; }
+  .tldr { background: var(--soft); border-left: 3px solid var(--accent); padding: 3mm 4mm; margin: 3mm 0 2mm; }
+  .tldr ul { margin: 1mm 0 0; padding-left: 5mm; }
+  .tldr li { margin: 0.8mm 0; }
+  .remember { border: 1.5px solid var(--warn); background: #fff8e6; padding: 3mm 4mm; margin: 2mm 0 3mm; }
+  table { border-collapse: collapse; width: 100%; margin: 2mm 0 3mm; font-size: 8.9pt; break-inside: avoid; }
+  th, td { border-bottom: 1px solid var(--rule); padding: 1.3mm 1.6mm; text-align: left; vertical-align: top; }
+  th { background: var(--soft); font-weight: 600; }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ok { color: var(--ok); font-weight: 600; }
+  .warn { color: var(--warn); font-weight: 600; }
+  .bad { color: var(--bad); font-weight: 600; }
+  code { font: 8.6pt/1.3 "SF Mono", Menlo, Consolas, monospace; background: var(--soft); padding: 0 1mm; border-radius: 2px; }
+  pre { font: 8.2pt/1.35 "SF Mono", Menlo, Consolas, monospace; background: var(--soft); padding: 2.5mm 3mm; margin: 1.5mm 0 3mm; white-space: pre-wrap; break-inside: avoid; }
+  .small { font-size: 8.6pt; color: var(--muted); }
+  .timeline td:first-child { white-space: nowrap; color: var(--muted); width: 22mm; }
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2mm; margin: 2mm 0; break-inside: avoid; }
+  .grid figure { margin: 0; }
+  .grid img { width: 100%; height: 30mm; object-fit: cover; border: 1px solid var(--rule); }
+  .grid figcaption { font-size: 8pt; color: var(--muted); text-align: center; }
+  .pb { break-before: page; }
+  ol, ul { margin: 1mm 0 2.5mm; padding-left: 5.5mm; }
+  li { margin: 0.7mm 0; }
+  .kpi { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2.5mm; margin: 3mm 0; }
+  .kpi div { border: 1px solid var(--rule); padding: 2.5mm; }
+  .kpi b { display: block; font-size: 15pt; }
+  .kpi span { font-size: 8.4pt; color: var(--muted); }
+  .two { display: grid; grid-template-columns: 1.15fr 1fr; gap: 4mm; }
+  .two pre { font-size: 7.4pt; white-space: pre; overflow: hidden; }
+  .figs { display:grid; grid-template-columns: 1fr 1fr; gap: 3mm; margin: 2mm 0; break-inside: avoid; }
+  .figs img { width:100%; border:1px solid var(--rule); }
+  figure { margin:0; break-inside: avoid; }
+  figcaption { font-size: 8.2pt; color: var(--muted); margin-top: 1mm; }
+  .ex { display:grid; grid-template-columns:1fr 1fr; gap:2mm 4mm; }
+  .ex > div { break-inside: avoid; }
+  .ex img { width:100%; border:1px solid var(--rule); }
+  .verdict { border:2px solid var(--ok); background:#eef8f0; padding:3mm 4mm; margin:3mm 0; }
+  .figs.sm img { width:78%; }
+  .keep { break-inside: avoid; }
+</style>
+</head>
+<body>
+
+<h1>GRACE — Phase 3 feasibility report</h1>
+<div class="sub">Oracle study and go/no-go · 2 December 2026 · UB CCR, Slurm account <code>shamsadp</code> · DINO ViT-B/8 refinement · for the week-10 go/no-go meeting</div>
+
+<div class="tldr"><b>In one paragraph.</b> GRACE first runs a cheap CLIP-only prediction on every window and then decides which windows get the expensive DINO refinement. Phase 3 asks whether that decision is worth making. We refined every window of 2,000 training images (1,000 COCO-Stuff, 1,000 ADE20K) and measured how much each window's refinement actually helps. The answer is clear on both datasets. <b>If we knew each window's true gain, refining only 20–30 % of windows would give 80 % of the full gain</b>, and refining the best 60–80 % would <b>beat</b> refining everything, because about a quarter of windows get worse when refined. <b>Entropy and top-2 margin, the usual confidence signals, are no better than picking windows at random.</b> Both go criteria hold on both datasets, so the project goes ahead to Phase 4, a learned estimator of the gain.
+</div>
+
+<div class="kpi">
+  <div><b class="ok">GO</b><span>both criteria pass on COCO-Stuff and on ADE20K</span></div>
+  <div><b>30 % / 20 %</b><span>windows the oracle refines to keep 80 % of the gain (COCO-Stuff / ADE20K); the limit was 50 %</span></div>
+  <div><b>2.14 / 1.35</b><span>mIoU by which entropy trails the oracle at that budget; at least 0.5 was required</span></div>
+  <div><b>≈ 0</b><span>Spearman correlation between entropy and true gain (−0.14 / −0.03)</span></div>
+</div>
+
+<h2>1. Question and gate</h2>
+<p>The project plan (Phase 3, weeks 7–10) fixed the gate before any data was seen:</p>
+<ol>
+<li><b>Criterion 1, room to save:</b> a perfect selector (the <i>oracle</i>, which knows each window's true gain) keeps at least 80 % of the always-refine gain while refining at most 50 % of windows.</li>
+<li><b>Criterion 2, room to learn:</b> at that budget, entropy trails the oracle by at least 0.5 mIoU. If entropy were already close to the oracle, a learned estimator would add nothing.</li>
+</ol>
+<p>If either failed, the plan switches to the pivot plan. Both pass, so the pivot is not needed.</p>
+
+<h2>2. What was run</h2>
+<table>
+<tr><th>Item</th><th>Setting</th></tr>
+<tr><td>Images</td><td>The 2,000 oracle images fixed in Phase 1 (<code>splits/oracle_coco_stuff.txt</code>, <code>splits/oracle_ade20k.txt</code>). They come from the <b>train</b> splits, so no validation image shaped any design choice.</td></tr>
+<tr><td>Model</td><td>The GRACE shared pipeline with ProxyCLIP settings: CLIP ViT-B/16 cheap pass (NACLIP-style head), DINO ViT-B/8 refinement, sliding window 336/112. Phase 2 showed that with refine=all it reproduces official ProxyCLIP exactly.</td></tr>
+<tr><td>Windows</td><td>COCO-Stuff: 2,551 (2.6 per image). ADE20K: 7,450 (7.5 per image).</td></tr>
+<tr><td>True gain</td><td>Two definitions, both logged.
+  <ul>
+    <li><code>g_win</code>, the plan's definition: refined minus cheap pixel accuracy inside the window.</li>
+    <li><code>dcorrect</code>: change in correct pixels of the <b>full merged image</b> when only that window is refined. This one accounts for overlapping windows. The two give almost the same curves (fig. 1).</li>
+  </ul></td></tr>
+<tr><td>Selectors</td><td>
+  <ul>
+    <li>oracle (dcorrect)</li>
+    <li>oracle (g_win)</li>
+    <li>mean window entropy of the cheap prediction</li>
+    <li>top-2 margin (low margin is refined first)</li>
+    <li>random (3 seeds)</li>
+  </ul>
+  Budgets are 0–100 % of all windows in steps of 10 %, ranked across the whole dataset.</td></tr>
+<tr><td>Score</td><td>mIoU over the 1,000 images, computed the same way as MMSeg. Each budget re-merges the stored cheap and refined logits on the GPU. No model is rerun.</td></tr>
+<tr><td>Checks</td><td>
+  <ul>
+    <li>The re-merge matches the pipeline's own merge on 100 % of pixels.</li>
+    <li>The 0 % and 100 % budgets equal the directly computed refine-none and refine-all scores exactly.</li>
+  </ul></td></tr>
+<tr><td>Cost</td><td>One A100/V100 job per dataset: 11 min (COCO-Stuff) and 17 min (ADE20K). Code: <code>gain_logging/run.py</code>, <code>slurm/phase3_oracle.sbatch</code>.</td></tr>
+</table>
+
+<h2>3. Budget–accuracy curves</h2>
+<div class="figs">
+<figure><img src="../../analysis/figures/phase3_coco_stuff_curves.png"><figcaption>Fig. 1a. COCO-Stuff, 1,000 train images. Dotted blue: 80 % of the always-refine gain.</figcaption></figure>
+<figure><img src="../../analysis/figures/phase3_ade20k_curves.png"><figcaption>Fig. 1b. ADE20K, 1,000 train images.</figcaption></figure>
+</div>
+
+<table>
+<tr><th>mIoU at budget</th><th class="n">0 %</th><th class="n">10 %</th><th class="n">20 %</th><th class="n">30 %</th><th class="n">40 %</th><th class="n">50 %</th><th class="n">60 %</th><th class="n">80 %</th><th class="n">100 %</th></tr>
+<tr><td colspan="10"><b>COCO-Stuff</b> (refine none 24.30, refine all 28.00, headroom +3.69)</td></tr>
+<tr><td>oracle</td><td class="n">24.30</td><td class="n">25.85</td><td class="n">26.70</td><td class="n"><b>27.50</b></td><td class="n">28.00</td><td class="n">28.36</td><td class="n">28.52</td><td class="n"><b>28.62</b></td><td class="n">28.00</td></tr>
+<tr><td>entropy</td><td class="n">24.30</td><td class="n">24.68</td><td class="n">25.03</td><td class="n">25.36</td><td class="n">25.76</td><td class="n">26.11</td><td class="n">26.52</td><td class="n">27.22</td><td class="n">28.00</td></tr>
+<tr><td>top-2 margin</td><td class="n">24.30</td><td class="n">24.75</td><td class="n">25.05</td><td class="n">25.40</td><td class="n">25.81</td><td class="n">26.18</td><td class="n">26.48</td><td class="n">27.27</td><td class="n">28.00</td></tr>
+<tr><td>random (mean of 3)</td><td class="n">24.30</td><td class="n">24.79</td><td class="n">25.26</td><td class="n">25.67</td><td class="n">26.16</td><td class="n">26.55</td><td class="n">26.89</td><td class="n">27.39</td><td class="n">28.00</td></tr>
+<tr><td colspan="10"><b>ADE20K</b> (refine none 18.42, refine all 20.73, headroom +2.31)</td></tr>
+<tr><td>oracle</td><td class="n">18.42</td><td class="n">19.69</td><td class="n"><b>20.30</b></td><td class="n">20.71</td><td class="n">21.02</td><td class="n">21.21</td><td class="n"><b>21.29</b></td><td class="n">21.18</td><td class="n">20.73</td></tr>
+<tr><td>entropy</td><td class="n">18.42</td><td class="n">18.65</td><td class="n">18.95</td><td class="n">19.22</td><td class="n">19.50</td><td class="n">19.68</td><td class="n">19.94</td><td class="n">20.51</td><td class="n">20.73</td></tr>
+<tr><td>top-2 margin</td><td class="n">18.42</td><td class="n">18.66</td><td class="n">18.95</td><td class="n">19.25</td><td class="n">19.49</td><td class="n">19.83</td><td class="n">20.03</td><td class="n">20.52</td><td class="n">20.73</td></tr>
+<tr><td>random (mean of 3)</td><td class="n">18.42</td><td class="n">18.73</td><td class="n">19.06</td><td class="n">19.35</td><td class="n">19.65</td><td class="n">19.91</td><td class="n">20.09</td><td class="n">20.38</td><td class="n">20.73</td></tr>
+</table>
+<p class="small">The standard deviation across the 3 random seeds is at most 0.15 mIoU. Bold marks the 80 %-of-gain budget and the oracle's best point.</p>
+
+<div class="verdict"><b>Gate result</b>
+<table>
+<tr><th></th><th>Required</th><th class="n">COCO-Stuff</th><th class="n">ADE20K</th></tr>
+<tr><td>1. Oracle budget for 80 % of the gain</td><td>≤ 50 %</td><td class="n ok">30 %</td><td class="n ok">20 %</td></tr>
+<tr><td>2. Entropy behind the oracle at that budget</td><td>≥ 0.5 mIoU</td><td class="n ok">2.14</td><td class="n ok">1.35</td></tr>
+<tr><td><b>Decision</b></td><td></td><td class="n ok">GO</td><td class="n ok">GO</td></tr>
+</table></div>
+
+<p>Three readings of fig. 1:</p>
+<ul>
+<li><b>Gains are concentrated.</b> On both datasets the oracle rises steeply over the first 20–30 % of windows. With 30 % of windows refined, it keeps 86 % of the gain on COCO-Stuff and 99 % on ADE20K.</li>
+<li><b>Selective refinement can beat full refinement.</b> The oracle peaks above refine-all: +0.62 mIoU on COCO-Stuff (at 80 %) and +0.56 on ADE20K (at 60 %). Some windows are better left unrefined. The <i>accuracy</i> part of GRACE's claim therefore has real support, not just the <i>cost</i> part.</li>
+<li><b>Entropy and margin carry no signal.</b> They sit on or below random at every budget. On COCO-Stuff they trail random by up to 0.45 mIoU. Entropy is the baseline GRACE must beat, and it is weak here.</li>
+</ul>
+
+<h2>4. How the gain is distributed</h2>
+<div class="figs">
+<figure><img src="../../analysis/figures/phase3_coco_stuff_gain_hist.png"><figcaption>Fig. 2a. COCO-Stuff. Left: per-window accuracy gain g(w), clipped to [−20, 40]. Right: share of the total positive gain held by the top-x % of windows.</figcaption></figure>
+<figure><img src="../../analysis/figures/phase3_ade20k_gain_hist.png"><figcaption>Fig. 2b. ADE20K.</figcaption></figure>
+</div>
+<table>
+<tr><th></th><th class="n">COCO-Stuff</th><th class="n">ADE20K</th></tr>
+<tr><td>Windows that improve / stay the same / get worse (dcorrect)</td><td class="n">78 % / 0.1 % / 22 %</td><td class="n">70 % / 1.4 % / 29 %</td></tr>
+<tr><td>Losses as a share of total gains (pixels lost ÷ pixels won)</td><td class="n">13 %</td><td class="n">27 %</td></tr>
+<tr><td>Share of positive gain in the top 10 / 20 / 30 % of windows</td><td class="n">40 / 61 / 75 %</td><td class="n">44 / 66 / 80 %</td></tr>
+<tr><td>Images whose windows together lose accuracy</td><td class="n">20 %</td><td class="n">23 %</td></tr>
+</table>
+
+<div class="figs sm">
+<figure><img src="../../analysis/figures/phase3_coco_stuff_entropy_vs_gain.png"><figcaption>Fig. 3a. COCO-Stuff: entropy vs true gain. There is no visible trend.</figcaption></figure>
+<figure><img src="../../analysis/figures/phase3_ade20k_entropy_vs_gain.png"><figcaption>Fig. 3b. ADE20K.</figcaption></figure>
+</div>
+
+<div class="keep"><h3>Which window properties go with gain?</h3>
+<p>Spearman correlation with the true gain (dcorrect), and the mean value in the top 10 % and worst 10 % of windows:</p>
+<table>
+<tr><th>Property</th><th class="n">ρ COCO-Stuff</th><th class="n">ρ ADE20K</th><th>top 10 % vs worst 10 % (COCO / ADE)</th><th>Available at test time?</th></tr>
+<tr><td>Entropy (mean)</td><td class="n">−0.14</td><td class="n">−0.03</td><td>3.87 vs 4.00 / 4.06 vs 4.06</td><td>yes</td></tr>
+<tr><td>Top-2 margin</td><td class="n">+0.12</td><td class="n">+0.11</td><td>0.135 vs 0.119 / 0.113 vs 0.097</td><td>yes</td></tr>
+<tr><td>Classes predicted in window</td><td class="n">−0.06</td><td class="n">−0.01</td><td>19.2 vs 21.7 / 19.5 vs 19.6</td><td>yes</td></tr>
+<tr><td>Edge density of the cheap map</td><td class="n">0.00</td><td class="n">−0.08</td><td>0.46 vs 0.45 / 0.41 vs 0.43</td><td>yes</td></tr>
+<tr><td>Cheap-pass accuracy (uses ground truth)</td><td class="n">+0.31</td><td class="n">+0.33</td><td>0.47 vs 0.36 / 0.51 vs 0.33</td><td><b>no</b></td></tr>
+</table>
+</div>
+<p>The sign of the last row matters. Windows that gain the most are ones the cheap pass already got <i>partly right</i>, not the ones it got most wrong. The worst windows start <i>less</i> accurate and get worse still. In other words, <b>"uncertain" and "wrong" are not the same as "fixable"</b>. This is the gap the proposal argued for, and confidence-based gating cannot close it.</p>
+
+<h2>5. What the best and worst windows look like</h2>
+<p>Each strip shows the image, the ground truth, the cheap CLIP prediction, and the DINO-refined prediction for one window. There are 12 best and 12 worst windows per dataset in <code>results/phase3/&lt;dataset&gt;/examples/</code>.</p>
+<div class="ex">
+<div><img src="../../results/phase3/coco_stuff/examples/top_00_000000248229_w0.png">
+<p class="small"><b>Best, COCO-Stuff (+117,711 correct pixels, accuracy 0.65 → 0.94).</b> The cheap map is speckled with wrong classes over a beach. Refinement removes the speckle, and the large regions already had the right label in most places.</p></div>
+<div><img src="../../results/phase3/ade20k/examples/top_00_ADE_train_00009407_w0.png">
+<p class="small"><b>Best, ADE20K (+27,535 px, 0.25 → 0.39).</b> An indoor desk scene. Refinement merges fragments into whole objects (monitors, wall).</p></div>
+<div><img src="../../results/phase3/coco_stuff/examples/worst_00_000000224975_w0.png">
+<p class="small"><b>Worst, COCO-Stuff (−49,435 px, 0.67 → 0.40).</b> A skier against sky. Refinement spreads the dominant (wrong) snow/ground label over the sky. Smoothing a mixed map toward the wrong majority is the main failure.</p></div>
+<div><img src="../../results/phase3/ade20k/examples/worst_00_ADE_train_00006259_w3.png">
+<p class="small"><b>Worst, ADE20K (−18,413 px, 0.51 → 0.29).</b> A corridor: the wall was partly right, and refinement turns it into one wrong class.</p></div>
+</div>
+<p><b>Pattern across all 48 examples.</b> DINO refinement acts like an object-aware smoother: it makes each region take one label. It helps when the right label already dominates the region in the cheap map. It hurts when a wrong label dominates, or when two large "stuff" classes look alike (sky/snow, wall/ceiling, floor/ground). Mean entropy cannot see this, because both cases look equally noisy. The useful signal is in <i>which</i> classes compete and <i>how</i> they are arranged in space.</p>
+
+<h2>6. Limits of this study</h2>
+<ul>
+<li><b>The oracle is an upper bound.</b> It uses ground truth. A real estimator will sit somewhere between random and the oracle.</li>
+<li><b>Training images, two datasets.</b> This was chosen on purpose to keep validation data clean. The headroom here (+3.7 / +2.3 mIoU) is smaller than on validation in Phase 2 (+6.3 / +3.1), so the absolute gains in Phase 5 may differ.</li>
+<li><b>Only one refiner (DINO ViT-B/8) and one window setting.</b> DINOv2 and other window strides were not tested.</li>
+<li><b>Compute saving is in refinement passes, not yet wall-clock time.</b> Refining 30 % of windows removes about 70 % of DINO forward passes. The cheap pass and the estimator still run on every window. Real GPU speed-up is measured in Phase 5.</li>
+<li><b>Global budget.</b> Windows are ranked across the whole dataset, not per image. A per-image budget would be slightly harder to meet. Phase 5 will compare the two.</li>
+</ul>
+
+<h2>7. What this means for Phase 4 (benefit estimator, weeks 11–13)</h2>
+<ul>
+<li><b>The target is real and learnable in principle:</b> a strongly skewed gain with a clear oracle curve.</li>
+<li><b>Simple confidence scores will not do.</b> The estimator needs features that describe the competition between labels and their layout:
+  <ul>
+    <li>top-k class identities and their area shares;</li>
+    <li>how fragmented each label is (number of connected components, speckle);</li>
+    <li>agreement between the cheap map and a smoothed version of itself (a cheap preview of what refinement will do);</li>
+    <li>pooled CLIP features and window position.</li>
+  </ul>
+  Most of these are already listed in the plan for <code>estimator/features.py</code>.</li>
+<li><b>Train on the "worse" class explicitly.</b> About 25 % of windows lose accuracy. A binary "improves or not" head, or a ranking loss, can learn to skip them, and that is where selective refinement beats full refinement.</li>
+<li><b>Targets to beat on held-out data:</b> entropy (≈ random) and the oracle. A useful estimator should reach Spearman ≥ 0.3 with true gain and keep ≥ 60 % of the gain at a 30 % budget. These numbers are a suggestion for discussion, not part of the plan.</li>
+<li><b>Data:</b> the Phase 3 logger already writes the full per-window table. Phase 4 only needs to run it on <code>splits/estimator_train.txt</code> and <code>estimator_val.txt</code> with extra feature columns.</li>
+</ul>
+
+<h2>8. Questions for the go/no-go meeting</h2>
+<ol>
+<li>Do you accept the GO on these two datasets, or do you also want the study run with DINOv2 or on a third dataset before Phase 4?</li>
+<li>Should the headline claim include "selective refinement beats refine-all", which the oracle supports by +0.6 mIoU, or stay focused on compute?</li>
+<li>Do you agree with the suggested Phase 4 targets (Spearman ≥ 0.3, ≥ 60 % of the gain at 30 % budget)?</li>
+</ol>
+
+<p class="small" style="margin-top:4mm"><b>Files.</b> Data: <code>results/phase3/{coco_stuff,ade20k}/</code> (<code>summary.json</code>, <code>curves.json</code>, <code>windows.csv</code> with one row per window, <code>examples/</code>). Figures: <code>analysis/figures/phase3_*</code> from <code>analysis/phase3_plots.py</code>. Jobs 26984587 (COCO-Stuff) and 26984588 (ADE20K). Debug jobs 26984575/6; the first debug jobs 26984554/5 failed the merge check because they upsampled in fp32, fixed to fp16 to match the pipeline. Log: <code>docs/run_log.md</code>.</p>
+</body>
+</html>

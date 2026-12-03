@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GRACE Execution Plan: Datasets to Final Delivery (CCR)</title>
+<style>
+  :root{
+    --bg:#f7f7f5; --card:#ffffff; --ink:#1d1d1f; --muted:#5f6368; --line:#e3e3df;
+    --accent:#2f5fd0; --accent-soft:#e8eefb; --gate:#b4541a; --gate-soft:#fbeee6;
+    --ok:#2e7d4f; --code:#f1f1ee;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  header{background:var(--card);border-bottom:1px solid var(--line);padding:28px 0 20px}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 24px}
+  h1{font-size:26px;margin:0 0 6px;letter-spacing:-.01em}
+  h2{font-size:20px;margin:0 0 4px}
+  h3{font-size:15px;margin:18px 0 6px}
+  p{margin:6px 0 10px}
+  .sub{color:var(--muted);margin:0}
+  nav{position:sticky;top:0;z-index:5;background:rgba(247,247,245,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+  nav .wrap{display:flex;gap:6px;flex-wrap:wrap;padding-top:10px;padding-bottom:10px}
+  nav a{font-size:13px;text-decoration:none;color:var(--ink);padding:4px 10px;border:1px solid var(--line);border-radius:999px;background:var(--card)}
+  nav a:hover{border-color:var(--accent);color:var(--accent)}
+  main{padding:24px 0 60px}
+  section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px 24px;margin:0 0 18px}
+  .phase-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+  .weeks{font-size:13px;color:var(--accent);background:var(--accent-soft);padding:3px 10px;border-radius:999px;font-weight:600;white-space:nowrap}
+  .gate .weeks{color:var(--gate);background:var(--gate-soft)}
+  .goal{color:var(--muted)}
+  .done{border-left:3px solid var(--ok);padding:6px 12px;background:#f2f8f4;border-radius:0 8px 8px 0;margin-top:12px}
+  .gatebox{border-left:3px solid var(--gate);padding:8px 12px;background:var(--gate-soft);border-radius:0 8px 8px 0;margin-top:12px}
+  ul.tasks{list-style:none;padding:0;margin:6px 0}
+  ul.tasks li{display:flex;gap:10px;align-items:flex-start;padding:5px 0;border-bottom:1px dashed var(--line)}
+  ul.tasks li:last-child{border-bottom:0}
+  ul.tasks input{margin-top:5px;accent-color:var(--accent);flex:none}
+  ul.tasks label{cursor:pointer}
+  ul.tasks input:checked + label{color:var(--muted);text-decoration:line-through}
+  table{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0}
+  th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{background:#fafaf8;font-weight:600}
+  code{background:var(--code);padding:1px 5px;border-radius:4px;font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  pre{background:#1f2328;color:#e6e6e6;padding:14px 16px;border-radius:8px;overflow:auto;font:12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;margin:8px 0 12px}
+  pre .c{color:#8b949e}
+  .progress{display:flex;align-items:center;gap:12px;margin-top:14px}
+  .bar{flex:1;height:8px;background:var(--line);border-radius:999px;overflow:hidden}
+  .bar > div{height:100%;width:0;background:var(--accent);transition:width .3s}
+  .pct{font-size:13px;color:var(--muted);min-width:120px;text-align:right}
+  .timeline{position:relative;margin:14px 0 4px}
+  .tl-row{display:grid;grid-template-columns:repeat(26,1fr);gap:2px;margin-bottom:6px}
+  .tl-seg{border-radius:6px;padding:6px 6px;font-size:12px;font-weight:600;color:var(--ink);background:#eef0f3;border:1px solid var(--line);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  .tl-seg.key{background:var(--gate-soft);border-color:var(--gate);color:var(--gate)}
+  .tl-seg.alt{background:repeating-linear-gradient(45deg,#f6f6f3,#f6f6f3 6px,#eeeeea 6px,#eeeeea 12px);border-style:dashed;color:var(--muted)}
+  .tl-axis{display:grid;grid-template-columns:repeat(26,1fr);font-size:11px;color:var(--muted)}
+  .legend{font-size:12.5px;color:var(--muted)}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media (max-width:760px){.two{grid-template-columns:1fr}.tl-seg{font-size:10px}}
+  .note{font-size:13px;color:var(--muted)}
+  footer{color:var(--muted);font-size:13px;text-align:center;padding:10px 0 40px}
+  @media print{nav{display:none}section{break-inside:avoid}pre{white-space:pre-wrap}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <h1>GRACE Execution Plan</h1>
+    <p class="sub">Gain-guided Refinement with Adaptive Conditional Execution for Efficient Open-Vocabulary Semantic Segmentation</p>
+    <p class="sub">From getting the datasets to final delivery, with all computation on UB CCR. About 26 weeks. Week 1 is the week you start.</p>
+    <div class="progress"><div class="bar"><div id="bar"></div></div><div class="pct" id="pct">0 of 0 tasks done</div></div>
+  </div>
+</header>
+
+<nav><div class="wrap">
+  <a href="#overview">Overview</a>
+  <a href="#ccr">CCR setup</a>
+  <a href="#p1">1 Datasets</a>
+  <a href="#p2">2 Baselines</a>
+  <a href="#p3">3 Oracle study</a>
+  <a href="#p4">4 Estimator</a>
+  <a href="#p5">5 Gated pipeline</a>
+  <a href="#p6">6 Evaluation</a>
+  <a href="#p7">7 Delivery</a>
+  <a href="#pivot">Pivot plan</a>
+  <a href="#templates">CCR job templates</a>
+  <a href="#milestones">Milestones</a>
+</div></nav>
+
+<main><div class="wrap">
+
+<!-- OVERVIEW -->
+<section id="overview">
+  <h2>Overview</h2>
+  <p>The project runs in seven phases. Phases 1 to 3 are needed whatever happens. The <strong>week 10 go/no-go gate</strong> decides whether weeks 11 to 21 build the learned estimator (main path) or turn into an empirical study (pivot path). Both paths end with the same delivery phase.</p>
+  <div class="timeline" aria-label="26-week timeline">
+    <div class="tl-row">
+      <div class="tl-seg" style="grid-column:1 / span 1" title="Phase 0: CCR setup">0</div>
+      <div class="tl-seg" style="grid-column:2 / span 2" title="Phase 1: Datasets">1 Data</div>
+      <div class="tl-seg" style="grid-column:4 / span 3" title="Phase 2: Baselines">2 Baselines</div>
+      <div class="tl-seg key" style="grid-column:7 / span 4" title="Phase 3: Oracle study and gate">3 Oracle + gate</div>
+      <div class="tl-seg" style="grid-column:11 / span 3" title="Phase 4: Estimator">4 Estimator</div>
+      <div class="tl-seg" style="grid-column:14 / span 3" title="Phase 5: Gated pipeline">5 Gating</div>
+      <div class="tl-seg" style="grid-column:17 / span 5" title="Phase 6: Full evaluation">6 Evaluation</div>
+      <div class="tl-seg" style="grid-column:22 / span 5" title="Phase 7: Delivery">7 Delivery</div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-seg alt" style="grid-column:11 / span 11" title="Pivot path if the gate says no-go">Pivot path (only if no-go): empirical study, weeks 11 to 21</div>
+    </div>
+    <div class="tl-axis">
+      <span>1</span><span></span><span></span><span></span><span>5</span><span></span><span></span><span></span><span></span><span>10</span><span></span><span></span><span></span><span></span><span>15</span><span></span><span></span><span></span><span></span><span>20</span><span></span><span></span><span></span><span></span><span>25</span><span>26</span>
+    </div>
+    <p class="legend">Weeks. Orange marks the decision phase. The hatched bar only happens if the gate fails.</p>
+  </div>
+  <h3>Compute principle</h3>
+  <p>Everything runs as Slurm batch jobs on CCR's <code>ub-hpc</code> cluster. Use the <code>debug</code> partition (1 hour limit) to test scripts, and <code>general-compute</code> (72 hour limit) for real runs. Design every long job to finish well within 72 hours or to resume from a checkpoint.</p>
+</section>
+
+<!-- CCR SETUP -->
+<section id="ccr">
+  <div class="phase-head"><h2>Phase 0: CCR setup</h2><span class="weeks">Week 1</span></div>
+  <p class="goal">Goal: a working environment on CCR and a storage layout that will not hit quotas later.</p>
+  <h3>Storage layout</h3>
+  <table>
+    <tr><th>Location</th><th>Use it for</th><th>Notes</th></tr>
+    <tr><td><code>/user/&lt;ccr-username&gt;</code> (home)</td><td>Code, configs, small logs</td><td>25 GB quota with daily snapshots. Too small for datasets or model outputs.</td></tr>
+    <tr><td><code>/projects/academic/&lt;group&gt;/&lt;you&gt;/grace</code></td><td>Datasets, conda env, checkpoints, saved predictions, results</td><td>Group project storage, 1 TB free by default. Check your group's path and free space in ColdFront first.</td></tr>
+    <tr><td><code>/scratch</code> on the compute node</td><td>Fast temporary copy of a dataset during a job</td><td>Deleted when the job ends and never backed up. Copy results back before the job exits.</td></tr>
+  </table>
+  <ul class="tasks">
+    <li><input type="checkbox" id="c01"><label for="c01">Log in to CCR (SSH or OnDemand) and confirm which Slurm account and partitions you can use: <code>sacctmgr show assoc user=$USER</code></label></li>
+    <li><input type="checkbox" id="c02"><label for="c02">Find your group's project directory and free space in ColdFront. Create <code>/projects/academic/&lt;group&gt;/&lt;you&gt;/grace/{data,envs,outputs,results,logs}</code></label></li>
+    <li><input type="checkbox" id="c03"><label for="c03">Create a conda (or mamba) environment <em>inside the project directory</em>, not in home, and install PyTorch with CUDA, MMSegmentation, OpenCLIP and timm. Don't auto-activate conda in <code>.bashrc</code>: CCR's FAQ warns it can conflict with their login system. <strong>Check each baseline's requirements first:</strong> NACLIP, SCLIP and ProxyCLIP use MMSegmentation 1.x, and CLIP-DINOiser likely uses 0.x with an incompatible mmcv, so plan for two model environments plus a small <code>grace-prep</code> environment for dataset conversion (<code>data_prep/setup_prep_env.sh</code>).</label></li>
+    <li><input type="checkbox" id="c04"><label for="c04">Run a 10-minute GPU test job on <code>debug</code> that prints <code>torch.cuda.is_available()</code> and the GPU name</label></li>
+    <li><input type="checkbox" id="c05"><label for="c05">Create a private GitHub repository for the code (layout below) and clone it into home</label></li>
+    <li><input type="checkbox" id="c06"><label for="c06">Set up experiment tracking: Weights &amp; Biases in offline mode (sync from the login node), or a simple CSV log in <code>results/</code></label></li>
+    <li><input type="checkbox" id="c07"><label for="c07">Start the slow Phase 1 steps now: register on the Cityscapes website (approval is manual) and get Pascal Context's <code>trainval_merged.json</code> (its usual link is unreliable)</label></li>
+    <li><input type="checkbox" id="c08"><label for="c08">Check whether compute nodes have outbound internet: <code>curl -sI https://www.google.com | head -1</code> in a <code>debug</code> job. This decides where downloads run.</label></li>
+  </ul>
+<pre><span class="c"># Repository layout (lives in home, outputs go to project storage)</span>
+grace/
+  configs/        <span class="c"># dataset, base model, refiner, budget settings</span>
+  data_prep/      <span class="c"># Phase 1: download, convert, sanity_check.py, make_file_lists.py, pack</span>
+  splits/         <span class="c"># fixed oracle and estimator image lists (committed)</span>
+  baselines/      <span class="c"># setup_baselines.sh: official repos at pinned commits</span>
+  grace/          <span class="c"># shared CLIP trunk, NACLIP + proxy heads, refine_mask pipeline</span>
+  gain_logging/   <span class="c"># runs base + refined per window, saves true gain g(w)</span>
+  estimator/      <span class="c"># features.py, models.py, train.py</span>
+  gating/         <span class="c"># budget / threshold policies, batched refinement, merge</span>
+  eval/           <span class="c"># mIoU, boundary IoU, latency, budget-accuracy curves</span>
+  slurm/          <span class="c"># one .sbatch file per experiment type</span>
+  analysis/       <span class="c"># notebooks and figures</span></pre>
+  <div class="done"><strong>Done when:</strong> a GPU job on CCR runs PyTorch, and the environment and folders live in project storage.</div>
+</section>
+
+<!-- PHASE 1 DATASETS -->
+<section id="p1">
+  <div class="phase-head"><h2>Phase 1: Get and prepare the datasets</h2><span class="weeks">Weeks 2 to 3</span></div>
+  <p class="goal">Goal: all eight evaluation sets downloaded, converted to the format the baseline repositories expect, and checked. Sizes are approximate.</p>
+  <table>
+    <tr><th>Dataset</th><th>Role in GRACE</th><th>What to download</th><th>Approx. size</th></tr>
+    <tr><td>COCO-Stuff 164k</td><td>Oracle study and estimator training (train split, disjoint subsets), evaluation (val)</td><td>COCO 2017 train and val images, stuffthingmaps annotations; <strong>convert</strong> 182 raw ids to 171 train ids with MMSegmentation's <code>coco_stuff164k.py</code></td><td>~20 GB</td></tr>
+    <tr><td>COCO-Object</td><td>Zero-shot evaluation</td><td>No extra download: built from the raw COCO-Stuff maps (80 things + background, other ids to background) with ProxyCLIP's <code>datasets/cvt_coco_object.py</code>. It needs all 123,287 COCO-Stuff maps present.</td><td>small</td></tr>
+    <tr><td>Pascal VOC 2012</td><td>Zero-shot evaluation (VOC-20 and VOC-21)</td><td>VOCtrainval_11-May-2012</td><td>~2 GB</td></tr>
+    <tr><td>Pascal Context</td><td>Zero-shot evaluation (Context-59 and Context-60)</td><td>VOC2010 trainval plus <code>trainval_merged.json</code>; convert with MMSegmentation's script (needs the Detail API). One conversion serves both 59 and 60.</td><td>~1.5 GB</td></tr>
+    <tr><td>ADE20K</td><td>Oracle study (train split), zero-shot evaluation (val)</td><td>ADEChallengeData2016</td><td>~1 GB</td></tr>
+    <tr><td>Cityscapes</td><td>Zero-shot evaluation (val only)</td><td>leftImg8bit_trainvaltest and gtFine_trainvaltest; download straight onto CCR with <code>csDownload</code> (asks for your account login)</td><td>~11 GB</td></tr>
+  </table>
+  <p class="note"><strong>Oracle images come from train splits.</strong> Phase 3 inspects the best and worst windows to choose estimator features. Using val images, especially ADE20K val, would let test data shape the design and weaken the zero-shot claim.</p>
+  <ul class="tasks">
+    <li><input type="checkbox" id="d01"><label for="d01">Set <code>PROJ</code> in <code>data_prep/paths.sh</code>, build the prep environment (<code>bash data_prep/setup_prep_env.sh</code>), then download COCO, VOC, Context and ADE20K with <code>bash data_prep/download.sh</code> in <code>tmux</code> (or <code>sbatch slurm/phase1_download.sbatch</code> if compute nodes have internet). It resumes and tests every archive.</label></li>
+    <li><input type="checkbox" id="d02"><label for="d02">Download Cityscapes directly on CCR: <code>bash data_prep/download_cityscapes.sh</code> (interactive, asks for your login; nothing to upload)</label></li>
+    <li><input type="checkbox" id="d03"><label for="d03">Convert labels with <code>bash data_prep/convert.sh</code>: COCO-Stuff (182 → 171 train ids), Pascal Context, Cityscapes (label id → train id)</label></li>
+    <li><input type="checkbox" id="d04"><label for="d04">Build COCO-Object (<code>coco_object</code> step of the same script). Checked against ProxyCLIP @ 361e173; it calls mmcv 1.x helpers, which <code>data_prep/shims/mmcv</code> provides from mmengine.</label></li>
+    <li><input type="checkbox" id="d05"><label for="d05">Folders follow the layout the baseline configs expect: <code>data/VOCdevkit/VOC2012</code>, <code>data/VOCdevkit/VOC2010</code>, <code>data/ade/ADEChallengeData2016</code>, <code>data/coco_stuff164k</code>, <code>data/cityscapes</code> (the scripts create this)</label></li>
+    <li><input type="checkbox" id="d06"><label for="d06">Run <code>python data_prep/sanity_check.py --data $DATA --full --viz $PROJ/results/phase1_viz</code>: checks val counts, image/mask pairing and label ranges against the table below, saves 5 previews per benchmark, and exits non-zero on any failure. Look at the previews.</label></li>
+    <li><input type="checkbox" id="d07"><label for="d07">Create the oracle lists with <code>make_file_lists.py</code>: 1,000 COCO-Stuff <strong>train</strong> and 1,000 ADE20K <strong>train</strong> images, seeded and committed in <code>splits/</code></label></li>
+    <li><input type="checkbox" id="d08"><label for="d08">Same script: a 20,000-image COCO-Stuff train subset for the estimator, split 95/5 <em>by image</em> into <code>estimator_train.txt</code> / <code>estimator_val.txt</code>, disjoint from the oracle images. Gain logging on all 118k images is not needed.</label></li>
+    <li><input type="checkbox" id="d09"><label for="d09">Pack with <code>bash data_prep/pack.sh</code>: val-only tars for evaluation (COCO val, Cityscapes val) so eval jobs don't copy 18 GB of COCO train, plus one COCO train tar for Phases 3 and 4</label></li>
+    <li><input type="checkbox" id="d10"><label for="d10">Commit <code>splits/</code>; once all checks pass, delete the raw archives in <code>data/_raw</code> to free ~35 GB</label></li>
+  </ul>
+  <p class="note">Steps d03, d06 to d09 run together as one CPU job: <code>sbatch slurm/phase1_prepare.sbatch</code>.</p>
+  <h3>Expected val counts</h3>
+  <table>
+    <tr><th>Benchmark</th><th>Val images</th><th>Label values on disk</th><th>Classes</th></tr>
+    <tr><td>VOC-21 / VOC-20</td><td>1,449</td><td>0–20 (+255)</td><td>21 / 20 (background ignored)</td></tr>
+    <tr><td>Context-60 / Context-59</td><td>5,105</td><td>0–59</td><td>60 / 59 (background dropped)</td></tr>
+    <tr><td>COCO-Stuff</td><td>5,000</td><td>0–170 (+255)</td><td>171</td></tr>
+    <tr><td>COCO-Object</td><td>5,000</td><td>0–80</td><td>81 (80 + background)</td></tr>
+    <tr><td>ADE20K</td><td>2,000</td><td>0–150 (0 = ignore)</td><td>150</td></tr>
+    <tr><td>Cityscapes</td><td>500</td><td>0–18 (+255)</td><td>19</td></tr>
+  </table>
+  <div class="done"><strong>Done when:</strong> <code>sanity_check.py</code> passes all eight benchmarks, the previews look right, every dataset loads through the MMSegmentation data loader, and <code>splits/</code> is committed.</div>
+</section>
+
+<!-- PHASE 2 BASELINES -->
+<section id="p2">
+  <div class="phase-head"><h2>Phase 2: Reproduce the baselines and build the shared pipeline</h2><span class="weeks">Weeks 4 to 6</span></div>
+  <p class="goal">Goal: trustworthy accuracy and cost numbers, and one pipeline in which the cheap path (NACLIP head) and the expensive path (ProxyCLIP proxy attention) share everything else, so any subset of windows can be refined.</p>
+  <p class="note"><strong>Why one shared pipeline:</strong> NACLIP and ProxyCLIP both replace only CLIP's last block (attention + out_proj, no residual, no FFN). CLIP layers 1 to L&minus;1 and the q/k/v projection are shared, so a refined window costs one VFM pass plus the proxy attention. Masking ProxyCLIP alone would fall back to <em>vanilla</em> CLIP, a much weaker base than NACLIP. The two repos also use different protocols (window 336 vs 224, short side, background threshold, PAMR), so the shared pipeline uses ProxyCLIP's protocol for both heads. Details in <code>baselines/README.md</code>.</p>
+  <ul class="tasks">
+    <li><input type="checkbox" id="b01"><label for="b01">Build the <code>grace</code> env from ProxyCLIP's <code>requirements.txt</code> (torch 1.13.1, mmcv 2.0.1, mmseg 1.1.1, timm 0.4.12) plus <code>fvcore</code>, then run <code>bash baselines/setup_baselines.sh</code> on a login node: clones ProxyCLIP, NACLIP, SCLIP, CLIP-DINOiser at pinned commits and caches all weights into project storage</label></li>
+    <li><input type="checkbox" id="b02"><label for="b02">Fix the main backbone pair: CLIP ViT-B/16 + the VFM behind ProxyCLIP's reported 44.4 average (the repo default is DINO ViT-B/8; DINOv2 ViT-B/14-reg is the alternative). Fill <code>configs/published.yaml</code> from the papers' tables, noting the exact setting.</label></li>
+    <li><input type="checkbox" id="b03"><label for="b03">Run <code>python -m pytest tests/ -q</code> on CCR (12 CPU equivalence tests against the official code), then a debug job: <code>sbatch --partition=debug --qos=debug --time=00:30:00 --array=0 slurm/phase2_reproduce.sbatch --limit 20</code></label></li>
+    <li><input type="checkbox" id="b04"><label for="b04"><strong>Week 4:</strong> official ProxyCLIP and NACLIP (PAMR off) on VOC-21, Context-60, ADE20K, COCO-Stuff and Cityscapes via the job array (<code>slurm/jobs/phase2_reproduce.txt</code>). Anything off by more than about 1 point gets investigated and written down.</label></li>
+    <li><input type="checkbox" id="b05"><label for="b05"><strong>Week 5:</strong> mask checks with real weights: <code>python eval/mask_check.py --images $DATA/VOCdevkit/VOC2012/JPEGImages --n 50</code> (refine=all vs official ProxyCLIP: &gt;99.9% pixel agreement; NACLIP head vs official NACLIP: cosine &gt;0.999)</label></li>
+    <li><input type="checkbox" id="b06"><label for="b06">Full-dataset mask checks: <code>--method grace --refine all</code> within 0.1 mIoU of official ProxyCLIP; <code>--refine none</code> recorded next to NACLIP's own number with the protocol difference explained</label></li>
+    <li><input type="checkbox" id="b07"><label for="b07">Profile cost: <code>sbatch slurm/phase2_profile.sbatch</code> (exclusive A100 node). Per component (trunk, NACLIP head, VFM, proxy head) and end to end (refine none / all / official ProxyCLIP); fvcore-convention GFLOPs, median latency, peak memory. This gives the most GRACE can save and checks the 44 to 81 GFLOPs figure.</label></li>
+    <li><input type="checkbox" id="b08"><label for="b08"><strong>Week 6:</strong> SCLIP on the three check datasets (in the array file); CLIP-DINOiser from its own repo and env if its MMSeg 0.x requirements conflict</label></li>
+    <li><input type="checkbox" id="b09"><label for="b09">Collect everything: <code>python eval/collect_results.py</code> writes <code>results/phase2/phase2_table.md</code> (reproduced vs published, mask checks, cost) and flags gaps over 1 point</label></li>
+    <li><input type="checkbox" id="b10"><label for="b10">Trident moves to Phase 6 (task f03): it is only needed for the SAM-refiner experiment and needs its own setup</label></li>
+  </ul>
+  <div class="note">Choose one GPU type (A100 via <code>--constraint</code>) for every timing run. torch 1.13 + cu117 does not support H100.</div>
+  <div class="done"><strong>Done when:</strong> <code>phase2_table.md</code> exists with reproduced and published mIoU for ProxyCLIP, NACLIP and SCLIP, both mask checks pass, and the per-component cost table is filled. The pipeline already returns per-window logits from both heads, which Phase 3 needs.</div>
+</section>
+
+<!-- PHASE 3 ORACLE -->
+<section id="p3" class="gate">
+  <div class="phase-head"><h2>Phase 3: Oracle study and go/no-go</h2><span class="weeks">Weeks 7 to 10</span></div>
+  <p class="goal">Goal: find out whether a perfect selector could save much computation, and whether confidence already gets there. This decides the rest of the project.</p>
+  <ul class="tasks">
+    <li><input type="checkbox" id="o01"><label for="o01">Write <code>gain_logging/run.py</code>: for every window, save base logits (compressed), refined prediction, ground truth, and per-window pixel accuracy for both</label></li>
+    <li><input type="checkbox" id="o02"><label for="o02">Run it on the 2,000 oracle images (<code>splits/oracle_*.txt</code>, train splits) as a job array (for example 20 shards of 100 images), writing one file per shard to project storage</label></li>
+    <li><input type="checkbox" id="o03"><label for="o03">Merge the shards and compute the true gain per window: <code>g(w) = acc_refined(w) - acc_base(w)</code></label></li>
+    <li><input type="checkbox" id="o04"><label for="o04">Plot the gain histogram: share of windows that improve, stay the same, or get worse</label></li>
+    <li><input type="checkbox" id="o05"><label for="o05">Build budget-accuracy curves (10% to 90% of windows refined) for four selectors: oracle (true gain), entropy, top-2 margin, random</label></li>
+    <li><input type="checkbox" id="o06"><label for="o06">Inspect the top-gain and worst-gain windows: boundaries, small objects, specific classes, background</label></li>
+    <li><input type="checkbox" id="o07"><label for="o07">Compute the correlation between entropy and true gain; this shows directly how far "uncertain" is from "fixable"</label></li>
+    <li><input type="checkbox" id="o08"><label for="o08">Write a 4 to 6 page feasibility report with curves, histogram and examples</label></li>
+    <li><input type="checkbox" id="o09"><label for="o09"><strong>Week 10: go/no-go meeting with your professor</strong></label></li>
+  </ul>
+  <div class="gatebox"><strong>Go if both hold:</strong> the oracle keeps at least 80% of the always-refine gain while refining at most 50% of windows, and entropy trails the oracle by at least 0.5 mIoU at that budget. <strong>Otherwise:</strong> follow the <a href="#pivot">pivot plan</a>.</div>
+</section>
+
+<!-- PHASE 4 ESTIMATOR -->
+<section id="p4">
+  <div class="phase-head"><h2>Phase 4: Build the benefit estimator</h2><span class="weeks">Weeks 11 to 13</span></div>
+  <p class="goal">Goal: a small model that predicts each window's gain from the cheap CLIP-only output, ranking windows better than entropy.</p>
+  <ul class="tasks">
+    <li><input type="checkbox" id="e01"><label for="e01">Write <code>estimator/features.py</code>: entropy mean and quantiles, top-2 margin, number of predicted classes, spatial inconsistency, boundary density, pooled CLIP features, window position</label></li>
+    <li><input type="checkbox" id="e02"><label for="e02">Run gain logging on <code>splits/estimator_train.txt</code> and <code>estimator_val.txt</code> (job array) to build the training table: features plus true gain per window</label></li>
+    <li><input type="checkbox" id="e03"><label for="e03">Train gradient-boosted trees (LightGBM or XGBoost) on CPU; this needs no GPU</label></li>
+    <li><input type="checkbox" id="e04"><label for="e04">Evaluate on the held-out COCO-Stuff part: Spearman correlation with true gain, and budget-accuracy curve against entropy and the oracle</label></li>
+    <li><input type="checkbox" id="e05"><label for="e05">Train a small MLP with regression, binary (improves or not) and pairwise ranking losses; keep the best ranker</label></li>
+    <li><input type="checkbox" id="e06"><label for="e06">Train a ConfidNet-style baseline (predicts the base model's error only) for comparison</label></li>
+    <li><input type="checkbox" id="e07"><label for="e07">Measure estimator cost; it must be under about 2% of one DINO forward pass</label></li>
+  </ul>
+  <div class="done"><strong>Done when:</strong> one estimator is chosen and saved, with its curve plotted against entropy, ConfidNet-style and oracle selectors on held-out data.</div>
+</section>
+
+<!-- PHASE 5 GATED PIPELINE -->
+<section id="p5">
+  <div class="phase-head"><h2>Phase 5: Gated inference pipeline</h2><span class="weeks">Weeks 14 to 16</span></div>
+  <p class="goal">Goal: GRACE running end to end, with real speed-ups measured on the GPU.</p>
+  <ul class="tasks">
+    <li><input type="checkbox" id="g01"><label for="g01">Implement the full flow in <code>gating/</code>: base pass on all windows, estimator, select by budget or threshold, refine selected windows, merge</label></li>
+    <li><input type="checkbox" id="g02"><label for="g02">Batch the selected windows into a single refinement call so the GPU stays busy</label></li>
+    <li><input type="checkbox" id="g03"><label for="g03">Implement both decision modes: budget (top k%) and threshold (gain above τ, with τ tuned on held-out COCO-Stuff)</label></li>
+    <li><input type="checkbox" id="g04"><label for="g04">Measure latency, FPS and peak memory at budgets 10% to 90% on ADE20K and COCO-Stuff val, using the same GPU type as Phase 2</label></li>
+    <li><input type="checkbox" id="g05"><label for="g05">Check that the measured speed-up roughly matches the share of windows skipped; if not, profile and fix the overhead</label></li>
+  </ul>
+  <div class="done"><strong>Done when:</strong> GRACE produces budget-accuracy and latency curves on two datasets, and its speed-up is real wall-clock time, not just fewer FLOPs.</div>
+</section>
+
+<!-- PHASE 6 EVALUATION -->
+<section id="p6">
+  <div class="phase-head"><h2>Phase 6: Full evaluation and ablations</h2><span class="weeks">Weeks 17 to 21</span></div>
+  <p class="goal">Goal: every table and figure the thesis and paper need, on datasets the estimator never saw.</p>
+  <ul class="tasks">
+    <li><input type="checkbox" id="f01"><label for="f01">Zero-shot evaluation on all eight benchmarks: VOC-20, VOC-21, Context-59, Context-60, COCO-Object, COCO-Stuff, ADE20K, Cityscapes (one job array)</label></li>
+    <li><input type="checkbox" id="f02"><label for="f02">Run every comparison at matched budgets: base only, always refine, random, entropy, margin, ConfidNet-style, oracle, CLIP-DINOiser, GRACE</label></li>
+    <li><input type="checkbox" id="f03"><label for="f03">Clone Trident at a pinned commit and repeat with its SAM step as the refiner (RQ4)</label></li>
+    <li><input type="checkbox" id="f04"><label for="f04">Ablations: feature groups, loss type, window vs whole-image decisions, budget vs threshold mode</label></li>
+    <li><input type="checkbox" id="f05"><label for="f05">Report boundary IoU and small-object mIoU as well as overall mIoU</label></li>
+    <li><input type="checkbox" id="f06"><label for="f06">Make qualitative figures: refined windows, skipped windows, and failure cases</label></li>
+    <li><input type="checkbox" id="f07"><label for="f07">Freeze results: every number in <code>results/</code> is produced by a script and a pinned commit. No new experiments after week 21.</label></li>
+  </ul>
+  <div class="done"><strong>Done when:</strong> all tables and figures exist and can be regenerated from scripts.</div>
+</section>
+
+<!-- PHASE 7 DELIVERY -->
+<section id="p7">
+  <div class="phase-head"><h2>Phase 7: Writing and final delivery</h2><span class="weeks">Weeks 22 to 26</span></div>
+  <p class="goal">Goal: thesis submitted, paper submitted, code released, defense ready.</p>
+  <ul class="tasks">
+    <li><input type="checkbox" id="w01"><label for="w01">Choose the paper venue (a CVPR, ICCV or ECCV workshop, or WACV/BMVC if results are strong) and check its deadline and page limit</label></li>
+    <li><input type="checkbox" id="w02"><label for="w02">Write the paper: method, main budget-accuracy figure, benchmark table, ablations, limitations</label></li>
+    <li><input type="checkbox" id="w03"><label for="w03">Get your professor's feedback, revise, submit, and post an arXiv preprint</label></li>
+    <li><input type="checkbox" id="w04"><label for="w04">Write the thesis, reusing the proposal for the introduction, literature survey and methodology</label></li>
+    <li><input type="checkbox" id="w05"><label for="w05">Clean the repository, add a README with one command per table, and release it with the estimator weights</label></li>
+    <li><input type="checkbox" id="w06"><label for="w06">Back up final results and figures off CCR (scratch is never backed up; project storage has only 30 days of snapshots)</label></li>
+    <li><input type="checkbox" id="w07"><label for="w07">Prepare defense slides and rehearse at least twice</label></li>
+  </ul>
+  <div class="done"><strong>Done when:</strong> the thesis is submitted, the paper is under review, and the code is public.</div>
+</section>
+
+<!-- PIVOT -->
+<section id="pivot">
+  <div class="phase-head"><h2>Pivot plan if the gate says no-go</h2><span class="weeks">Weeks 11 to 21</span></div>
+  <p class="goal">The thesis question becomes: where does foundation-model refinement help open-vocabulary segmentation, and why is confidence enough to find it? Phases 0 to 3 and 7 stay the same.</p>
+  <ul class="tasks">
+    <li><input type="checkbox" id="v01"><label for="v01">Extend gain logging to all eight benchmarks and to Trident's SAM refiner</label></li>
+    <li><input type="checkbox" id="v02"><label for="v02">Break the gain down by object size, boundary density, class frequency and dataset</label></li>
+    <li><input type="checkbox" id="v03"><label for="v03">Measure how close entropy gating gets to the oracle on every dataset, and the real compute it saves</label></li>
+    <li><input type="checkbox" id="v04"><label for="v04">Test simple combined rules (for example entropy plus boundary density) as cheap gates</label></li>
+    <li><input type="checkbox" id="v05"><label for="v05">Write it up as an empirical analysis paper for a workshop</label></li>
+  </ul>
+</section>
+
+<!-- TEMPLATES -->
+<section id="templates">
+  <h2>CCR job templates</h2>
+  <p class="note">These are starting points built from CCR's documented Slurm options. Replace the account, group path and environment name with yours, and check partition names and limits with <code>sinfo</code> before your first run.</p>
+  <h3>GPU batch job (evaluation or gain logging)</h3>
+<pre>#!/bin/bash
+#SBATCH --job-name=grace-eval
+#SBATCH --partition=general-compute
+#SBATCH --qos=general-compute
+#SBATCH --account=&lt;your-account&gt;
+#SBATCH --nodes=1
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=8
+#SBATCH --mem=64G
+#SBATCH --gpus-per-node=1
+#SBATCH --constraint=A100            <span class="c"># same GPU type for every timing run</span>
+#SBATCH --time=12:00:00              <span class="c"># max 72h on general-compute</span>
+#SBATCH --output=logs/%x_%j.out
+#SBATCH --mail-type=end
+#SBATCH --mail-user=&lt;you&gt;@buffalo.edu
+
+PROJ=/projects/academic/&lt;group&gt;/&lt;you&gt;/grace
+source $PROJ/envs/miniforge/bin/activate grace
+
+<span class="c"># copy the packed dataset to fast node-local scratch</span>
+mkdir -p /scratch/$USER/$SLURM_JOB_ID
+tar -xf $PROJ/data/ade20k.tar -C /scratch/$USER/$SLURM_JOB_ID
+
+python eval/run.py --config configs/proxyclip_ade.py \
+  --data-root /scratch/$USER/$SLURM_JOB_ID \
+  --out $PROJ/outputs/$SLURM_JOB_ID
+
+<span class="c"># /scratch is wiped when the job ends: results are already written to $PROJ</span></pre>
+  <h3>Job array (one task per dataset, or per shard)</h3>
+<pre>#SBATCH --array=0-7%4                <span class="c"># 8 tasks, at most 4 running at once</span>
+#SBATCH --output=logs/%x_%A_%a.out   <span class="c"># %A = array job ID, %a = task index</span>
+
+DATASETS=(voc20 voc21 context59 context60 coco_object coco_stuff ade20k cityscapes)
+DS=${DATASETS[$SLURM_ARRAY_TASK_ID]}
+python eval/run.py --dataset $DS --out $PROJ/outputs/$DS</pre>
+  <h3>Quick test on the debug partition</h3>
+<pre>#SBATCH --partition=debug
+#SBATCH --qos=debug
+#SBATCH --gpus-per-node=1
+#SBATCH --time=00:30:00              <span class="c"># debug limit is 1 hour</span></pre>
+  <h3>Interactive GPU session (for debugging code)</h3>
+<pre>salloc --partition=general-compute --qos=general-compute --account=&lt;your-account&gt; \
+       --nodes=1 --cpus-per-task=8 --mem=64G --gpus-per-node=1 --time=02:00:00 --no-shell
+srun --jobid=&lt;JOBID&gt; --export=HOME,TERM,SHELL --pty /bin/bash --login
+<span class="c"># when finished: exit, then</span>
+scancel &lt;JOBID&gt;</pre>
+  <div class="two">
+    <div>
+      <h3>Useful commands</h3>
+      <table>
+        <tr><td><code>sbatch file.sbatch</code></td><td>Submit a job</td></tr>
+        <tr><td><code>squeue -u $USER</code></td><td>See your jobs</td></tr>
+        <tr><td><code>scancel &lt;id&gt;</code></td><td>Cancel a job</td></tr>
+        <tr><td><code>sacct -j &lt;id&gt;</code></td><td>Runtime and memory of a finished job</td></tr>
+      </table>
+    </div>
+    <div>
+      <h3>Habits that save time on CCR</h3>
+      <table>
+        <tr><td>Test every script on <code>debug</code> with 20 images first</td></tr>
+        <tr><td>Save outputs per shard, so a failed task only reruns itself</td></tr>
+        <tr><td>Keep jobs under 24h when possible; they start sooner</td></tr>
+        <tr><td>Log the git commit hash and config in every output folder</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- MILESTONES -->
+<section id="milestones">
+  <h2>Milestones</h2>
+  <p class="note">If a milestone slips by more than two weeks, cut scope (for example, drop the SAM refiner) instead of moving the final date.</p>
+  <table>
+    <tr><th>Week</th><th>Milestone</th><th>Evidence it is done</th></tr>
+    <tr><td>1</td><td>CCR environment ready</td><td>GPU test job runs; folders in project storage</td></tr>
+    <tr><td>3</td><td>All datasets ready</td><td><code>sanity_check.py</code> passes all eight; oracle and estimator lists committed in <code>splits/</code></td></tr>
+    <tr><td>6</td><td>Baselines reproduced</td><td><code>phase2_table.md</code>: reproduced vs published mIoU, cost per component; both mask checks pass</td></tr>
+    <tr><td>10</td><td><strong>Go/no-go decision</strong></td><td>Feasibility report with oracle vs entropy curves</td></tr>
+    <tr><td>13</td><td>Estimator chosen</td><td>Held-out curves vs entropy, ConfidNet-style and oracle</td></tr>
+    <tr><td>16</td><td>GRACE runs end to end</td><td>Budget-accuracy and latency curves on two datasets</td></tr>
+    <tr><td>21</td><td>Results frozen</td><td>All tables and figures reproducible from scripts</td></tr>
+    <tr><td>24</td><td>Paper submitted</td><td>Submission confirmation and arXiv preprint</td></tr>
+    <tr><td>26</td><td>Thesis submitted, code released</td><td>Final thesis PDF and public repository</td></tr>
+  </table>
+</section>
+
+</div></main>
+
+<footer>GRACE execution plan · Checkbox progress is saved in this browser only.</footer>
+
+<script>
+(function(){
+  var KEY = 'grace-plan-v1';
+  var state = {};
+  try { state = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { state = {}; }
+  var boxes = Array.prototype.slice.call(document.querySelectorAll('ul.tasks input[type=checkbox]'));
+  function update(){
+    var done = boxes.filter(function(b){ return b.checked; }).length;
+    var pct = boxes.length ? Math.round(done / boxes.length * 100) : 0;
+    document.getElementById('bar').style.width = pct + '%';
+    document.getElementById('pct').textContent = done + ' of ' + boxes.length + ' tasks done (' + pct + '%)';
+  }
+  boxes.forEach(function(b){
+    if (state[b.id]) b.checked = true;
+    b.addEventListener('change', function(){
+      state[b.id] = b.checked;
+      try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+      update();
+    });
+  });
+  update();
+})();
+</script>
+</body>
+</html>

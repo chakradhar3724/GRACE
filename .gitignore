@@ -1,0 +1,28 @@
+# Datasets and large outputs live on CCR project storage, never in git
+data/**
+!data/**/
+!data/README.md
+!data/**/.gitkeep
+outputs/*
+!outputs/.gitkeep
+logs/*
+!logs/.gitkeep
+*.tar
+*.zip
+*.pth
+*.pt
+*.npz
+wandb/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store
+baselines/*/
+!baselines/README.md
+.pytest_cache/
+# large result data (kept on the Mac and on CCR $PROJ/results; reproducible from the scripts)
+results/**/*.npy
+results/**/windows.csv
+results/phase4/models*/
+results/phase4/transfer/*.csv
+results/phase4_debug/

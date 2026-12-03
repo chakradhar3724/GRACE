@@ -1,0 +1,18 @@
+{
+  "vfm": "dinov2",
+  "window_batch": 1,
+  "A_refine_all_vs_proxyclip": {
+    "images": 50,
+    "pixel_agreement_mean": 0.9999999928474427,
+    "pixel_agreement_min": 0.9999999403953552,
+    "max_abs_logit_diff": 0.0,
+    "pass": true
+  },
+  "B_base_head_vs_naclip": {
+    "images": 50,
+    "cosine_mean": 1.0000021696090697,
+    "cosine_min": 0.9999788403511047,
+    "pass": true
+  },
+  "gpu": "Tesla V100-PCIE-32GB"
+}

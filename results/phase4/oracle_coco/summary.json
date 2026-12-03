@@ -1,0 +1,18 @@
+{
+  "dataset": "coco_stuff",
+  "split": null,
+  "shard": "0/1",
+  "images": 1000,
+  "windows": 2551,
+  "refine_none": {
+    "mIoU": 24.305,
+    "aAcc": 41.316
+  },
+  "refine_all": {
+    "mIoU": 27.996,
+    "aAcc": 46.406
+  },
+  "seconds": 188,
+  "gpu": "Tesla V100-PCIE-32GB",
+  "slurm_job": "26986198"
+}

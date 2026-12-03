@@ -1,0 +1,155 @@
+{
+  "dataset": "coco_stuff",
+  "vfm": "dino",
+  "images": 1000,
+  "windows": 2551,
+  "windows_per_image": 2.55,
+  "refine_none": {
+    "mIoU": 24.305,
+    "aAcc": 41.316
+  },
+  "refine_all": {
+    "mIoU": 27.996,
+    "aAcc": 46.406
+  },
+  "headroom_mIoU": 3.691,
+  "self_check": {
+    "refine_all_direct": 27.996,
+    "refine_all_curve": 27.996,
+    "refine_none_direct": 24.305,
+    "refine_none_curve": 24.305,
+    "ok": true
+  },
+  "gain_distribution": {
+    "dcorrect": {
+      "improve": 0.777,
+      "same": 0.0012,
+      "worse": 0.2219
+    },
+    "g_win": {
+      "improve": 0.7377,
+      "same": 0.0012,
+      "worse": 0.2611
+    },
+    "share_of_total_positive_gain_in_top": {
+      "10%": 0.4001,
+      "20%": 0.6053,
+      "30%": 0.747,
+      "40%": 0.8511,
+      "50%": 0.9248
+    }
+  },
+  "correlation_with_dcorrect": {
+    "entropy": {
+      "spearman": -0.1443,
+      "pearson": -0.0819
+    },
+    "margin": {
+      "spearman": 0.116,
+      "pearson": 0.0476
+    },
+    "maxprob": {
+      "spearman": 0.1437,
+      "pearson": 0.0687
+    },
+    "n_classes": {
+      "spearman": -0.06,
+      "pearson": -0.0647
+    },
+    "edge_density": {
+      "spearman": 0.0005,
+      "pearson": 0.0484
+    }
+  },
+  "correlation_with_g_win": {
+    "entropy": {
+      "spearman": -0.1057,
+      "pearson": -0.0667
+    },
+    "margin": {
+      "spearman": 0.076,
+      "pearson": 0.0316
+    }
+  },
+  "retained_share_of_gain": {
+    "oracle": {
+      "0.0": 0.0,
+      "0.1": 0.4175,
+      "0.2": 0.6478,
+      "0.3": 0.8648,
+      "0.4": 1.0016,
+      "0.5": 1.0992,
+      "0.6": 1.1433,
+      "0.7": 1.1609,
+      "0.8": 1.1693,
+      "0.9": 1.1192,
+      "1.0": 1.0
+    },
+    "oracle_acc": {
+      "0.0": 0.0,
+      "0.1": 0.3701,
+      "0.2": 0.6421,
+      "0.3": 0.838,
+      "0.4": 0.9821,
+      "0.5": 1.0715,
+      "0.6": 1.1295,
+      "0.7": 1.1563,
+      "0.8": 1.1577,
+      "0.9": 1.107,
+      "1.0": 1.0
+    },
+    "entropy": {
+      "0.0": 0.0,
+      "0.1": 0.1011,
+      "0.2": 0.1972,
+      "0.3": 0.2853,
+      "0.4": 0.3953,
+      "0.5": 0.4904,
+      "0.6": 0.5988,
+      "0.7": 0.6966,
+      "0.8": 0.7906,
+      "0.9": 0.9122,
+      "1.0": 1.0
+    },
+    "margin": {
+      "0.0": 0.0,
+      "0.1": 0.1216,
+      "0.2": 0.2029,
+      "0.3": 0.2978,
+      "0.4": 0.4086,
+      "0.5": 0.5072,
+      "0.6": 0.5904,
+      "0.7": 0.7006,
+      "0.8": 0.8022,
+      "0.9": 0.8979,
+      "1.0": 1.0
+    },
+    "random": {
+      "0.0": 0.0,
+      "0.1": 0.1322,
+      "0.2": 0.2596,
+      "0.3": 0.3706,
+      "0.4": 0.5028,
+      "0.5": 0.6069,
+      "0.6": 0.7004,
+      "0.7": 0.7711,
+      "0.8": 0.8366,
+      "0.9": 0.9225,
+      "1.0": 1.0
+    }
+  },
+  "go_no_go": {
+    "criterion_1_oracle_keeps_80pct_at_<=50pct": true,
+    "oracle_budget_for_80pct": 0.3,
+    "criterion_2_entropy_trails_oracle_by_>=0.5": true,
+    "entropy_gap_at_budget": 2.139,
+    "budget_used_for_criterion_2": 0.3,
+    "GO": true
+  },
+  "seconds": {
+    "pass1": 222,
+    "pass2": 356
+  },
+  "gpu": "Tesla V100-PCIE-32GB",
+  "slurm_job": "26984587"
+}

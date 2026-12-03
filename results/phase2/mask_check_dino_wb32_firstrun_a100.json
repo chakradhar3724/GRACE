@@ -1,0 +1,17 @@
+{
+  "vfm": "dino",
+  "A_refine_all_vs_proxyclip": {
+    "images": 50,
+    "pixel_agreement_mean": 0.9986981976032258,
+    "pixel_agreement_min": 0.9965388178825378,
+    "max_abs_logit_diff": 0.00439453125,
+    "pass": false
+  },
+  "B_base_head_vs_naclip": {
+    "images": 50,
+    "cosine_mean": 1.0000013256072997,
+    "cosine_min": 0.9999644160270691,
+    "pass": true
+  },
+  "gpu": "NVIDIA A100-PCIE-40GB"
+}

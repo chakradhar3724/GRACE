@@ -1,0 +1,9 @@
+[OK  ] voc21        1449 images; labels 0..20 in 1449 masks (21 distinct, +255); viz -> /projects/academic/shamsadp/cpeddave/grace/results/phase1_viz/voc21   (21 classes incl. background)
+[OK  ] voc20        1449 images; labels 0..20 in 1449 masks (21 distinct, +255); viz -> /projects/academic/shamsadp/cpeddave/grace/results/phase1_viz/voc20   (same files as voc21; background ignored by the config)
+[OK  ] context60    5105 images; labels 0..59 in 5105 masks (60 distinct); viz -> /projects/academic/shamsadp/cpeddave/grace/results/phase1_viz/context60   (0 = background)
+[OK  ] context59    5105 images; labels 0..59 in 5105 masks (60 distinct); viz -> /projects/academic/shamsadp/cpeddave/grace/results/phase1_viz/context59   (same files; reduce_zero_label drops background)
+[OK  ] coco_stuff   5000 images; labels 0..170 in 5000 masks (171 distinct, +255); viz -> /projects/academic/shamsadp/cpeddave/grace/results/phase1_viz/coco_stuff   (171 classes)
+[OK  ] coco_object  5000 images; labels 0..80 in 5000 masks (81 distinct); viz -> /projects/academic/shamsadp/cpeddave/grace/results/phase1_viz/coco_object   (80 things + background)
+[OK  ] ade20k       2000 images; labels 0..150 in 2000 masks (151 distinct); viz -> /projects/academic/shamsadp/cpeddave/grace/results/phase1_viz/ade20k   (150 classes; 0 = ignore (reduce_zero_label))
+
+7/7 benchmarks passed
