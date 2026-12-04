@@ -1,0 +1,35 @@
+# Phase 5b: final estimators (all logged data, 5-network ensembles), denser budgets. Run with
+#   GRACE_TIME=1 JOBS_FILE=phase5b_gated.txt sbatch --constraint=V100 --array=0-31%8 slurm/phase2_reproduce.sbatch
+# none / all and grandom|gentropy at 0.2, 0.3, 0.5 are reused from outputs/phase5 (same code, same thresholds)
+--method grace --dataset coco_stuff --refine grace:coco_all:0.05 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase5b/coco_stuff/grace_coco_all_0.05
+--method grace --dataset coco_stuff --refine grace:coco_all:0.1 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase5b/coco_stuff/grace_coco_all_0.1
+--method grace --dataset coco_stuff --refine grace:coco_all:0.15 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase5b/coco_stuff/grace_coco_all_0.15
+--method grace --dataset coco_stuff --refine grace:coco_all:0.2 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase5b/coco_stuff/grace_coco_all_0.2
+--method grace --dataset coco_stuff --refine grace:coco_all:0.3 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase5b/coco_stuff/grace_coco_all_0.3
+--method grace --dataset coco_stuff --refine grace:coco_all:0.4 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase5b/coco_stuff/grace_coco_all_0.4
+--method grace --dataset coco_stuff --refine grace:coco_all:0.5 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase5b/coco_stuff/grace_coco_all_0.5
+--method grace --dataset coco_stuff --refine grace:coco_all:0.7 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase5b/coco_stuff/grace_coco_all_0.7
+--method grace --dataset coco_stuff --refine grandom:0.05 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase5b/coco_stuff/grandom_0.05
+--method grace --dataset coco_stuff --refine grandom:0.1 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase5b/coco_stuff/grandom_0.1
+--method grace --dataset coco_stuff --refine grandom:0.4 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase5b/coco_stuff/grandom_0.4
+--method grace --dataset coco_stuff --refine grandom:0.7 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase5b/coco_stuff/grandom_0.7
+--method grace --dataset coco_stuff --refine gentropy:coco_all:0.05 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase5b/coco_stuff/gentropy_coco_all_0.05
+--method grace --dataset coco_stuff --refine gentropy:coco_all:0.1 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase5b/coco_stuff/gentropy_coco_all_0.1
+--method grace --dataset coco_stuff --refine gentropy:coco_all:0.4 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase5b/coco_stuff/gentropy_coco_all_0.4
+--method grace --dataset coco_stuff --refine gentropy:coco_all:0.7 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase5b/coco_stuff/gentropy_coco_all_0.7
+--method grace --dataset ade20k --refine grace:ade_all:0.05 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase5b/ade20k/grace_ade_all_0.05
+--method grace --dataset ade20k --refine grace:ade_all:0.1 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase5b/ade20k/grace_ade_all_0.1
+--method grace --dataset ade20k --refine grace:ade_all:0.15 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase5b/ade20k/grace_ade_all_0.15
+--method grace --dataset ade20k --refine grace:ade_all:0.2 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase5b/ade20k/grace_ade_all_0.2
+--method grace --dataset ade20k --refine grace:ade_all:0.3 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase5b/ade20k/grace_ade_all_0.3
+--method grace --dataset ade20k --refine grace:ade_all:0.4 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase5b/ade20k/grace_ade_all_0.4
+--method grace --dataset ade20k --refine grace:ade_all:0.5 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase5b/ade20k/grace_ade_all_0.5
+--method grace --dataset ade20k --refine grace:ade_all:0.7 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase5b/ade20k/grace_ade_all_0.7
+--method grace --dataset ade20k --refine grandom:0.05 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase5b/ade20k/grandom_0.05
+--method grace --dataset ade20k --refine grandom:0.1 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase5b/ade20k/grandom_0.1
+--method grace --dataset ade20k --refine grandom:0.4 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase5b/ade20k/grandom_0.4
+--method grace --dataset ade20k --refine grandom:0.7 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase5b/ade20k/grandom_0.7
+--method grace --dataset ade20k --refine gentropy:ade_all:0.05 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase5b/ade20k/gentropy_ade_all_0.05
+--method grace --dataset ade20k --refine gentropy:ade_all:0.1 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase5b/ade20k/gentropy_ade_all_0.1
+--method grace --dataset ade20k --refine gentropy:ade_all:0.4 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase5b/ade20k/gentropy_ade_all_0.4
+--method grace --dataset ade20k --refine gentropy:ade_all:0.7 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase5b/ade20k/gentropy_ade_all_0.7

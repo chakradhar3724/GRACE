@@ -52,6 +52,15 @@ def _estimator_path(est):
     return Path(root) / f"grace_{est}.pt"
 
 
+def _mlp(layers):
+    """[in, h1, ..., hk, 1] -> Linear/GELU/Dropout(0.2), then Linear/GELU per hidden layer, then Linear.
+    Same module order (and state_dict keys) as estimator/train.py and estimator/model_search.py."""
+    mods = []
+    for i, (a, b) in enumerate(zip(layers[:-2], layers[1:-1])):
+        mods += [nn.Linear(a, b), nn.GELU()] + ([nn.Dropout(0.2)] if i == 0 else [])
+    return nn.Sequential(*mods, nn.Linear(layers[-2], layers[-1]))
+
+
 class GlobalThresholdPolicy:
     """Refine windows whose score is above a fixed threshold, chosen so that a share b of the
     windows of the calibration set would be refined. kind = learned (GRACE MLP) or entropy."""
@@ -62,10 +71,13 @@ class GlobalThresholdPolicy:
         q = ck["calib"][kind]
         self.threshold = float(torch.quantile(q, 1 - self.budget)) if 0 < self.budget < 1 else None
         if kind == "learned":
-            L = ck["layers"]
-            self.net = nn.Sequential(nn.Linear(L[0], L[1]), nn.GELU(), nn.Dropout(0.2),
-                                     nn.Linear(L[1], L[2]), nn.GELU(), nn.Linear(L[2], 1)).eval()
-            self.net.load_state_dict(ck["state"])
+            # v1: one MLP {"state", "layers"}; v2: seed ensemble {"members": [{"state", "layers", "z"}]},
+            # score = mean over members of (out - z_mean) / z_std (z from each member's calibration scores)
+            members = ck.get("members") or [{"state": ck["state"], "layers": ck["layers"], "z": (0.0, 1.0)}]
+            self.nets = nn.ModuleList([_mlp(m["layers"]) for m in members]).eval()
+            for net, m in zip(self.nets, members):
+                net.load_state_dict(m["state"])
+            self.z = [tuple(map(float, m["z"])) for m in members]
         self.bound = False
         self.timing = os.environ.get("GRACE_TIME_POLICY") == "1"
         self.ms = []
@@ -75,7 +87,7 @@ class GlobalThresholdPolicy:
         self.text, self.query_idx, self.logit_scale = text, query_idx, float(logit_scale)
         dev = text.device
         if self.kind == "learned":
-            self.net = self.net.to(dev)
+            self.nets = self.nets.to(dev)
             self.mu, self.sd = self.ck["mu"].float().to(dev), self.ck["sd"].float().to(dev)
         self.bound = True
         return self
@@ -89,7 +101,8 @@ class GlobalThresholdPolicy:
         H, W = image_size
         f, emb = window_features(base_logits, pooled, self.text, self.query_idx, boxes, H, W, self.logit_scale)
         X = torch.cat([torch.stack([f[k] for k in self.ck["scalar_names"]], 1), emb], 1)
-        return self.net((X - self.mu) / self.sd).squeeze(1)
+        X = (X - self.mu) / self.sd
+        return sum((net(X).squeeze(1) - m) / sd for net, (m, sd) in zip(self.nets, self.z)) / len(self.nets)
 
     def __call__(self, base_logits, boxes, pooled=None, image_size=None, **_):
         assert self.bound, "call bind(text, query_idx, logit_scale) first"

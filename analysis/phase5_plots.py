@@ -1,8 +1,9 @@
 #!/usr/bin/env python
 """Phase 5: gated pipeline on full val (V100). Table + mIoU vs refine rate and vs per-image time.
 
-    python analysis/phase5_plots.py results/phase5/runs
-Writes results/phase5/summary.{csv,md} and analysis/figures/phase5_*.png
+    python analysis/phase5_plots.py results/phase5/runs results/phase5/runs_b
+Writes results/phase5/summary.{csv,md} and analysis/figures/phase5_*.png. Families: GRACE final (estimators
+coco_all / ade_all, all logged data, 5-network ensembles), GRACE v1 (first estimators), entropy, random.
 """
 import json
 import sys
@@ -12,17 +13,20 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
-ROOT = Path(sys.argv[1] if len(sys.argv) > 1 else "results/phase5/runs")
+ROOTS = [Path(r) for r in (sys.argv[1:] or ["results/phase5/runs", "results/phase5/runs_b"])]
 FIG = Path(__file__).resolve().parent / "figures"
-OUT = ROOT.parent
-STYLE = {"grace": ("#1f6feb", "o", "GRACE (learned)"), "gentropy": ("#d97706", "s", "entropy"),
-         "grandom": ("#6b7280", "^", "random"), "grace_x": ("#dc2626", "x", "GRACE, COCO estimator")}
+OUT = ROOTS[0].parent
+STYLE = {"grace_final": ("#1f6feb", "o", "GRACE final (all data, ensemble)"),
+         "grace": ("#93c5fd", "o", "GRACE v1 (first estimator)"), "gentropy": ("#d97706", "s", "entropy"),
+         "grandom": ("#6b7280", "^", "random"), "grace_x": ("#dc2626", "x", "GRACE v1, COCO estimator on ADE")}
 
 
 def family(ds, spec):
     if spec in ("none", "all"):
         return spec
     kind = spec.split(":")[0]
+    if kind == "grace" and spec.split(":")[1].endswith("_all"):
+        return "grace_final"
     if kind == "grace" and ds == "ade20k" and spec.split(":")[1] == "coco":
         return "grace_x"
     return kind
@@ -30,7 +34,7 @@ def family(ds, spec):
 
 def main():
     rows = []
-    for f in sorted(ROOT.glob("*/*/metrics.json")):
+    for f in sorted(f for r in ROOTS for f in r.glob("*/*/metrics.json")):
         d = json.loads(f.read_text())
         rows.append({"dataset": d["dataset"], "refine": d["refine"], "family": family(d["dataset"], d["refine"]),
                      "budget": float(d["refine"].split(":")[-1]) if ":" in d["refine"] else None,

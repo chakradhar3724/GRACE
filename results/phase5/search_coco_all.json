@@ -1,0 +1,48 @@
+{
+ "train_images": 116287,
+ "train_windows": 298488,
+ "mlp": {
+  "spearman": 0.488,
+  "share@0.1": 0.2919,
+  "share@0.2": 0.4642,
+  "share@0.3": 0.5955,
+  "share@0.5": 0.8101
+ },
+ "mlp_ens5": {
+  "spearman": 0.519,
+  "share@0.1": 0.2989,
+  "share@0.2": 0.4765,
+  "share@0.3": 0.6189,
+  "share@0.5": 0.8284
+ },
+ "mlp_wide_ens5": {
+  "spearman": 0.5096,
+  "share@0.1": 0.3096,
+  "share@0.2": 0.4794,
+  "share@0.3": 0.6232,
+  "share@0.5": 0.8154
+ },
+ "gbt": {
+  "spearman": 0.4906,
+  "share@0.1": 0.2734,
+  "share@0.2": 0.4613,
+  "share@0.3": 0.6027,
+  "share@0.5": 0.81
+ },
+ "reference": {
+  "entropy": {
+   "spearman": -0.1443,
+   "share@0.1": 0.0527,
+   "share@0.2": 0.1257,
+   "share@0.3": 0.2194,
+   "share@0.5": 0.4025
+  },
+  "oracle": {
+   "spearman": 1.0,
+   "share@0.1": 0.4623,
+   "share@0.2": 0.6995,
+   "share@0.3": 0.8632,
+   "share@0.5": 1.0689
+  }
+ }
+}

@@ -1,0 +1,18 @@
+{
+  "dataset": "ade20k",
+  "split": "splits/ade20k_extra.txt",
+  "shard": "2/6",
+  "images": 1500,
+  "windows": 11146,
+  "refine_none": {
+    "mIoU": 18.193,
+    "aAcc": 46.98
+  },
+  "refine_all": {
+    "mIoU": 20.226,
+    "aAcc": 49.115
+  },
+  "seconds": 584,
+  "gpu": "Tesla V100-PCIE-32GB",
+  "slurm_job": "26995409"
+}

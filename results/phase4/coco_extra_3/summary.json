@@ -1,0 +1,18 @@
+{
+  "dataset": "coco_stuff",
+  "split": "/scratch/26995503/shard.txt",
+  "shard": "0/1",
+  "images": 9729,
+  "windows": 24889,
+  "refine_none": {
+    "mIoU": 24.593,
+    "aAcc": 40.392
+  },
+  "refine_all": {
+    "mIoU": 27.804,
+    "aAcc": 44.756
+  },
+  "seconds": 1586,
+  "gpu": "Tesla V100-PCIE-32GB",
+  "slurm_job": "26995503"
+}

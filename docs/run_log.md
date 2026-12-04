@@ -297,3 +297,42 @@ Reading:
 - ADE20K margin over random is small (+6 points at 30%); more ADE training images is the lever (curve still rising).
 - Median ms is step-shaped (windows refined in batches of 32), so use the mean.
 Files: results/phase5/summary.{csv,md}, results/phase5/runs/*/*/metrics.json, analysis/phase5_plots.py.
+
+## Phase 5b: data scale-up, model search, final estimators (2026-12-03/04)
+
+Data (gain logs + features, same code as Phase 3/4, labels from refining each window alone):
+- ADE20K: all remaining train images, 9,000 (`splits/ade20k_extra.txt`, job 26994480 pack + phase3_oracle array)
+  and 10,210 (`splits/ade20k_extra2.txt`), 19,210 in total, 143k windows. `oracle_ade20k` (1,000) stays held out.
+  Fixed along the way: no `unzip` on compute nodes (use Python zipfile); `phase3_oracle.sbatch` takes
+  `TAR_OVERRIDE` and an `IDX` placeholder for array shards.
+- COCO-Stuff: all remaining train images with annotations, 97,287 (`splits/coco_extra.txt`,
+  `slurm/phase5_coco_extra.sbatch`, 10 shards x ~35 min; train2017.zip + stuffthingmaps downloaded to node scratch,
+  labels converted with MMSeg's clsID_to_trID table; 20 est_val labels checked bit-identical to Phase 1).
+  Total 116,287 images / 298,488 windows.
+
+Learning curves (share of gain at 30% of windows, held-out 1,000 oracle images, `results/phase5/{coco_curve,ade_extra}.json`):
+- COCO-Stuff MLP/GBT: 1k 0.45/0.47, 5k 0.50/0.54, 19k 0.57/0.585, 116k 0.596/0.603. Flattening.
+- ADE20K MLP/GBT: 1k 0.53/0.58, 5k 0.63/0.67, 19.2k 0.66/0.69. Large gain from more ADE labels.
+
+Model search (`estimator/model_search.py`, results/phase5/search_*.json): MLP, wide, deep, strong reg., rank loss,
+GBT, 5-seed MLP ensemble, 5-seed wide ensemble, GBT+ensemble blend. Seed ensembles beat every single model; the
+blend is only marginally better on ADE20K and needs LightGBM on CCR, so the deployed estimators are ensembles:
+- `grace_coco_all.pt`: 5 x MLP(512,128, dropout 0.3), all 116k images; test Spearman 0.51, share@0.3 0.62.
+- `grace_ade_all.pt`: 5 x MLP(256,64, dropout 0.2), all 19.2k images; test Spearman 0.47, share@0.3 0.70.
+  Calibrated on oracle_ade (the only held-out ADE labels), so its full-val threshold is not tuned on val.
+`grace/policies.py` loads v1 (single net) and v2 (ensemble, mean of z-scored outputs). Live-vs-offline checks:
+ADE job 26995599 (258 windows, max diff 0.0017, Spearman 1.0), COCO job 26996066 (72 windows, max diff 0.0012,
+Spearman 1.0, same decisions).
+
+Full val, V100 (jobs 26995xxx ADE, 26996067 COCO; `slurm/jobs/phase5b_gated.txt`; results/phase5/runs_b):
+
+| dataset | GRACE final b | 0.05 | 0.1 | 0.2 | 0.3 | 0.5 | 0.7 |
+|---|---|---|---|---|---|---|---|
+| COCO-Stuff | share of gain | 0.18 | 0.32 | 0.47 | 0.61 | 0.80 | 0.95 |
+| COCO-Stuff | mIoU / ms | 24.06 / 22.0 | 24.47 / 26.4 | 24.94 / 32.4 | 25.34 / 38.4 | 25.93 / 50.5 | 26.37 / 63.7 |
+| ADE20K | share of gain | 0.21 | 0.34 | 0.53 | 0.67 | 0.87 | 0.99 |
+| ADE20K | mIoU / ms | 18.63 / 45.0 | 18.88 / 54.2 | 19.26 / 70.2 | 19.53 / 85.5 | 19.92 / 117.9 | 20.15 / 148.8 |
+
+At 30%: COCO-Stuff 0.61 (v1 0.54, random 0.38, entropy 0.21), 2.05x faster than refine-all; ADE20K 0.67 (v1 0.50,
+random 0.44, entropy 0.29), 2.24x faster. At 70% both essentially match refine-all at 1.2-1.3x the speed.
+Report: `docs/Phase0-5_Progress_Report.pdf` (`python analysis/phase5_plots.py && python docs/report/build_phase0-5.py`).

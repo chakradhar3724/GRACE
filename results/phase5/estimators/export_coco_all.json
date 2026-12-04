@@ -1,0 +1,16 @@
+{
+ "train_images": 116287,
+ "train_windows": 298488,
+ "hidden": [
+  512,
+  128
+ ],
+ "seeds": 5,
+ "test": {
+  "spearman": 0.5095,
+  "share@0.1": 0.3092,
+  "share@0.2": 0.4781,
+  "share@0.3": 0.6245,
+  "share@0.5": 0.8158
+ }
+}

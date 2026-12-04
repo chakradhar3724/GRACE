@@ -3,6 +3,10 @@
 # small tables, the per-window logits stay in RAM).
 #   sbatch slurm/phase3_oracle.sbatch coco_stuff
 #   sbatch slurm/phase3_oracle.sbatch ade20k
+# Extra ADE images (Phase 5), 6 shards:
+#   sbatch --export=ALL,TAR_OVERRIDE=ade20k_train_extra --array=0-5 slurm/phase3_oracle.sbatch ade20k \
+#     --split splits/ade20k_extra.txt --features --stream --shard IDX/6 --out $PROJ/results/phase4/ade_extra_IDX
+#   (IDX is replaced by $SLURM_ARRAY_TASK_ID)
 # Debug: sbatch --partition=debug --qos=debug --time=00:45:00 slurm/phase3_oracle.sbatch coco_stuff --limit 20 --out $PROJ/results/phase3_debug/coco_stuff
 #SBATCH --job-name=grace-p3
 #SBATCH --partition=general-compute
@@ -27,7 +31,8 @@ case $DS in
   ade20k)     TAR=ade20k_train_subset ;;
   *) echo "unknown dataset $DS"; exit 1 ;;
 esac
+TAR=${TAR_OVERRIDE:-$TAR}   # e.g. TAR_OVERRIDE=ade20k_train_extra for splits/ade20k_extra.txt
 LOCAL=${SLURMTMPDIR:?}
 tar -xf "$PACKED/$TAR.tar" -C "$LOCAL"
 nvidia-smi --query-gpu=name,memory.total --format=csv,noheader
-python gain_logging/run.py --dataset "$DS" --data "$LOCAL" "$@"
+python gain_logging/run.py --dataset "$DS" --data "$LOCAL" "${@//IDX/${SLURM_ARRAY_TASK_ID:-0}}"

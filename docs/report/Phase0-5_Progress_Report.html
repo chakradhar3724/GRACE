@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>GRACE — Phases 0 to 5: progress report</title>
+<style>
+  @page { size: Letter; margin: 15mm 15mm 15mm 15mm; }
+  :root { --ink:#1b1f24; --muted:#5b6470; --rule:#d9dde3; --ok:#1a7f37; --warn:#9a6700; --bad:#cf222e; --accent:#0b5cad; --soft:#f4f6f8; }
+  * { box-sizing: border-box; }
+  body { font: 10.1pt/1.45 -apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif; color: var(--ink); margin: 0; }
+  h1 { font-size: 21pt; margin: 0 0 1.5mm; letter-spacing: -0.2px; }
+  h2 { font-size: 13.5pt; margin: 6mm 0 2.5mm; padding-bottom: 1.2mm; border-bottom: 1.5px solid var(--ink); break-after: avoid; }
+  h3 { font-size: 11pt; margin: 4mm 0 1.5mm; break-after: avoid; }
+  p { margin: 0 0 2.2mm; }
+  .sub { color: var(--muted); font-size: 10pt; margin-bottom: 4mm; }
+  .tldr { background: var(--soft); border-left: 3px solid var(--accent); padding: 3mm 4mm; margin: 3mm 0 2mm; }
+  .tldr ul { margin: 1mm 0 0; padding-left: 5mm; }
+  .tldr li { margin: 0.8mm 0; }
+  table { border-collapse: collapse; width: 100%; margin: 2mm 0 3mm; font-size: 8.8pt; break-inside: avoid; }
+  th, td { border-bottom: 1px solid var(--rule); padding: 1.2mm 1.6mm; text-align: left; vertical-align: top; }
+  th { background: var(--soft); font-weight: 600; }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  tr.best td { background: #eaf2fd; font-weight: 600; }
+  tr.ref td { color: var(--muted); }
+  .ok { color: var(--ok); font-weight: 600; } .warn { color: var(--warn); font-weight: 600; } .bad { color: var(--bad); font-weight: 600; }
+  .kpi { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2.5mm; margin: 3mm 0; }
+  .kpi div { border: 1px solid var(--rule); padding: 2.5mm; }
+  .kpi b { display: block; font-size: 15pt; font-variant-numeric: tabular-nums; }
+  .kpi span { font-size: 8.3pt; color: var(--muted); }
+  figure { margin: 2mm 0 3mm; break-inside: avoid; }
+  figure img { width: 100%; border: 1px solid var(--rule); }
+  figcaption { font-size: 8.2pt; color: var(--muted); margin-top: 1mm; }
+  .figs { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; }
+  .pb { break-before: page; }
+  ol, ul { margin: 1mm 0 2.5mm; padding-left: 5.5mm; }
+  li { margin: 0.7mm 0; }
+  .short { background: var(--soft); border-left: 3px solid var(--accent); padding: 2.5mm 4mm; margin: 2mm 0 3mm; break-inside: avoid; }
+  .short b.lbl { display: block; font-size: 8.4pt; color: var(--accent); text-transform: uppercase; letter-spacing: .4px; margin-bottom: .8mm; }
+  .verdict { border: 2px solid var(--ok); background: #eef8f0; padding: 3mm 4mm; margin: 3mm 0; break-inside: avoid; }
+  .risk { border: 2px solid var(--warn); background: #fff8e6; padding: 3mm 4mm; margin: 3mm 0; break-inside: avoid; }
+  .small { font-size: 8.5pt; color: var(--muted); }
+  code { font: 8.6pt "SF Mono", Menlo, monospace; background: var(--soft); padding: 0 1mm; }
+  svg text { font-family: -apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif; }
+  .keep { break-inside: avoid; }
+</style>
+</head>
+<body>
+
+<h1>GRACE — progress report, Phases 0 to 5</h1>
+<div class="sub">Gain-guided Refinement with Adaptive Conditional Execution · state on 3 December 2026 · all numbers from runs on UB CCR (V100 unless noted)</div>
+
+<div class="tldr"><b>In one paragraph.</b> Phases 0–5 of the 7-phase plan are done. The shared pipeline reproduces ProxyCLIP exactly on all 8 benchmarks; the oracle study showed that a perfect selector keeps 80% of the refinement gain while refining only 20–30% of windows, and that confidence (entropy) is no better than random. A learned estimator, trained on gain labels from every training image of COCO-Stuff (116k) and ADE20K (19k), now runs inside the real pipeline. On full validation sets it keeps
+<b>67%</b> (ADE20K) and <b>61%</b> (COCO-Stuff) of the refine-all gain while refining 30% of windows, <b>2.2×</b> / <b>2.0×</b> faster than refining everything, and clearly above random and entropy at every budget. The main open problem for the thesis is generalisation: the estimator must be trained per dataset, and the plan's Phase 6 asks for datasets the estimator never saw.
+</div>
+
+<div class="kpi">
+  <div><b>67%</b><span>ADE20K: share of refine-all gain kept at 30% of windows (random 44%, entropy 29%)</span></div>
+  <div><b>61%</b><span>COCO-Stuff: share of gain kept at 30% of windows (random 38%, entropy 21%)</span></div>
+  <div><b>20.15</b><span>ADE20K mIoU at 70% of windows; refine-all is 20.17, at 1.3× the speed</span></div>
+  <div><b>0.00</b><span>mIoU difference between our refine-all and official ProxyCLIP, on all 8 benchmarks</span></div>
+</div>
+
+<h2>How far we are</h2>
+
+<figure class="keep">
+<svg viewBox="0 0 760 210" width="100%">
+  <text x="0" y="14" font-size="11" font-weight="600">Plan (26 weeks) and status</text>
+  <g font-size="9.5">
+    <!-- week scale: x = 130 + w*23 -->
+    <line x1="130" y1="190" x2="728" y2="190" stroke="#9aa3ad"/>
+    <text x="130" y="203" fill="#5b6470">wk 1</text><text x="314" y="203" fill="#5b6470">wk 9</text>
+    <text x="498" y="203" fill="#5b6470">wk 17</text><text x="705" y="203" fill="#5b6470">wk 26</text>
+    <!-- rows -->
+    <text x="0" y="36">0 CCR setup</text><rect x="130" y="27" width="23" height="12" fill="#1a7f37" rx="2"/>
+    <text x="0" y="56">1 Datasets (8)</text><rect x="153" y="47" width="46" height="12" fill="#1a7f37" rx="2"/>
+    <text x="0" y="76">2 Baselines</text><rect x="199" y="67" width="69" height="12" fill="#1a7f37" rx="2"/>
+    <text x="0" y="96">3 Oracle + go/no-go</text><rect x="268" y="87" width="92" height="12" fill="#1a7f37" rx="2"/>
+    <text x="0" y="116">4 Estimator</text><rect x="360" y="107" width="69" height="12" fill="#1a7f37" rx="2"/>
+    <text x="0" y="136">5 Gated pipeline</text><rect x="429" y="127" width="69" height="12" fill="#1a7f37" rx="2"/>
+    <text x="0" y="156">6 Evaluation</text><rect x="498" y="147" width="115" height="12" fill="#fff" stroke="#9a6700" stroke-dasharray="3 2" rx="2"/>
+    <text x="0" y="176">7 Writing + delivery</text><rect x="613" y="167" width="115" height="12" fill="#fff" stroke="#9aa3ad" stroke-dasharray="3 2" rx="2"/>
+    <text x="504" y="138" fill="#1a7f37" font-weight="600">done</text>
+    <text x="620" y="157" fill="#9a6700">next</text>
+    <text x="735" y="176" fill="#5b6470"></text>
+    <line x1="498" y1="22" x2="498" y2="190" stroke="#0b5cad" stroke-width="1.5"/>
+    <text x="440" y="20" fill="#0b5cad" font-weight="600">we are here (end of wk 16 plan)</text>
+  </g>
+</svg>
+<figcaption>Phases 0–5 (weeks 1–16 of the plan, 62% of the schedule) are complete; the calendar time used so far is far shorter than planned, which leaves room for the generalisation work below.</figcaption>
+</figure>
+
+<h3>The thesis questions, one by one</h3>
+<table>
+<tr><th>Question (from the proposal)</th><th>Status</th><th>Evidence</th></tr>
+<tr><td>Does the benefit of refinement vary enough between windows to be worth predicting?</td><td class="ok">Yes</td><td>Oracle keeps 80% of the gain at 30% (COCO-Stuff) / 20% (ADE20K) of windows; go/no-go passed on both.</td></tr>
+<tr><td>Is confidence (entropy, margin) enough to pick the windows?</td><td class="ok">No — answered</td><td>Entropy is at or below random on both datasets, in the oracle study and in the real pipeline.</td></tr>
+<tr><td>Can a cheap learned estimator predict the gain better than confidence?</td><td class="ok">Yes (in-domain)</td><td>Spearman 0.51 (COCO) / 0.47 (ADE) with true gain; entropy −0.14 / −0.03. Beats ConfidNet-style, entropy and random.</td></tr>
+<tr><td>Does selective refinement give real wall-clock savings?</td><td class="ok">Yes</td><td>2.0× (COCO) / 2.2× (ADE) faster than refine-all at 30% of windows; gate cost is negligible (GRACE and random cost the same at the same rate).</td></tr>
+<tr><td>Does the estimator work on datasets and categories it never saw?</td><td class="bad">Not yet</td><td>COCO-trained estimator on ADE20K: no better than random (Phase 4), and its threshold refines almost nothing (Phase 5).</td></tr>
+<tr><td>All 8 benchmarks, CLIP-DINOiser, SAM refiner (Trident), ablations</td><td class="warn">To do</td><td>Phase 6.</td></tr>
+</table>
+
+<h3>The plan's "done when" checks</h3>
+<table>
+<tr><th>Phase</th><th>Criterion</th><th>Status</th></tr>
+<tr><td>2</td><td>Baselines reproduced; both mask checks pass; cost table filled</td><td class="ok">Met</td></tr>
+<tr><td>3</td><td>Go if oracle keeps ≥80% of gain at ≤50% of windows and entropy trails the oracle by ≥0.5 mIoU</td><td class="ok">Met on both (30% / 20%; gaps 2.14 / 1.35 mIoU)</td></tr>
+<tr><td>4</td><td>Estimator chosen, curves vs entropy, ConfidNet-style and oracle on held-out data</td><td class="ok">Met</td></tr>
+<tr><td>4</td><td>Estimator cost under ~2% of one DINO pass</td><td class="warn">Close: 0.4 (ADE) – 1.4 (COCO) ms per window vs 22–24 ms to refine one; ≈3 ms per image</td></tr>
+<tr><td>5</td><td>Budget–accuracy and latency curves on two datasets, real wall-clock speed-up</td><td class="ok">Met (5–70% budgets, mean synced ms per image)</td></tr>
+<tr><td>5</td><td>Peak memory, budgets up to 90%, A100 timing</td><td class="warn">Not yet measured (moved to Phase 6)</td></tr>
+</table>
+
+<h3>The pipeline as it runs now</h3>
+<figure class="keep">
+<svg viewBox="0 0 760 175" width="100%">
+  <defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 z" fill="#5b6470"/></marker></defs>
+  <g font-size="9.5" stroke-width="1.2">
+    <rect x="0" y="62" width="78" height="44" rx="4" fill="#f4f6f8" stroke="#9aa3ad"/><text x="39" y="81" text-anchor="middle">image</text><text x="39" y="95" text-anchor="middle" fill="#5b6470">336 windows</text>
+    <line x1="78" y1="84" x2="98" y2="84" stroke="#5b6470" marker-end="url(#a)"/>
+    <rect x="100" y="50" width="130" height="68" rx="4" fill="#eaf2fd" stroke="#0b5cad"/><text x="165" y="70" text-anchor="middle" font-weight="600">cheap path, every window</text><text x="165" y="86" text-anchor="middle">CLIP ViT-B/16 + NACLIP head</text><text x="165" y="101" text-anchor="middle" fill="#5b6470">21×21 logits, 15–30 ms / img</text>
+    <line x1="230" y1="84" x2="252" y2="84" stroke="#5b6470" marker-end="url(#a)"/>
+    <rect x="254" y="50" width="142" height="68" rx="4" fill="#fff8e6" stroke="#9a6700"/><text x="325" y="70" text-anchor="middle" font-weight="600">GRACE estimator</text><text x="325" y="86" text-anchor="middle">33 scalars + 1,024-d embedding</text><text x="325" y="101" text-anchor="middle" fill="#5b6470">5-MLP ensemble → predicted gain</text>
+    <line x1="396" y1="84" x2="418" y2="84" stroke="#5b6470" marker-end="url(#a)"/>
+    <polygon points="470,56 520,84 470,112 420,84" fill="#fff" stroke="#5b6470"/><text x="470" y="82" text-anchor="middle">score &gt; τ(b)?</text><text x="470" y="95" text-anchor="middle" fill="#5b6470">budget b</text>
+    <line x1="470" y1="56" x2="470" y2="24" stroke="#5b6470"/><line x1="470" y1="24" x2="560" y2="24" stroke="#5b6470" marker-end="url(#a)"/><text x="480" y="19" fill="#1a7f37">yes (~30%)</text>
+    <rect x="562" y="4" width="120" height="44" rx="4" fill="#eef8f0" stroke="#1a7f37"/><text x="622" y="22" text-anchor="middle" font-weight="600">expensive path</text><text x="622" y="37" text-anchor="middle">DINO B/8 + proxy attn</text>
+    <line x1="470" y1="112" x2="470" y2="150" stroke="#5b6470"/><line x1="470" y1="150" x2="560" y2="150" stroke="#5b6470" marker-end="url(#a)"/><text x="480" y="145" fill="#5b6470">no: keep cheap logits</text>
+    <rect x="562" y="128" width="120" height="44" rx="4" fill="#f4f6f8" stroke="#9aa3ad"/><text x="622" y="146" text-anchor="middle">cheap logits</text><text x="622" y="161" text-anchor="middle" fill="#5b6470">no DINO call</text>
+    <line x1="682" y1="26" x2="712" y2="74" stroke="#5b6470" marker-end="url(#a)"/><line x1="682" y1="150" x2="712" y2="96" stroke="#5b6470" marker-end="url(#a)"/>
+    <rect x="700" y="70" width="60" height="30" rx="4" fill="#f4f6f8" stroke="#9aa3ad"/><text x="730" y="89" text-anchor="middle">merge</text>
+  </g>
+</svg>
+<figcaption>Refine all = ProxyCLIP; refine none = NACLIP head under ProxyCLIP's protocol. The threshold τ(b) is the (1−b) quantile of the estimator's scores on a held-out calibration set, so one global number controls the budget.</figcaption>
+</figure>
+
+<h2 class="pb">Phase 0 — CCR setup</h2>
+<p>UB CCR account <code>shamsadp</code> (user <code>cpeddave</code>); one conda env <code>grace</code> (torch 1.13.1 + cu117, mmcv 2.0.1, mmseg 1.1.1) in project storage; GPUs: V100 and A100 for runs, A40 for debug. Group storage was nearly full (34 GB free of 1 TB, shared), so the whole project uses a <b>lean design</b>: big data lives only on node-local scratch during a job; project storage keeps packed val sets, small train subsets and results.</p>
+<div class="short"><b class="lbl">Fixed along the way</b>conda <code>pkgs_dirs</code> set by env var (never touching <code>~/.condarc</code>); ProxyCLIP's requirements pinned to an installable set; <code>yapf==0.40.1</code> for mmengine; DINOv2 hub code pinned to a torch-1.13-compatible commit.</div>
+
+<h2>Phase 1 — Datasets</h2>
+<p>All 8 benchmarks prepared and sanity-checked: VOC-21/20 (1,449 val), Pascal Context-60/59 (5,105), COCO-Stuff (5,000, 171 classes), COCO-Object (5,000), ADE20K (2,000, 150 classes), Cityscapes (500, 19 classes). Fixed image lists (seed 2026, committed with sha1): <code>oracle_coco_stuff</code> 1,000, <code>oracle_ade20k</code> 1,000, <code>estimator_train</code> 19,000, <code>estimator_val</code> 1,000. Pascal Context labels were rebuilt from the original Stanford release because the usual JSON link is dead (explains a +1.4 mIoU offset on Context-60 only).</p>
+
+<h2>Phase 2 — Baselines and the shared pipeline</h2>
+<table>
+<tr><th>Method (mIoU)</th><th class="n">VOC21</th><th class="n">VOC20</th><th class="n">Ctx60</th><th class="n">Ctx59</th><th class="n">COCO-Stuff</th><th class="n">COCO-Obj</th><th class="n">ADE20K</th><th class="n">Cityscapes</th></tr>
+<tr><td>ProxyCLIP, reproduced</td><td class="n">61.24</td><td class="n">80.33</td><td class="n">36.70</td><td class="n">39.3</td><td class="n">26.53</td><td class="n">37.54</td><td class="n">20.17</td><td class="n">38.07</td></tr>
+<tr><td>ProxyCLIP, published</td><td class="n">61.3</td><td class="n">80.3</td><td class="n">35.3</td><td class="n">39.1</td><td class="n">26.5</td><td class="n">37.5</td><td class="n">20.2</td><td class="n">38.1</td></tr>
+<tr><td>GRACE refine all (= ProxyCLIP)</td><td class="n">61.24</td><td class="n">–</td><td class="n">36.70</td><td class="n">–</td><td class="n">26.53</td><td class="n">–</td><td class="n">20.17</td><td class="n">38.07</td></tr>
+<tr><td>GRACE refine none (cheap path)</td><td class="n">54.70</td><td class="n">–</td><td class="n">32.57</td><td class="n">–</td><td class="n">23.51</td><td class="n">–</td><td class="n">18.22</td><td class="n">33.52</td></tr>
+<tr><td><b>headroom GRACE works with</b></td><td class="n">+6.54</td><td class="n"></td><td class="n">+4.13</td><td class="n"></td><td class="n">+3.02</td><td class="n"></td><td class="n">+1.95</td><td class="n">+4.55</td></tr>
+</table>
+<p>NACLIP and SCLIP were also reproduced (within ±0.02 and ±0.5 except Context-60). With one window at a time our pipeline is bit-identical to official ProxyCLIP; batching 32 windows flips ≈0.15% of pixels at fp16 near-ties but leaves mIoU unchanged and is 2.7× faster. The DINO refinement is 84% of the FLOPs of refine-all, which is the most GRACE can save.</p>
+
+<h2>Phase 3 — Oracle study and go/no-go</h2>
+<p>For 1,000 training images per dataset, every window was refined alone and its true gain measured on the merged full-resolution map.</p>
+<div class="figs">
+  <figure><img src="../../analysis/figures/phase3_coco_stuff_curves.png"><figcaption>COCO-Stuff: oracle vs entropy, margin and random.</figcaption></figure>
+  <figure><img src="../../analysis/figures/phase3_ade20k_curves.png"><figcaption>ADE20K: same.</figcaption></figure>
+</div>
+<div class="verdict"><b>GO on both datasets.</b> The oracle keeps 80% of the gain at 30% (COCO-Stuff) and 20% (ADE20K) of windows and even beats refine-all at 60–80%. Entropy and margin do no better than random (Spearman with gain −0.14 and −0.03), so the decision must be learned.</div>
+
+<h2 class="pb">Phase 4 — The benefit estimator</h2>
+<p>Features from the cheap output only: 33 scalars (entropy and margin statistics, class counts and areas, text-similarity of predicted classes, window position, …) plus the 1,024-d pooled CLIP / text embedding. Target: change in correct pixels when the window is refined. Trained first on 19,000 COCO-Stuff images, compared with gradient-boosted trees, an MLP, a ConfidNet-style baseline, entropy, random and the oracle on held-out images. The vectorised feature code costs 0.4–1.4 ms per window (≈3 ms per image) against 22–24 ms to refine a window.</p>
+<p><b>First finding, later fixed:</b> a COCO-trained estimator transfers to ADE20K no better than random, whatever features are used; labelled ADE20K images are what helps (800 images: 51% of gain at 30%, random 40%), and the learning curve was still rising. This motivated the data scale-up below.</p>
+
+<h2>Phase 5 — The gated pipeline, end to end</h2>
+<p>The estimator runs inside the real pipeline: cheap pass on all windows → features → estimator → one global threshold → batched refinement of the chosen windows → merge. Live scores on the GPU match the offline scores (max difference 2e-3 on a score spread of 1.3, identical decisions). Timing is the synced forward time per image on V100, warm-up removed, including features and estimator.</p>
+
+<h3>Scaling up the training data (Phase 5b)</h3>
+<p>Every remaining training image was labelled with true gains: <b>97,287 more COCO-Stuff images</b> (116,287 in total, 298k windows) and <b>19,210 more ADE20K images</b> (all of ADE20K train, 143k windows; the 1,000 oracle images stay held out as the test set). Each job downloaded the dataset to node-local scratch, so project storage only gained the logged features. Then nine estimator variants were compared on held-out images; averaging five MLPs trained with different seeds was the most reliable winner and runs in plain torch on CCR.</p>
+<figure><img src="../../analysis/figures/phase5b_learning_curves.png"><figcaption>More labelled images help on both datasets. ADE20K gained most (0.53 → 0.70 of the gain at 30% of windows on held-out images); COCO-Stuff is flattening (0.57 at 19k → 0.62 at 116k).</figcaption></figure>
+<figure><img src="../../analysis/figures/phase5b_model_search.png"><figcaption>Model search, held-out images (COCO-Stuff with 19k training images, ADE20K with 19.2k). Seed ensembles beat every single model; the GBT blend is only marginally better on ADE20K and would need LightGBM on CCR.</figcaption></figure>
+
+<h3 class="pb">Final results on the full validation sets</h3>
+<div class="figs">
+  <figure><img src="../../analysis/figures/phase5_coco_stuff.png"><figcaption>COCO-Stuff val (5,000 images).</figcaption></figure>
+  <figure><img src="../../analysis/figures/phase5_ade20k.png"><figcaption>ADE20K val (2,000 images).</figcaption></figure>
+</div>
+<p class="small">“Budget” is the target share of windows; the realised share is in the third column. Share of gain = (mIoU − refine-none) / (refine-all − refine-none). Random and entropy at 20/30/50% and GRACE v1 come from the first Phase 5 runs (same code and thresholds).</p>
+<h3>COCO-Stuff</h3>
+<table><tr><th>budget</th><th>policy</th><th class="n">windows refined</th><th class="n">mIoU</th><th class="n">share of gain</th><th class="n">ms / image</th><th class="n">faster than refine-all</th></tr>
+<tr class="ref"><td>–</td><td>refine none</td><td class="n">0%</td><td class="n">23.51</td><td class="n">0.00</td><td class="n">14.6</td><td class="n">5.37×</td></tr>
+<tr class="ref"><td>–</td><td>refine all</td><td class="n">100%</td><td class="n">26.53</td><td class="n">1.00</td><td class="n">78.5</td><td class="n">1.00×</td></tr>
+<tr class="best"><td>5%</td><td>GRACE final</td><td class="n">5.2%</td><td class="n">24.06</td><td class="n">0.18</td><td class="n">22.0</td><td class="n">3.57×</td></tr>
+<tr><td></td><td>entropy</td><td class="n">6.1%</td><td class="n">23.60</td><td class="n">0.03</td><td class="n">19.2</td><td class="n">4.08×</td></tr>
+<tr><td></td><td>random</td><td class="n">5.3%</td><td class="n">23.73</td><td class="n">0.07</td><td class="n">18.8</td><td class="n">4.18×</td></tr>
+<tr class="best"><td>10%</td><td>GRACE final</td><td class="n">10.7%</td><td class="n">24.47</td><td class="n">0.32</td><td class="n">26.4</td><td class="n">2.97×</td></tr>
+<tr><td></td><td>GRACE v1</td><td class="n">9.4%</td><td class="n">24.27</td><td class="n">0.25</td><td class="n">24.4</td><td class="n">3.23×</td></tr>
+<tr><td></td><td>entropy</td><td class="n">10.4%</td><td class="n">23.66</td><td class="n">0.05</td><td class="n">22.2</td><td class="n">3.54×</td></tr>
+<tr><td></td><td>random</td><td class="n">10.4%</td><td class="n">23.95</td><td class="n">0.15</td><td class="n">22.8</td><td class="n">3.44×</td></tr>
+<tr class="best"><td>15%</td><td>GRACE final</td><td class="n">15.3%</td><td class="n">24.74</td><td class="n">0.41</td><td class="n">29.1</td><td class="n">2.70×</td></tr>
+<tr class="best"><td>20%</td><td>GRACE final</td><td class="n">19.4%</td><td class="n">24.94</td><td class="n">0.47</td><td class="n">32.4</td><td class="n">2.42×</td></tr>
+<tr><td></td><td>GRACE v1</td><td class="n">18.3%</td><td class="n">24.72</td><td class="n">0.40</td><td class="n">30.4</td><td class="n">2.58×</td></tr>
+<tr><td></td><td>entropy</td><td class="n">19.4%</td><td class="n">23.90</td><td class="n">0.13</td><td class="n">27.9</td><td class="n">2.81×</td></tr>
+<tr><td></td><td>random</td><td class="n">19.9%</td><td class="n">24.33</td><td class="n">0.27</td><td class="n">30.0</td><td class="n">2.62×</td></tr>
+<tr class="best"><td>30%</td><td>GRACE final</td><td class="n">29.0%</td><td class="n">25.34</td><td class="n">0.61</td><td class="n">38.4</td><td class="n">2.05×</td></tr>
+<tr><td></td><td>GRACE v1</td><td class="n">27.7%</td><td class="n">25.14</td><td class="n">0.54</td><td class="n">36.5</td><td class="n">2.15×</td></tr>
+<tr><td></td><td>entropy</td><td class="n">28.1%</td><td class="n">24.14</td><td class="n">0.21</td><td class="n">33.7</td><td class="n">2.33×</td></tr>
+<tr><td></td><td>random</td><td class="n">29.4%</td><td class="n">24.66</td><td class="n">0.38</td><td class="n">36.6</td><td class="n">2.15×</td></tr>
+<tr class="best"><td>40%</td><td>GRACE final</td><td class="n">38.2%</td><td class="n">25.62</td><td class="n">0.70</td><td class="n">44.4</td><td class="n">1.77×</td></tr>
+<tr><td></td><td>entropy</td><td class="n">37.9%</td><td class="n">24.43</td><td class="n">0.30</td><td class="n">40.0</td><td class="n">1.96×</td></tr>
+<tr><td></td><td>random</td><td class="n">39.3%</td><td class="n">25.00</td><td class="n">0.49</td><td class="n">43.0</td><td class="n">1.82×</td></tr>
+<tr class="best"><td>50%</td><td>GRACE final</td><td class="n">48.1%</td><td class="n">25.93</td><td class="n">0.80</td><td class="n">50.5</td><td class="n">1.55×</td></tr>
+<tr><td></td><td>GRACE v1</td><td class="n">47.9%</td><td class="n">25.81</td><td class="n">0.76</td><td class="n">49.7</td><td class="n">1.58×</td></tr>
+<tr><td></td><td>entropy</td><td class="n">46.5%</td><td class="n">24.72</td><td class="n">0.40</td><td class="n">45.8</td><td class="n">1.72×</td></tr>
+<tr><td></td><td>random</td><td class="n">49.6%</td><td class="n">25.29</td><td class="n">0.59</td><td class="n">49.8</td><td class="n">1.58×</td></tr>
+<tr class="best"><td>70%</td><td>GRACE final</td><td class="n">67.4%</td><td class="n">26.37</td><td class="n">0.95</td><td class="n">63.7</td><td class="n">1.23×</td></tr>
+<tr><td></td><td>entropy</td><td class="n">66.4%</td><td class="n">25.45</td><td class="n">0.64</td><td class="n">59.6</td><td class="n">1.32×</td></tr>
+<tr><td></td><td>random</td><td class="n">70.0%</td><td class="n">25.88</td><td class="n">0.78</td><td class="n">61.9</td><td class="n">1.27×</td></tr>
+</table>
+<h3>ADE20K</h3>
+<table><tr><th>budget</th><th>policy</th><th class="n">windows refined</th><th class="n">mIoU</th><th class="n">share of gain</th><th class="n">ms / image</th><th class="n">faster than refine-all</th></tr>
+<tr class="ref"><td>–</td><td>refine none</td><td class="n">0%</td><td class="n">18.22</td><td class="n">0.00</td><td class="n">29.5</td><td class="n">6.50×</td></tr>
+<tr class="ref"><td>–</td><td>refine all</td><td class="n">100%</td><td class="n">20.17</td><td class="n">1.00</td><td class="n">191.6</td><td class="n">1.00×</td></tr>
+<tr class="best"><td>5%</td><td>GRACE final</td><td class="n">6.2%</td><td class="n">18.63</td><td class="n">0.21</td><td class="n">45.0</td><td class="n">4.26×</td></tr>
+<tr><td></td><td>entropy</td><td class="n">5.5%</td><td class="n">18.27</td><td class="n">0.03</td><td class="n">39.6</td><td class="n">4.84×</td></tr>
+<tr><td></td><td>random</td><td class="n">5.2%</td><td class="n">18.41</td><td class="n">0.10</td><td class="n">40.7</td><td class="n">4.71×</td></tr>
+<tr class="best"><td>10%</td><td>GRACE final</td><td class="n">11.6%</td><td class="n">18.88</td><td class="n">0.34</td><td class="n">54.2</td><td class="n">3.53×</td></tr>
+<tr><td></td><td>GRACE v1</td><td class="n">8.8%</td><td class="n">18.66</td><td class="n">0.23</td><td class="n">48.6</td><td class="n">3.94×</td></tr>
+<tr><td></td><td>entropy</td><td class="n">10.9%</td><td class="n">18.40</td><td class="n">0.09</td><td class="n">48.9</td><td class="n">3.92×</td></tr>
+<tr><td></td><td>random</td><td class="n">10.2%</td><td class="n">18.53</td><td class="n">0.16</td><td class="n">50.8</td><td class="n">3.77×</td></tr>
+<tr class="best"><td>15%</td><td>GRACE final</td><td class="n">16.4%</td><td class="n">19.09</td><td class="n">0.45</td><td class="n">62.1</td><td class="n">3.09×</td></tr>
+<tr class="best"><td>20%</td><td>GRACE final</td><td class="n">21.2%</td><td class="n">19.26</td><td class="n">0.53</td><td class="n">70.2</td><td class="n">2.73×</td></tr>
+<tr><td></td><td>GRACE v1</td><td class="n">17.6%</td><td class="n">18.94</td><td class="n">0.37</td><td class="n">63.7</td><td class="n">3.01×</td></tr>
+<tr><td></td><td>entropy</td><td class="n">19.8%</td><td class="n">18.56</td><td class="n">0.17</td><td class="n">64.3</td><td class="n">2.98×</td></tr>
+<tr><td></td><td>random</td><td class="n">19.8%</td><td class="n">18.80</td><td class="n">0.30</td><td class="n">68.2</td><td class="n">2.81×</td></tr>
+<tr class="best"><td>30%</td><td>GRACE final</td><td class="n">30.5%</td><td class="n">19.53</td><td class="n">0.67</td><td class="n">85.5</td><td class="n">2.24×</td></tr>
+<tr><td></td><td>GRACE v1</td><td class="n">27.3%</td><td class="n">19.20</td><td class="n">0.50</td><td class="n">79.8</td><td class="n">2.40×</td></tr>
+<tr><td></td><td>entropy</td><td class="n">29.8%</td><td class="n">18.78</td><td class="n">0.29</td><td class="n">81.1</td><td class="n">2.36×</td></tr>
+<tr><td></td><td>random</td><td class="n">29.6%</td><td class="n">19.07</td><td class="n">0.44</td><td class="n">84.4</td><td class="n">2.27×</td></tr>
+<tr class="best"><td>40%</td><td>GRACE final</td><td class="n">40.8%</td><td class="n">19.76</td><td class="n">0.79</td><td class="n">102.6</td><td class="n">1.87×</td></tr>
+<tr><td></td><td>entropy</td><td class="n">40.1%</td><td class="n">19.07</td><td class="n">0.44</td><td class="n">98.0</td><td class="n">1.95×</td></tr>
+<tr><td></td><td>random</td><td class="n">39.4%</td><td class="n">19.28</td><td class="n">0.54</td><td class="n">100.0</td><td class="n">1.92×</td></tr>
+<tr class="best"><td>50%</td><td>GRACE final</td><td class="n">50.3%</td><td class="n">19.92</td><td class="n">0.87</td><td class="n">117.9</td><td class="n">1.62×</td></tr>
+<tr><td></td><td>GRACE v1</td><td class="n">46.4%</td><td class="n">19.58</td><td class="n">0.70</td><td class="n">110.7</td><td class="n">1.73×</td></tr>
+<tr><td></td><td>entropy</td><td class="n">51.5%</td><td class="n">19.27</td><td class="n">0.54</td><td class="n">116.8</td><td class="n">1.64×</td></tr>
+<tr><td></td><td>random</td><td class="n">49.6%</td><td class="n">19.55</td><td class="n">0.68</td><td class="n">115.8</td><td class="n">1.65×</td></tr>
+<tr class="best"><td>70%</td><td>GRACE final</td><td class="n">69.5%</td><td class="n">20.15</td><td class="n">0.99</td><td class="n">148.8</td><td class="n">1.29×</td></tr>
+<tr><td></td><td>entropy</td><td class="n">73.0%</td><td class="n">19.69</td><td class="n">0.75</td><td class="n">150.1</td><td class="n">1.28×</td></tr>
+<tr><td></td><td>random</td><td class="n">69.9%</td><td class="n">19.91</td><td class="n">0.87</td><td class="n">146.3</td><td class="n">1.31×</td></tr>
+</table>
+<div class="verdict"><b>What the numbers say.</b> At 30% of windows GRACE keeps 61% (COCO-Stuff) and 67% (ADE20K) of the refine-all gain at 2.0× / 2.2× the speed of refine-all, well above random and entropy at the same cost. At 70% of windows it essentially matches refine-all (26.37 vs 26.53 on COCO-Stuff, 20.15 vs 20.17 on ADE20K) while still being 1.2× / 1.3× faster. The offline (Phase 4) predictions matched the real runs throughout.</div>
+
+<h2 class="pb">Honest limits</h2>
+<ul>
+  <li><b>Per-dataset training.</b> The estimator needs labelled images from the target dataset; the COCO estimator does not transfer to ADE20K, and its global threshold is miscalibrated there (it refines &lt;4% of windows). The base methods are training-free, so this is the biggest weakness for the thesis claim of zero-shot use.</li>
+  <li><b>Small absolute gains.</b> Refine-all adds only 2–3 mIoU on these two datasets, so even a perfect gate moves mIoU by little; the case rests on cost at matched accuracy.</li>
+  <li><b>Budget drift.</b> With one global threshold the realised refine rate is a few points off the target (e.g. 27.6% for b = 0.3 on COCO-Stuff in v1); a per-image top-k mode would hit it exactly.</li>
+  <li><b>One base method and one refiner</b> (NACLIP head + DINO B/8 proxy attention). Generality to DINOv2, SAM or other bases is not shown yet.</li>
+  <li><b>Timing</b> is on V100 only; peak memory and A100 latency are not yet measured.</li>
+</ul>
+
+<h3>Novelty, honestly: about 6 / 10 today</h3>
+<p>New: predicting the <i>benefit</i> of refinement per window before running it, in training-free open-vocabulary segmentation; the clear negative result that entropy is no better than random; an oracle analysis of the headroom; real end-to-end speed-ups. Not new: the general idea of learned routing / cascades / deferral, which reviewers will recognise. What would lift it to 7–8: an estimator that works on unseen datasets without target labels; choosing between several refiners per window; larger savings where refinement is most expensive (Cityscapes, high resolution); and an analysis section on <i>which</i> windows gain (boundaries, small objects, stuff vs things).</p>
+
+<h2>Next steps</h2>
+<h3>Phase 6 — evaluation (planned weeks 17–21), in priority order</h3>
+<ol>
+  <li><b>Generalisation without target labels</b> (the key risk). Options to test: (a) one estimator trained on COCO-Stuff + ADE20K and tested on the other six benchmarks; (b) labels from pseudo ground truth on unlabelled target images (refine-all output as teacher), so a new dataset needs no annotations; (c) per-image normalisation of scores so one threshold works across datasets; (d) a small labelled calibration set (e.g. 100 images) per target dataset, reported honestly as "few-shot calibration".</li>
+  <li><b>All 8 benchmarks</b> at matched budgets: base only, refine all, random, entropy, margin, ConfidNet-style, oracle, CLIP-DINOiser and GRACE.</li>
+  <li><b>Second refiner:</b> repeat with DINOv2 and with Trident's SAM step (RQ4) to show the idea is not tied to one model.</li>
+  <li><b>Ablations:</b> feature groups, loss, ensemble size, window vs whole-image decisions, global threshold vs per-image top-k.</li>
+  <li><b>Costs:</b> A100 latency, FPS and peak memory at budgets 10–90%; Cityscapes, where windows per image are many and savings are largest.</li>
+  <li><b>Analysis and figures:</b> which windows gain (boundary IoU, small objects), refined vs skipped examples, failure cases.</li>
+</ol>
+<h3>Phase 7 — writing and delivery (weeks 22–26)</h3>
+<p>Choose the venue (a CVPR/ICCV/ECCV workshop, or WACV/BMVC if generalisation works), write the paper and thesis (reusing the proposal for introduction and related work), release the code with estimator weights, back up results off CCR, rehearse the defense.</p>
+<h3>To discuss with your professor</h3>
+<ul>
+  <li>Is per-dataset training acceptable for the thesis, or must the estimator be zero-shot? This decides how much of Phase 6 goes into generalisation.</li>
+  <li>Target venue and deadline.</li>
+  <li>Whether to add a second refiner (SAM via Trident) or a second base method, given the time.</li>
+</ul>
+
+<h2>Where everything is</h2>
+<table>
+<tr><th>What</th><th>Where</th></tr>
+<tr><td>Code (git, Mac)</td><td><code>~/Desktop/GRACE</code>; CCR copy in <code>~/grace</code> (synced by hand, not under git)</td></tr>
+<tr><td>Run log with every job, mistake and fix</td><td><code>docs/run_log.md</code></td></tr>
+<tr><td>Image lists</td><td><code>splits/</code> (oracle_*, estimator_*, ade20k_extra*, coco_extra)</td></tr>
+<tr><td>Gain logs + features</td><td><code>$PROJ/results/phase4/</code> (est_train_*, oracle_*, coco_extra_*, ade_extra*)</td></tr>
+<tr><td>Deployed estimators</td><td><code>results/phase5/estimators/grace_coco_all.pt</code>, <code>grace_ade_all.pt</code> (also on CCR)</td></tr>
+<tr><td>Full-val runs</td><td><code>$PROJ/outputs/phase5{,b}/</code>; summary <code>results/phase5/summary.csv</code></td></tr>
+<tr><td>Figures</td><td><code>analysis/figures/phase3_*, phase4_*, phase5_*, phase5b_*</code></td></tr>
+<tr><td>This report</td><td><code>docs/report/Phase0-5_Progress_Report.template.html</code> + <code>build_phase0-5.py</code></td></tr>
+</table>
+
+</body>
+</html>

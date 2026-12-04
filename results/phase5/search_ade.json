@@ -1,0 +1,83 @@
+{
+ "train_images": 19210,
+ "train_windows": 128252,
+ "mlp": {
+  "spearman": 0.44,
+  "share@0.1": 0.3055,
+  "share@0.2": 0.5209,
+  "share@0.3": 0.6623,
+  "share@0.5": 0.8796
+ },
+ "mlp_wide": {
+  "spearman": 0.4315,
+  "share@0.1": 0.2946,
+  "share@0.2": 0.5063,
+  "share@0.3": 0.6512,
+  "share@0.5": 0.8754
+ },
+ "mlp_deep": {
+  "spearman": 0.4586,
+  "share@0.1": 0.2999,
+  "share@0.2": 0.5067,
+  "share@0.3": 0.6725,
+  "share@0.5": 0.8997
+ },
+ "mlp_reg": {
+  "spearman": 0.4233,
+  "share@0.1": 0.3082,
+  "share@0.2": 0.5202,
+  "share@0.3": 0.6785,
+  "share@0.5": 0.8687
+ },
+ "mlp_rank": {
+  "spearman": 0.4706,
+  "share@0.1": 0.2879,
+  "share@0.2": 0.5109,
+  "share@0.3": 0.6847,
+  "share@0.5": 0.9148
+ },
+ "mlp_ens5": {
+  "spearman": 0.4676,
+  "share@0.1": 0.3091,
+  "share@0.2": 0.5334,
+  "share@0.3": 0.6978,
+  "share@0.5": 0.9136
+ },
+ "mlp_wide_ens5": {
+  "spearman": 0.4694,
+  "share@0.1": 0.3149,
+  "share@0.2": 0.5276,
+  "share@0.3": 0.6924,
+  "share@0.5": 0.8992
+ },
+ "gbt": {
+  "spearman": 0.4601,
+  "share@0.1": 0.3163,
+  "share@0.2": 0.5254,
+  "share@0.3": 0.6913,
+  "share@0.5": 0.9004
+ },
+ "blend_gbt_mlpens5": {
+  "spearman": 0.4781,
+  "share@0.1": 0.3227,
+  "share@0.2": 0.5342,
+  "share@0.3": 0.7135,
+  "share@0.5": 0.91
+ },
+ "reference": {
+  "entropy": {
+   "spearman": -0.0318,
+   "share@0.1": 0.0968,
+   "share@0.2": 0.1923,
+   "share@0.3": 0.2914,
+   "share@0.5": 0.4824
+  },
+  "oracle": {
+   "spearman": 1.0,
+   "share@0.1": 0.6076,
+   "share@0.2": 0.9069,
+   "share@0.3": 1.1027,
+   "share@0.5": 1.3164
+  }
+ }
+}

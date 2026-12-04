@@ -47,7 +47,9 @@ def compare(csv_path, feat_dir, est_path):
     from grace.policies import GlobalThresholdPolicy
     pol = GlobalThresholdPolicy(est_path, 0.3)
     X = torch.tensor(np.concatenate([d["X"], d["E"]], 1))
-    off = pol.net((X - ck["mu"].float()) / ck["sd"].float()).squeeze(1).detach().numpy()
+    X = (X - ck["mu"].float()) / ck["sd"].float()
+    with torch.no_grad():   # v1 single MLP or v2 ensemble, as grace/policies.py scores it
+        off = (sum((net(X).squeeze(1) - m) / sd for net, (m, sd) in zip(pol.nets, pol.z)) / len(pol.nets)).numpy()
     offd = {k: v for k, v in zip(d["keys"], off)}
     live_ = [(r["name"], int(r["win"]), float(r["score"])) for r in csv.DictReader(open(csv_path))]
     a = np.array([s for _, _, s in live_]); b = np.array([offd[(n, w)] for n, w, _ in live_])
