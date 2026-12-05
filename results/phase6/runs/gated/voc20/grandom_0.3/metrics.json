@@ -1,0 +1,42 @@
+{
+  "method": "grace",
+  "dataset": "voc20",
+  "metrics": {
+    "aAcc": 87.47,
+    "mIoU": 78.15,
+    "mAcc": 88.45
+  },
+  "refine": "grandom:0.3",
+  "refine_rate": 0.30067950169875424,
+  "window_stats": {
+    "images": 1449,
+    "windows": 3532,
+    "refined": 1062
+  },
+  "model_cfg": {
+    "type": "GraceSegmentation",
+    "clip_type": "openai",
+    "model_type": "ViT-B/16",
+    "vfm_model": "dino",
+    "checkpoint": null,
+    "name_path": "./configs/cls_voc20.txt",
+    "base_head": "naclip",
+    "refine": "grandom:0.3",
+    "max_window_batch": 32
+  },
+  "commits": {
+    "grace": "unknown",
+    "ProxyCLIP": "361e173"
+  },
+  "gpu": "Tesla V100-PCIE-32GB",
+  "limit": 0,
+  "wall_seconds": 56.7,
+  "forward_ms": {
+    "median": 42.71,
+    "mean": 33.72,
+    "n": 1444
+  },
+  "policy_ms": null,
+  "policy_threshold": null,
+  "slurm_job": "27006766"
+}

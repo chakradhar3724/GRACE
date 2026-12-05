@@ -336,3 +336,57 @@ Full val, V100 (jobs 26995xxx ADE, 26996067 COCO; `slurm/jobs/phase5b_gated.txt`
 At 30%: COCO-Stuff 0.61 (v1 0.54, random 0.38, entropy 0.21), 2.05x faster than refine-all; ADE20K 0.67 (v1 0.50,
 random 0.44, entropy 0.29), 2.24x faster. At 70% both essentially match refine-all at 1.2-1.3x the speed.
 Report: `docs/Phase0-5_Progress_Report.pdf` (`python analysis/phase5_plots.py && python docs/report/build_phase0-5.py`).
+
+## Phase 6: label-free generalisation, cheaper refiners, cascade (2026-12-04)
+
+Goal: GRACE on datasets whose images and labels the estimator never saw, and against the strongest uniform baselines.
+
+Val gain logs (`slurm/phase6_val_log.sbatch`, `gain_logging/run.py --val`): all 8 benchmarks' full val sets
+(`splits/val_<ds>.txt`), `results/phase6/val_<ds>_<i>` (windows.csv / emb.npy stay out of git).
+
+Leave-one-domain-out (domains voc | context | coco | ade | city; datasets sharing images held out together):
+`estimator/lodo.py` (MLP proxy study, `slurm/phase6_lodo.sbatch`, `results/phase6/lodo_mlp_*.json`) and
+`estimator/lodo_export.py` (5 x MLP(512,128) ensembles on the other domains' val logs + the COCO/ADE train logs,
+`slurm/phase6_lodo_export.sbatch`). Calibration is transductive but label-free: z-scores and global thresholds from
+the target's unlabelled val windows. Exported as `grace_lodo_<ds>.pt` (policy `grace:lodo_<ds>:<b>`).
+
+Full val, V100 (`slurm/jobs/phase6_gated.txt`, 112 runs, array 27005536; results/phase6/runs/gated). Share of the
+refine-all mIoU gain at 30 % of windows (real mIoU, not proxy):
+
+| | voc21 | voc20 | ctx60 | ctx59 | coco_stuff | coco_obj | ade20k | city | mean |
+|---|---|---|---|---|---|---|---|---|---|
+| GRACE (label-free) | 0.70 | 0.72 | 0.51 | 0.49 | 0.40 | 0.49 | 0.43 | 0.48 | 0.53 |
+| entropy | 0.36 | 0.12 | 0.27 | 0.31 | 0.23 | 0.29 | 0.29 | 0.53 | 0.30 |
+| random | 0.35 | 0.40 | 0.35 | 0.36 | 0.38 | 0.38 | 0.44 | 0.39 | 0.38 |
+
+Uniform cheaper refiners (`--vfm-arch`, `--slide-stride`; `slurm/jobs/phase6_cheap.txt`, 20 runs, array 27007020;
+DINO S/16, S/8, B/16 weights from the official hub URLs in $PROJ/cache/torch/hub). They dominate gating B/8:
+COCO-Stuff B/16-all 25.70 mIoU at 27.0 ms vs GRACE-gated B/8 at 30 % 24.72 at 39.6 ms (B/8-all 26.53 / 78.6 ms).
+B/8 with stride 224 nearly matches stride 112 (COCO-Stuff 26.49 at 66.1 ms, VOC21 61.22 at 65.0 ms).
+
+Cascade (`--cascade-arch dino_vitb16`, `grace/pipeline.py` `vfm_low`): B/16 refines every window, B/8 re-refines
+the policy's top fraction. `slurm/jobs/phase6_cascade.txt` (164 runs, array 27012412: cascade with GRACE / entropy /
+random, B/16-only gating, B/16-all for the remaining 4 datasets).
+The B/8-over-cheap estimators rank B/8-over-B/16 gains poorly, so new targets were logged:
+`gain_logging/run.py --base-arch dino_vitb16` (`slurm/phase6_b16_log.sbatch`, all 8 val sets + 19k COCO-Stuff train
++ 9k ADE20K train, arrays 27012846-55, 34 tasks, 2-15 min each), LODO ensembles retrained
+(`lodo_export.py --tag b16`, array 27012856 -> `grace_lodo16_<ds>.pt`) and the cascade rerun
+(`slurm/jobs/phase6_cascade16.txt`, 32 runs, array 27012857). Watcher bug fixed on the way (remote `grep` exit code
+made every check look like a dropped connection).
+
+Share of the B/16-all -> B/8-all gap at 30 % of windows (results/phase6/summary.json):
+
+| | voc21 | voc20 | ctx60 | ctx59 | coco_stuff | coco_obj | ade20k | city | mean |
+|---|---|---|---|---|---|---|---|---|---|
+| GRACE, B/16 target | 0.63 | 0.79 | 0.50 | 0.49 | 0.45 | 0.43 | 0.36 | 0.48 | 0.52 |
+| GRACE, B/8 target | 0.40 | 0.74 | 0.41 | 0.40 | 0.45 | 0.40 | 0.38 | 0.44 | 0.45 |
+| entropy | 0.24 | 0.40 | 0.24 | 0.34 | 0.25 | 0.30 | 0.34 | 0.49 | 0.33 |
+| random | 0.33 | 0.32 | 0.40 | 0.37 | 0.37 | 0.34 | 0.35 | 0.39 | 0.36 |
+
+Pareto (`analysis/figures/phase6_pareto.png`): the retrained GRACE cascade is the best curve between B/16-all and
+B/8-all on 7/8 datasets (Cityscapes: entropy as good). But the B/16 -> B/8 gap is only 0.6-2.1 mIoU, so gains are a
+few tenths of mIoU, and uniform B/8 at stride 224/336 lies above the cascade where it was run (VOC21, Context60,
+COCO-Stuff, ADE20K). B/16 gated by GRACE gives the best low-cost points (VOC21 57.8 mIoU at 18.9 ms vs 54.7 / 12.7).
+Next: cascade at stride 224, stride baselines on all 8 sets, non-transductive calibration.
+Figures/tables: `python analysis/phase6_plots.py` -> results/phase6/summary.{csv,json},
+analysis/figures/phase6_{pareto,share}.png.

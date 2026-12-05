@@ -1,0 +1,18 @@
+{
+  "dataset": "ade20k",
+  "split": null,
+  "shard": "0/1",
+  "images": 2000,
+  "windows": 14914,
+  "refine_none": {
+    "mIoU": 18.222,
+    "aAcc": 47.046
+  },
+  "refine_all": {
+    "mIoU": 20.168,
+    "aAcc": 49.305
+  },
+  "seconds": 393,
+  "gpu": "NVIDIA A100-PCIE-40GB",
+  "slurm_job": "26997728"
+}

@@ -1,0 +1,21 @@
+voc21: 3532 windows, 1449 images
+voc20: 3532 windows, 1449 images
+context60: 12409 windows, 5105 images
+context59: 12409 windows, 5105 images
+coco_stuff: 12879 windows, 5000 images
+coco_object: 12879 windows, 5000 images
+ade20k: 14914 windows, 2000 images
+cityscapes: 10500 windows, 500 images
+voc21 oracle/entropy/in_domain 0.2972 0.6166
+voc20 oracle/entropy/in_domain 0.1884 0.7011
+held out voc: voc21 full {'spearman': 0.4598, 'share@0.1': 0.3247, 'share@0.2': 0.4999, 'share@0.3': 0.634, 'share@0.5': 0.8106}
+held out voc: voc20 full {'spearman': 0.2705, 'share@0.1': 0.3349, 'share@0.2': 0.4802, 'share@0.3': 0.5859, 'share@0.5': 0.7534}
+held out voc: voc21 scalars {'spearman': 0.4367, 'share@0.1': 0.2595, 'share@0.2': 0.4282, 'share@0.3': 0.5616, 'share@0.5': 0.7494}
+held out voc: voc20 scalars {'spearman': 0.2048, 'share@0.1': 0.2479, 'share@0.2': 0.3604, 'share@0.3': 0.4784, 'share@0.5': 0.6787}
+held out voc: voc21 no_text {'spearman': 0.4462, 'share@0.1': 0.3213, 'share@0.2': 0.4834, 'share@0.3': 0.6212, 'share@0.5': 0.8144}
+held out voc: voc20 no_text {'spearman': 0.2158, 'share@0.1': 0.2965, 'share@0.2': 0.432, 'share@0.3': 0.547, 'share@0.5': 0.7271}
+held out voc: voc21 dsnorm {'spearman': 0.4406, 'share@0.1': 0.3365, 'share@0.2': 0.4997, 'share@0.3': 0.6166, 'share@0.5': 0.7957}
+held out voc: voc20 dsnorm {'spearman': 0.2146, 'share@0.1': 0.3186, 'share@0.2': 0.4677, 'share@0.3': 0.5578, 'share@0.5': 0.7215}
+held out voc: voc21 dsnorm_sc {'spearman': 0.3761, 'share@0.1': 0.2667, 'share@0.2': 0.4236, 'share@0.3': 0.5639, 'share@0.5': 0.7312}
+held out voc: voc20 dsnorm_sc {'spearman': 0.1479, 'share@0.1': 0.2292, 'share@0.2': 0.3846, 'share@0.3': 0.4983, 'share@0.5': 0.6826}
+context60 oracle/entropy/in_domain 0.2259 0.5734

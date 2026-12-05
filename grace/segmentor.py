@@ -29,14 +29,28 @@ from .policies import make_policy                      # noqa: E402
 @MODELS.register_module()
 class GraceSegmentation(ProxyCLIPSegmentation):
     def __init__(self, base_head="naclip", gaussian_std=5.0, refine="all", refine_seed=0,
-                 max_window_batch=32, **kwargs):
+                 max_window_batch=32, vfm_arch=None, cascade_arch=None, **kwargs):
         super().__init__(**kwargs)
+        if vfm_arch and vfm_arch != "dino_vitb8":
+            # Phase 6 baseline: a cheaper refiner (ProxyCLIP hard-codes DINO ViT-B/8), e.g. dino_vits16
+            assert self.vfm_model == "dino", vfm_arch
+            dev = next(self.clip.parameters()).device
+            self.vfm = torch.hub.load("facebookresearch/dino:main", vfm_arch).half().to(dev).eval()
+            self.vfm.requires_grad_(False)
+        self.vfm_arch = vfm_arch or "dino_vitb8"
         self.refine_spec = refine
         self.policy = make_policy(refine, self.logit_scale, refine_seed)
         self.pipeline = WindowPipeline(
             self.clip, self.vfm, self.vfm_model, self.query_features, base_head=base_head,
             gaussian_std=gaussian_std, beta=self.beta, gamma=self.gamma,
             slide_crop=self.slide_crop, slide_stride=self.slide_stride, max_batch=max_window_batch)
+        self.cascade_arch = cascade_arch
+        if cascade_arch:
+            # cascade: unselected windows refined by a cheaper DINO, selected ones by self.vfm (B/8)
+            assert self.vfm_model == "dino", cascade_arch
+            dev = next(self.clip.parameters()).device
+            low = torch.hub.load("facebookresearch/dino:main", cascade_arch).half().to(dev).eval()
+            self.pipeline.vfm_low = low.requires_grad_(False)
         if hasattr(self.policy, "bind"):
             self.policy.bind(self.pipeline.text, self.query_idx, self.logit_scale)
         self.stats = {"images": 0, "windows": 0, "refined": 0}

@@ -1,0 +1,18 @@
+{
+  "dataset": "coco_stuff",
+  "split": null,
+  "shard": "0/2",
+  "images": 2500,
+  "windows": 6376,
+  "refine_none": {
+    "mIoU": 23.251,
+    "aAcc": 39.025
+  },
+  "refine_all": {
+    "mIoU": 26.172,
+    "aAcc": 43.16
+  },
+  "seconds": 229,
+  "gpu": "NVIDIA A100-PCIE-40GB",
+  "slurm_job": "26998461"
+}

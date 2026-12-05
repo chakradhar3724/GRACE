@@ -1,0 +1,138 @@
+{
+ "model": "mlp",
+ "cap": 40000,
+ "results": {
+  "coco_stuff": {
+   "windows": 12879,
+   "oracle": {
+    "spearman": 1.0,
+    "share@0.1": 0.4993,
+    "share@0.2": 0.7467,
+    "share@0.3": 0.917,
+    "share@0.5": 1.1208
+   },
+   "random": {
+    "spearman": 0.0,
+    "share@0.1": 0.1,
+    "share@0.2": 0.2,
+    "share@0.3": 0.3,
+    "share@0.5": 0.5
+   },
+   "entropy": {
+    "spearman": -0.1442,
+    "share@0.1": 0.0479,
+    "share@0.2": 0.1239,
+    "share@0.3": 0.2102,
+    "share@0.5": 0.4225
+   },
+   "in_domain": {
+    "spearman": 0.3109,
+    "share@0.1": 0.2631,
+    "share@0.2": 0.4153,
+    "share@0.3": 0.5363,
+    "share@0.5": 0.7261
+   },
+   "full": {
+    "spearman": 0.1865,
+    "share@0.1": 0.1888,
+    "share@0.2": 0.3189,
+    "share@0.3": 0.4385,
+    "share@0.5": 0.6338
+   },
+   "scalars": {
+    "spearman": 0.1476,
+    "share@0.1": 0.1663,
+    "share@0.2": 0.2976,
+    "share@0.3": 0.4,
+    "share@0.5": 0.5938
+   },
+   "no_text": {
+    "spearman": 0.1671,
+    "share@0.1": 0.1831,
+    "share@0.2": 0.3133,
+    "share@0.3": 0.4305,
+    "share@0.5": 0.6213
+   },
+   "dsnorm": {
+    "spearman": 0.1852,
+    "share@0.1": 0.195,
+    "share@0.2": 0.3307,
+    "share@0.3": 0.4518,
+    "share@0.5": 0.6401
+   },
+   "dsnorm_sc": {
+    "spearman": 0.1559,
+    "share@0.1": 0.1654,
+    "share@0.2": 0.2868,
+    "share@0.3": 0.3913,
+    "share@0.5": 0.6109
+   }
+  },
+  "coco_object": {
+   "windows": 12879,
+   "oracle": {
+    "spearman": 1.0,
+    "share@0.1": 0.9463,
+    "share@0.2": 1.3186,
+    "share@0.3": 1.5351,
+    "share@0.5": 1.7404
+   },
+   "random": {
+    "spearman": 0.0,
+    "share@0.1": 0.1,
+    "share@0.2": 0.2,
+    "share@0.3": 0.3,
+    "share@0.5": 0.5
+   },
+   "entropy": {
+    "spearman": -0.1199,
+    "share@0.1": 0.0367,
+    "share@0.2": 0.1178,
+    "share@0.3": 0.1987,
+    "share@0.5": 0.3858
+   },
+   "in_domain": {
+    "spearman": 0.4159,
+    "share@0.1": 0.5473,
+    "share@0.2": 0.7891,
+    "share@0.3": 0.9434,
+    "share@0.5": 1.1112
+   },
+   "full": {
+    "spearman": 0.1268,
+    "share@0.1": 0.2534,
+    "share@0.2": 0.3664,
+    "share@0.3": 0.4773,
+    "share@0.5": 0.6895
+   },
+   "scalars": {
+    "spearman": 0.2167,
+    "share@0.1": 0.2853,
+    "share@0.2": 0.418,
+    "share@0.3": 0.5188,
+    "share@0.5": 0.7132
+   },
+   "no_text": {
+    "spearman": 0.1223,
+    "share@0.1": 0.2223,
+    "share@0.2": 0.3579,
+    "share@0.3": 0.4511,
+    "share@0.5": 0.6752
+   },
+   "dsnorm": {
+    "spearman": 0.1519,
+    "share@0.1": 0.2346,
+    "share@0.2": 0.4235,
+    "share@0.3": 0.5778,
+    "share@0.5": 0.7907
+   },
+   "dsnorm_sc": {
+    "spearman": 0.2227,
+    "share@0.1": 0.273,
+    "share@0.2": 0.4161,
+    "share@0.3": 0.5446,
+    "share@0.5": 0.7375
+   }
+  }
+ }
+}

@@ -1,0 +1,52 @@
+{
+ "domain": "city",
+ "sources": [
+  "voc21 val (3532 windows)",
+  "voc20 val (3532 windows)",
+  "context60 val (12409 windows)",
+  "context59 val (12409 windows)",
+  "coco_stuff val (12879 windows)",
+  "coco_object val (12879 windows)",
+  "ade20k val (14914 windows)",
+  "coco train logs (40000 of 303566 windows)",
+  "ade train logs (40000 of 150378 windows)"
+ ],
+ "hidden": [
+  512,
+  128
+ ],
+ "seeds": 5,
+ "targets": {
+  "cityscapes": {
+   "windows": 10500,
+   "ensemble": {
+    "spearman": 0.2051,
+    "share@0.1": 0.148,
+    "share@0.2": 0.2743,
+    "share@0.3": 0.4046,
+    "share@0.5": 0.6074
+   },
+   "one_member": {
+    "spearman": 0.0439,
+    "share@0.1": 0.1209,
+    "share@0.2": 0.2507,
+    "share@0.3": 0.3618,
+    "share@0.5": 0.5111
+   },
+   "plain_val_only": {
+    "spearman": 0.1082,
+    "share@0.1": 0.1164,
+    "share@0.2": 0.2277,
+    "share@0.3": 0.323,
+    "share@0.5": 0.5462
+   },
+   "entropy": {
+    "spearman": 0.2408,
+    "share@0.1": 0.1507,
+    "share@0.2": 0.2924,
+    "share@0.3": 0.4217,
+    "share@0.5": 0.6255
+   }
+  }
+ }
+}

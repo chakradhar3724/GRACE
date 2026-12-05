@@ -79,6 +79,9 @@ def parse_args():
     ap.add_argument("--refine", default="all",
                     help="all | none | random:f | entropy:f | margin:f | grace:<est>:b | gentropy:<est>:b | grandom:b")
     ap.add_argument("--base-head", default="naclip", choices=["naclip", "vanilla"])
+    ap.add_argument("--vfm-arch", help="GRACE refiner DINO variant (default dino_vitb8): dino_vits16 | dino_vits8 | dino_vitb16")
+    ap.add_argument("--cascade-arch", help="cascade: refine unselected windows with this cheaper DINO (e.g. dino_vitb16)")
+    ap.add_argument("--slide-stride", type=int, help="override the config's sliding-window stride (fewer windows)")
     ap.add_argument("--window-batch", type=int, default=32, help="windows per forward (0 = all)")
     # NACLIP
     ap.add_argument("--pamr", default="off", choices=["on", "off"], help="NACLIP post-processing")
@@ -120,6 +123,12 @@ def main():
     if args.method == "grace":
         m.type = "GraceSegmentation"
         m.base_head, m.refine, m.max_window_batch = args.base_head, args.refine, args.window_batch
+        if args.vfm_arch:
+            m.vfm_arch = args.vfm_arch
+        if args.cascade_arch:
+            m.cascade_arch = args.cascade_arch
+    if args.slide_stride:
+        m.slide_stride = args.slide_stride
     if args.method == "naclip":
         # as NACLIP's test_all.sh: reduced arch, naclip attention, std 5; PAMR as requested
         m.arch, m.attn_strategy, m.gaussian_std = "reduced", "naclip", 5.0

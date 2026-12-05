@@ -1,0 +1,18 @@
+{
+  "dataset": "context59",
+  "split": null,
+  "shard": "0/2",
+  "images": 2553,
+  "windows": 6176,
+  "refine_none": {
+    "mIoU": 36.04,
+    "aAcc": 59.31
+  },
+  "refine_all": {
+    "mIoU": 39.674,
+    "aAcc": 62.913
+  },
+  "seconds": 175,
+  "gpu": "NVIDIA A100-PCIE-40GB",
+  "slurm_job": "26998442"
+}

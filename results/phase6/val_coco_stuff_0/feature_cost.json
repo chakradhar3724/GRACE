@@ -1,0 +1,5 @@
+{
+ "feature_ms_per_window_median": 0.795,
+ "feature_ms_per_window_mean": 0.977,
+ "gpu": "NVIDIA A100-PCIE-40GB"
+}

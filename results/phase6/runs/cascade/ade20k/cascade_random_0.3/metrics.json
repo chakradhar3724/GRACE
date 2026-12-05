@@ -1,0 +1,43 @@
+{
+  "method": "grace",
+  "dataset": "ade20k",
+  "metrics": {
+    "aAcc": 48.91,
+    "mIoU": 19.65,
+    "mAcc": 41.59
+  },
+  "refine": "grandom:0.3",
+  "refine_rate": 0.29556121764784765,
+  "window_stats": {
+    "images": 2000,
+    "windows": 14914,
+    "refined": 4408
+  },
+  "model_cfg": {
+    "type": "GraceSegmentation",
+    "clip_type": "openai",
+    "model_type": "ViT-B/16",
+    "vfm_model": "dino",
+    "checkpoint": null,
+    "name_path": "./configs/cls_ade20k.txt",
+    "base_head": "naclip",
+    "refine": "grandom:0.3",
+    "max_window_batch": 32,
+    "cascade_arch": "dino_vitb16"
+  },
+  "commits": {
+    "grace": "unknown",
+    "ProxyCLIP": "361e173"
+  },
+  "gpu": "Tesla V100-PCIE-32GB",
+  "limit": 0,
+  "wall_seconds": 223.1,
+  "forward_ms": {
+    "median": 101.24,
+    "mean": 101.42,
+    "n": 1995
+  },
+  "policy_ms": null,
+  "policy_threshold": null,
+  "slurm_job": "27013704"
+}

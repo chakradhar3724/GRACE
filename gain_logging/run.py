@@ -35,6 +35,9 @@ Phase 4 additions
                   selector (higher = refine first), e.g. the trained estimator's predictions.
     python gain_logging/run.py --dataset coco_stuff --data $LOCAL --split splits/estimator_train.txt \
         --features --stream --shard 0/4 --out $PROJ/results/phase4/est_train_0
+
+Phase 6: --val logs a benchmark's own val set (all 8: voc21 voc20 context60 context59 coco_stuff coco_object
+  ade20k cityscapes; image lists splits/val_<dataset>.txt), for leave-one-dataset-out estimators.
 """
 import argparse
 import csv
@@ -59,13 +62,21 @@ DATASETS = {
     "ade20k": ("ade20k", "ade/ADEChallengeData2016", "images/training", "annotations/training",
                "oracle_ade20k.txt"),
 }
+# --val: a benchmark's own val set, paths as in its ProxyCLIP config (Phase 6); split splits/val_<dataset>.txt
+VAL = {
+    "voc21": ("voc21", "VOCdevkit/VOC2012"), "voc20": ("voc20", "VOCdevkit/VOC2012"),
+    "context60": ("context60", "VOCdevkit/VOC2010"), "context59": ("context59", "VOCdevkit/VOC2010"),
+    "coco_stuff": ("coco_stuff164k", "coco_stuff164k"), "coco_object": ("coco_object", "coco_stuff164k"),
+    "ade20k": ("ade20k", "ade/ADEChallengeData2016"), "cityscapes": ("city_scapes", "cityscapes"),
+}
 BUDGETS = [round(0.1 * i, 1) for i in range(11)]
 RANDOM_SEEDS = (0, 1, 2)
 
 
 def parse_args():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--dataset", required=True, choices=DATASETS)
+    ap.add_argument("--dataset", required=True, choices=sorted(set(DATASETS) | set(VAL)))
+    ap.add_argument("--val", action="store_true", help="use the benchmark's val set (paths from its config)")
     ap.add_argument("--data", default=os.environ.get("DATA"), help="root holding the unpacked tars")
     ap.add_argument("--split", help="override the image list (default splits/oracle_<dataset>.txt)")
     ap.add_argument("--vfm", default="dino", choices=["dino", "dinov2"])
@@ -73,6 +84,9 @@ def parse_args():
     ap.add_argument("--limit", type=int, default=0, help="first N images only (debug)")
     ap.add_argument("--n-examples", type=int, default=12, help="top / worst windows to render")
     ap.add_argument("--out", help="default $PROJ/results/phase3/<dataset>[_<vfm>]")
+    ap.add_argument("--base-arch", help="cascade gains (Phase 6): the 'unrefined' window is the proxy output of this "
+                    "cheaper DINO (e.g. dino_vitb16) instead of the cheap head; dcorrect = gain of B/8 over it. "
+                    "Features and window scores still come from the cheap head (what a policy sees)")
     ap.add_argument("--features", action="store_true", help="log Phase 4 estimator features")
     ap.add_argument("--stream", action="store_true", help="pass 1 only, keep nothing in RAM")
     ap.add_argument("--shard", default="0/1", help="i/n: every n-th image starting at i")
@@ -92,7 +106,10 @@ def build(args):
     from mmseg.registry import MODELS
     init_default_scope("mmseg")
 
-    stem, sub, img_dir, ann_dir, split = DATASETS[args.dataset]
+    if args.val:
+        (stem, sub), img_dir, split = VAL[args.dataset], None, f"val_{args.dataset}.txt"
+    else:
+        stem, sub, img_dir, ann_dir, split = DATASETS[args.dataset]
     cfg = Config.fromfile(str(PROXY / "configs" / f"cfg_{stem}.py"))
     split_file = Path(args.split) if args.split else REPO / "splits" / split
     if not split_file.is_absolute():
@@ -107,7 +124,8 @@ def build(args):
 
     ds = cfg.test_dataloader.dataset
     ds.data_root = str(Path(args.data) / sub)
-    ds.data_prefix = dict(img_path=img_dir, seg_map_path=ann_dir)
+    if img_dir is not None:                    # --val keeps the config's own val paths
+        ds.data_prefix = dict(img_path=img_dir, seg_map_path=ann_dir)
     ds.ann_file = str(ann)
     cfg.test_dataloader.num_workers = int(os.environ.get("SLURM_CPUS_PER_TASK", 4))
     loader = Runner.build_dataloader(cfg.test_dataloader)
@@ -117,6 +135,9 @@ def build(args):
     m.update(type="GraceSegmentation", clip_type=pretrained, model_type=arch, vfm_model=args.vfm,
              refine="all", max_window_batch=32)
     model = MODELS.build(m).cuda().eval()
+    if args.base_arch:
+        low = torch.hub.load("facebookresearch/dino:main", args.base_arch).half().cuda().eval()
+        model.vfm_low = low.requires_grad_(False)
     return model, loader, names
 
 
@@ -252,6 +273,7 @@ def render(path, title, img, gt, pb, pr):
 # ---------------------------------------------------------------------------- main
 def main():
     args = parse_args()
+    assert not args.base_arch or args.stream, "--base-arch is pass-1 only (use --stream)"
     t0 = time.time()
     model, loader, names = build(args)
     pipe = model.pipeline
@@ -282,7 +304,15 @@ def main():
             H, W = img.shape[-2:]
             res = pipe.forward(img, refine=True)
             base, refined, boxes = res.base_logits, res.refined_logits, res.boxes
-            im = Image(base, refined, boxes, H, W, pipe)
+            ibase = base
+            if args.base_arch:
+                # same windows refined by the cheaper DINO = the cascade's starting point
+                hi, pipe.vfm = pipe.vfm, model.vfm_low
+                try:
+                    ibase = pipe.forward(img, refine=True).refined_logits
+                finally:
+                    pipe.vfm = hi
+            im = Image(ibase, refined, boxes, H, W, pipe)
             gt_r = F.interpolate(gt[None, None].float(), size=(H, W), mode="nearest")[0, 0].long()
 
             # whole-image predictions: none, all, and "only window n refined"

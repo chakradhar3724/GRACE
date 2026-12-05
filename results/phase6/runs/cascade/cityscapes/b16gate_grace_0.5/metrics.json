@@ -1,0 +1,45 @@
+{
+  "method": "grace",
+  "dataset": "cityscapes",
+  "metrics": {
+    "aAcc": 72.4,
+    "mIoU": 35.17,
+    "mAcc": 57.87
+  },
+  "refine": "grace:lodo_cityscapes:0.5",
+  "refine_rate": 0.4036190476190476,
+  "window_stats": {
+    "images": 500,
+    "windows": 10500,
+    "refined": 4238
+  },
+  "model_cfg": {
+    "type": "GraceSegmentation",
+    "clip_type": "openai",
+    "model_type": "ViT-B/16",
+    "vfm_model": "dino",
+    "checkpoint": null,
+    "name_path": "./configs/cls_city_scapes.txt",
+    "slide_stride": 112,
+    "slide_crop": 224,
+    "base_head": "naclip",
+    "refine": "grace:lodo_cityscapes:0.5",
+    "max_window_batch": 32,
+    "vfm_arch": "dino_vitb16"
+  },
+  "commits": {
+    "grace": "unknown",
+    "ProxyCLIP": "361e173"
+  },
+  "gpu": "Tesla V100-PCIE-32GB",
+  "limit": 0,
+  "wall_seconds": 30.1,
+  "forward_ms": {
+    "median": 41.8,
+    "mean": 42.32,
+    "n": 495
+  },
+  "policy_ms": null,
+  "policy_threshold": -0.25653642416000366,
+  "slurm_job": "27013818"
+}

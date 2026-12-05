@@ -1,0 +1,18 @@
+{
+  "dataset": "voc21",
+  "split": null,
+  "shard": "0/1",
+  "images": 1449,
+  "windows": 3532,
+  "refine_none": {
+    "mIoU": 54.695,
+    "aAcc": 85.044
+  },
+  "refine_all": {
+    "mIoU": 61.24,
+    "aAcc": 87.104
+  },
+  "seconds": 149,
+  "gpu": "NVIDIA A100-PCIE-40GB",
+  "slurm_job": "26997722"
+}

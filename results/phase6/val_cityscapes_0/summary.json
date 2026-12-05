@@ -1,0 +1,18 @@
+{
+  "dataset": "cityscapes",
+  "split": null,
+  "shard": "0/1",
+  "images": 500,
+  "windows": 10500,
+  "refine_none": {
+    "mIoU": 33.507,
+    "aAcc": 70.496
+  },
+  "refine_all": {
+    "mIoU": 38.061,
+    "aAcc": 74.893
+  },
+  "seconds": 108,
+  "gpu": "NVIDIA A100-PCIE-40GB",
+  "slurm_job": "26997729"
+}

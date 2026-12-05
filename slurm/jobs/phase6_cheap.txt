@@ -1,0 +1,23 @@
+# Phase 6: uniform cheaper-refiner baselines (refine every window with a cheaper setup), V100 timing. Run with
+#   GRACE_TIME=1 JOBS_FILE=phase6_cheap.txt sbatch --constraint=V100 --time=01:30:00 --array=0-19%10 slurm/phase2_reproduce.sbatch
+# Default setup = DINO ViT-B/8 refiner, 336 crops, stride 112 (outputs/phase6/<ds>/all).
+--method grace --dataset coco_stuff --refine all --vfm-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_cheap/coco_stuff/all_dino_vitb16
+--method grace --dataset coco_stuff --refine all --vfm-arch dino_vits8 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_cheap/coco_stuff/all_dino_vits8
+--method grace --dataset coco_stuff --refine all --vfm-arch dino_vits16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_cheap/coco_stuff/all_dino_vits16
+--method grace --dataset coco_stuff --refine all --slide-stride 224 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_cheap/coco_stuff/all_stride224
+--method grace --dataset coco_stuff --refine all --slide-stride 336 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_cheap/coco_stuff/all_stride336
+--method grace --dataset ade20k --refine all --vfm-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_cheap/ade20k/all_dino_vitb16
+--method grace --dataset ade20k --refine all --vfm-arch dino_vits8 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_cheap/ade20k/all_dino_vits8
+--method grace --dataset ade20k --refine all --vfm-arch dino_vits16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_cheap/ade20k/all_dino_vits16
+--method grace --dataset ade20k --refine all --slide-stride 224 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_cheap/ade20k/all_stride224
+--method grace --dataset ade20k --refine all --slide-stride 336 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_cheap/ade20k/all_stride336
+--method grace --dataset voc21 --refine all --vfm-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_cheap/voc21/all_dino_vitb16
+--method grace --dataset voc21 --refine all --vfm-arch dino_vits8 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_cheap/voc21/all_dino_vits8
+--method grace --dataset voc21 --refine all --vfm-arch dino_vits16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_cheap/voc21/all_dino_vits16
+--method grace --dataset voc21 --refine all --slide-stride 224 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_cheap/voc21/all_stride224
+--method grace --dataset voc21 --refine all --slide-stride 336 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_cheap/voc21/all_stride336
+--method grace --dataset context60 --refine all --vfm-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_cheap/context60/all_dino_vitb16
+--method grace --dataset context60 --refine all --vfm-arch dino_vits8 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_cheap/context60/all_dino_vits8
+--method grace --dataset context60 --refine all --vfm-arch dino_vits16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_cheap/context60/all_dino_vits16
+--method grace --dataset context60 --refine all --slide-stride 224 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_cheap/context60/all_stride224
+--method grace --dataset context60 --refine all --slide-stride 336 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_cheap/context60/all_stride336

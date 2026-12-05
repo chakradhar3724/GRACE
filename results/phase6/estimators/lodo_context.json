@@ -1,0 +1,82 @@
+{
+ "domain": "context",
+ "sources": [
+  "voc21 val (3532 windows)",
+  "voc20 val (3532 windows)",
+  "coco_stuff val (12879 windows)",
+  "coco_object val (12879 windows)",
+  "ade20k val (14914 windows)",
+  "cityscapes val (10500 windows)",
+  "coco train logs (40000 of 303566 windows)",
+  "ade train logs (40000 of 150378 windows)"
+ ],
+ "hidden": [
+  512,
+  128
+ ],
+ "seeds": 5,
+ "targets": {
+  "context60": {
+   "windows": 12409,
+   "ensemble": {
+    "spearman": 0.2554,
+    "share@0.1": 0.1915,
+    "share@0.2": 0.3188,
+    "share@0.3": 0.4373,
+    "share@0.5": 0.6462
+   },
+   "one_member": {
+    "spearman": 0.2127,
+    "share@0.1": 0.1839,
+    "share@0.2": 0.3081,
+    "share@0.3": 0.4203,
+    "share@0.5": 0.6232
+   },
+   "plain_val_only": {
+    "spearman": 0.1682,
+    "share@0.1": 0.1683,
+    "share@0.2": 0.2772,
+    "share@0.3": 0.3925,
+    "share@0.5": 0.6097
+   },
+   "entropy": {
+    "spearman": -0.1487,
+    "share@0.1": 0.0432,
+    "share@0.2": 0.1273,
+    "share@0.3": 0.2259,
+    "share@0.5": 0.4445
+   }
+  },
+  "context59": {
+   "windows": 12409,
+   "ensemble": {
+    "spearman": 0.2536,
+    "share@0.1": 0.1903,
+    "share@0.2": 0.3268,
+    "share@0.3": 0.4462,
+    "share@0.5": 0.6505
+   },
+   "one_member": {
+    "spearman": 0.2188,
+    "share@0.1": 0.1891,
+    "share@0.2": 0.3153,
+    "share@0.3": 0.4281,
+    "share@0.5": 0.6286
+   },
+   "plain_val_only": {
+    "spearman": 0.1652,
+    "share@0.1": 0.1668,
+    "share@0.2": 0.2699,
+    "share@0.3": 0.3902,
+    "share@0.5": 0.6043
+   },
+   "entropy": {
+    "spearman": -0.0081,
+    "share@0.1": 0.1015,
+    "share@0.2": 0.2088,
+    "share@0.3": 0.3123,
+    "share@0.5": 0.5045
+   }
+  }
+ }
+}

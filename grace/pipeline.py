@@ -58,6 +58,9 @@ class WindowPipeline:
         self.crop, self.stride = slide_crop, slide_stride
         self.pad_multiple = pad_multiple
         self.max_batch = max_batch
+        # cascade (Phase 6): when set, windows the policy does not select are refined by this cheaper VFM
+        # (e.g. DINO ViT-B/16) instead of keeping the cheap head; selected windows get self.vfm
+        self.vfm_low = None
 
     # ------------------------------------------------------------------ CLIP trunk
     @torch.no_grad()
@@ -118,28 +121,29 @@ class WindowPipeline:
         return logits, f.float().mean(1)
 
     @torch.no_grad()
-    def vfm_features(self, crops):
+    def vfm_features(self, crops, vfm=None):
         """Expensive VFM pass. Same re-normalisation and feature choice as ProxyCLIP."""
+        vfm = vfm or self.vfm
         dev = crops.device
         cm = torch.tensor(CLIP_MEAN, device=dev).view(1, 3, 1, 1)
         cs = torch.tensor(CLIP_STD, device=dev).view(1, 3, 1, 1)
         im = torch.tensor(IMAGENET_MEAN, device=dev).view(1, 3, 1, 1)
         is_ = torch.tensor(IMAGENET_STD, device=dev).view(1, 3, 1, 1)
         imgs = ((crops.float() * cs + cm) - im) / is_
-        imgs = imgs.to(next(self.vfm.parameters()).dtype)
+        imgs = imgs.to(next(vfm.parameters()).dtype)
         H, W = imgs.shape[-2:]
         if self.vfm_name == "dino":
             # ProxyCLIP registers a qkv hook here but only uses the patch tokens of the last layer.
-            p = self.vfm.patch_embed.patch_size
-            feat = self.vfm.get_intermediate_layers(imgs)[0]
+            p = vfm.patch_embed.patch_size
+            feat = vfm.get_intermediate_layers(imgs)[0]
             return feat[:, 1:, :].reshape(imgs.shape[0], H // p, W // p, -1).permute(0, 3, 1, 2)
         if self.vfm_name == "dinov2":
-            return self.vfm.get_intermediate_layers(imgs, reshape=True)[0]
+            return vfm.get_intermediate_layers(imgs, reshape=True)[0]
         raise ValueError(f"vfm {self.vfm_name} not supported in the shared pipeline (dino, dinov2)")
 
     @torch.no_grad()
-    def refine(self, t: Trunk, crops):
-        ex = self.vfm_features(crops)
+    def refine(self, t: Trunk, crops, vfm=None):
+        ex = self.vfm_features(crops, vfm)
         last = self.visual.transformer.resblocks[-1]
         tokens = proxy_attention(last.attn, t.qkv, ex, self.beta, self.gamma, t.grid)
         return self._project(tokens, ex.shape[-2:])
@@ -223,6 +227,14 @@ class WindowPipeline:
                 if len(local):
                     outs.append(self.refine(trunks[c].select(local), crops[sl][local]))
             refined = torch.cat(outs)
+        low_ref = {}
+        if self.vfm_low is not None:
+            rest = (~mask).nonzero().flatten()
+            for c, sl in enumerate(self._chunks(len(boxes))):
+                local = rest[(rest >= sl.start) & (rest < sl.stop)] - sl.start
+                if len(local):
+                    out = self.refine(trunks[c].select(local), crops[sl][local], self.vfm_low)
+                    low_ref.update({int(i) + sl.start: o for i, o in zip(local.tolist(), out)})
 
         # 4) merge: per-window logits -> padded crop size -> cut pad -> accumulate, as ProxyCLIP
         Q = base.shape[1]
@@ -231,7 +243,7 @@ class WindowPipeline:
         ref_pos = {int(i): j for j, i in enumerate(idx.tolist())}
         l, _, t_, _ = pad
         for n, (y1, y2, x1, x2) in enumerate(boxes):
-            low = refined[ref_pos[n]] if n in ref_pos else base[n]
+            low = refined[ref_pos[n]] if n in ref_pos else low_ref.get(n, base[n])
             up = F.interpolate(low[None], size=crops.shape[-2:], mode="bilinear")
             if any(pad):
                 up = up[:, :, t_:t_ + h, l:l + w]

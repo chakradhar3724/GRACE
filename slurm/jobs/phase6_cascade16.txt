@@ -1,0 +1,34 @@
+# Phase 6 cascade with estimators retrained on B/8-over-B/16 gains (grace_lodo16_<ds>.pt, phase6_lodo_export.sbatch --tag b16).
+#   GRACE_TIME=1 GRACE_ESTIMATORS=$PROJ/results/phase6/estimators JOBS_FILE=phase6_cascade16.txt sbatch --constraint=V100 --time=01:00:00 --array=0-31%10 slurm/phase2_reproduce.sbatch
+--method grace --dataset voc21 --refine grace:lodo16_voc21:0.1 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_cascade/voc21/cascade_grace16_0.1
+--method grace --dataset voc21 --refine grace:lodo16_voc21:0.2 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_cascade/voc21/cascade_grace16_0.2
+--method grace --dataset voc21 --refine grace:lodo16_voc21:0.3 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_cascade/voc21/cascade_grace16_0.3
+--method grace --dataset voc21 --refine grace:lodo16_voc21:0.5 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_cascade/voc21/cascade_grace16_0.5
+--method grace --dataset voc20 --refine grace:lodo16_voc20:0.1 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_cascade/voc20/cascade_grace16_0.1
+--method grace --dataset voc20 --refine grace:lodo16_voc20:0.2 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_cascade/voc20/cascade_grace16_0.2
+--method grace --dataset voc20 --refine grace:lodo16_voc20:0.3 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_cascade/voc20/cascade_grace16_0.3
+--method grace --dataset voc20 --refine grace:lodo16_voc20:0.5 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_cascade/voc20/cascade_grace16_0.5
+--method grace --dataset context60 --refine grace:lodo16_context60:0.1 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_cascade/context60/cascade_grace16_0.1
+--method grace --dataset context60 --refine grace:lodo16_context60:0.2 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_cascade/context60/cascade_grace16_0.2
+--method grace --dataset context60 --refine grace:lodo16_context60:0.3 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_cascade/context60/cascade_grace16_0.3
+--method grace --dataset context60 --refine grace:lodo16_context60:0.5 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_cascade/context60/cascade_grace16_0.5
+--method grace --dataset context59 --refine grace:lodo16_context59:0.1 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_cascade/context59/cascade_grace16_0.1
+--method grace --dataset context59 --refine grace:lodo16_context59:0.2 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_cascade/context59/cascade_grace16_0.2
+--method grace --dataset context59 --refine grace:lodo16_context59:0.3 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_cascade/context59/cascade_grace16_0.3
+--method grace --dataset context59 --refine grace:lodo16_context59:0.5 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_cascade/context59/cascade_grace16_0.5
+--method grace --dataset coco_stuff --refine grace:lodo16_coco_stuff:0.1 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_cascade/coco_stuff/cascade_grace16_0.1
+--method grace --dataset coco_stuff --refine grace:lodo16_coco_stuff:0.2 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_cascade/coco_stuff/cascade_grace16_0.2
+--method grace --dataset coco_stuff --refine grace:lodo16_coco_stuff:0.3 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_cascade/coco_stuff/cascade_grace16_0.3
+--method grace --dataset coco_stuff --refine grace:lodo16_coco_stuff:0.5 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_cascade/coco_stuff/cascade_grace16_0.5
+--method grace --dataset coco_object --refine grace:lodo16_coco_object:0.1 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_cascade/coco_object/cascade_grace16_0.1
+--method grace --dataset coco_object --refine grace:lodo16_coco_object:0.2 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_cascade/coco_object/cascade_grace16_0.2
+--method grace --dataset coco_object --refine grace:lodo16_coco_object:0.3 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_cascade/coco_object/cascade_grace16_0.3
+--method grace --dataset coco_object --refine grace:lodo16_coco_object:0.5 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_cascade/coco_object/cascade_grace16_0.5
+--method grace --dataset ade20k --refine grace:lodo16_ade20k:0.1 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_cascade/ade20k/cascade_grace16_0.1
+--method grace --dataset ade20k --refine grace:lodo16_ade20k:0.2 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_cascade/ade20k/cascade_grace16_0.2
+--method grace --dataset ade20k --refine grace:lodo16_ade20k:0.3 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_cascade/ade20k/cascade_grace16_0.3
+--method grace --dataset ade20k --refine grace:lodo16_ade20k:0.5 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_cascade/ade20k/cascade_grace16_0.5
+--method grace --dataset cityscapes --refine grace:lodo16_cityscapes:0.1 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_cascade/cityscapes/cascade_grace16_0.1
+--method grace --dataset cityscapes --refine grace:lodo16_cityscapes:0.2 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_cascade/cityscapes/cascade_grace16_0.2
+--method grace --dataset cityscapes --refine grace:lodo16_cityscapes:0.3 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_cascade/cityscapes/cascade_grace16_0.3
+--method grace --dataset cityscapes --refine grace:lodo16_cityscapes:0.5 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_cascade/cityscapes/cascade_grace16_0.5
