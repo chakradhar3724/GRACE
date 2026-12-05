@@ -390,3 +390,26 @@ COCO-Stuff, ADE20K). B/16 gated by GRACE gives the best low-cost points (VOC21 5
 Next: cascade at stride 224, stride baselines on all 8 sets, non-transductive calibration.
 Figures/tables: `python analysis/phase6_plots.py` -> results/phase6/summary.{csv,json},
 analysis/figures/phase6_{pareto,share}.png.
+
+### Phase 6b: cascade at stride 224 (2026-12-05)
+
+`slurm/jobs/phase6_s224.txt` (79 runs; test array 27014012 on 20 images, full array 27014013, all COMPLETED):
+for all 8 sets, B/16-all and the GRACE (lodo16) / random cascade at 10/20/30/50 % with `--slide-stride 224`,
+plus uniform B/8 at stride 224/336 for VOC20, Context59, COCO-Object, Cityscapes (Cityscapes 224 only: crop is 224).
+Thresholds were calibrated on stride-112 windows. The realised refine rate stays within ±0.02 of the budget,
+except Cityscapes (0.06 / 0.18 / 0.32 / 0.63).
+
+Share of the stride-224 gap (B/16-all s224 -> B/8-all s224) at 30 %:
+
+| | voc21 | voc20 | ctx60 | ctx59 | coco_stuff | coco_obj | ade20k | city | mean |
+|---|---|---|---|---|---|---|---|---|---|
+| GRACE cascade | 0.62 | 0.78 | 0.48 | 0.47 | 0.43 | 0.41 | 0.37 | 0.37 | 0.49 |
+| random cascade | 0.34 | 0.48 | 0.35 | 0.34 | 0.35 | 0.34 | 0.33 | 0.31 | 0.36 |
+
+Examples (mIoU / ms): VOC21 B/16 s224 59.30 / 23.7, GRACE 30 % 60.49 / 41.5, 50 % 60.89 / 50.3,
+uniform B/8 s224 61.22 / 65.0. COCO-Stuff 25.65 / 24.2 -> 26.01 / 44.1 -> 26.49 / 66.1.
+Uniform B/8 at stride 224 no longer dominates the cascade: the stride-224 GRACE cascade is on the Pareto front for
+4/4 budgets on VOC21, Context59, COCO-Object and 3/4 on VOC20, Context60, COCO-Stuff, 2/4 on ADE20K. It fills the
+range between B/16 (about 24 ms) and B/8 (about 65 ms), but the mIoU spread there is only 0.6-1.9.
+Cityscapes is the exception: stride 224 costs 2.2 mIoU for B/16 (33.85 vs 36.0), so stride-112 runs dominate it.
+The stride-112 cascade is now on the front 4/4 on six sets, 2/4 on ADE20K and 1/4 on Cityscapes.

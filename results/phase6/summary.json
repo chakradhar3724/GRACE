@@ -109,18 +109,22 @@
     "gated/gentropy_0.1",
     "gated/grandom_0.1",
     "gated/grace_lodo_0.1",
-    "cheap/all_dino_vits16",
+    "s224/b16all",
     "cheap/all_dino_vitb16",
-    "cascade/cascade_entropy_0.1",
-    "cascade/cascade_random_0.1",
+    "s224/cascade_random_0.1",
+    "s224/cascade_grace16_0.1",
     "cascade/cascade_grace16_0.1",
+    "s224/cascade_grace16_0.2",
     "cascade/cascade_grace16_0.2",
+    "s224/cascade_grace16_0.3",
     "cascade/cascade_grace16_0.3",
+    "s224/cascade_grace16_0.5",
     "cascade/cascade_grace16_0.5",
     "cheap/all_stride224",
     "gated/all"
    ],
-   "grace16_cascade_on_front": "4/4"
+   "grace16_cascade_on_front": "4/4",
+   "grace16_cascade_s224_on_front": "4/4"
   },
   "voc20": {
    "front": [
@@ -128,14 +132,20 @@
     "gated/gentropy_0.1",
     "gated/grandom_0.1",
     "gated/grace_lodo_0.1",
+    "s224/b16all",
     "cascade/b16all",
+    "s224/cascade_random_0.1",
     "cascade/cascade_entropy_0.1",
+    "s224/cascade_grace16_0.1",
     "cascade/cascade_grace16_0.1",
+    "s224/cascade_grace16_0.2",
     "cascade/cascade_grace16_0.2",
     "cascade/cascade_grace16_0.3",
+    "s224/cascade_grace16_0.5",
     "cascade/cascade_grace16_0.5"
    ],
-   "grace16_cascade_on_front": "4/4"
+   "grace16_cascade_on_front": "4/4",
+   "grace16_cascade_s224_on_front": "3/4"
   },
   "context60": {
    "front": [
@@ -143,22 +153,24 @@
     "gated/gentropy_0.1",
     "gated/grandom_0.1",
     "gated/grace_lodo_0.1",
-    "cheap/all_dino_vits16",
+    "s224/b16all",
     "cheap/all_dino_vitb16",
-    "cascade/cascade_entropy_0.1",
+    "s224/cascade_random_0.1",
     "cascade/cascade_random_0.1",
     "cascade/cascade_grace16_0.1",
-    "cascade/cascade_random_0.2",
+    "s224/cascade_grace16_0.2",
     "cascade/cascade_grace16_0.2",
-    "cascade/cascade_random_0.3",
+    "s224/cascade_grace16_0.3",
     "cascade/cascade_grace16_0.3",
-    "cascade/cascade_random_0.5",
+    "s224/cascade_random_0.5",
+    "s224/cascade_grace16_0.5",
     "cascade/cascade_grace16_0.5",
     "cheap/all_stride336",
     "cheap/all_stride224",
     "gated/all"
    ],
-   "grace16_cascade_on_front": "4/4"
+   "grace16_cascade_on_front": "4/4",
+   "grace16_cascade_s224_on_front": "3/4"
   },
   "context59": {
    "front": [
@@ -166,87 +178,114 @@
     "gated/gentropy_0.1",
     "gated/grandom_0.1",
     "gated/grace_lodo_0.1",
+    "s224/b16all",
     "cascade/b16all",
+    "s224/cascade_random_0.1",
     "cascade/cascade_entropy_0.1",
     "cascade/cascade_random_0.1",
+    "s224/cascade_grace16_0.1",
     "cascade/cascade_grace16_0.1",
-    "cascade/cascade_entropy_0.2",
-    "cascade/cascade_random_0.2",
+    "s224/cascade_random_0.2",
+    "s224/cascade_grace16_0.2",
     "cascade/cascade_grace16_0.2",
-    "cascade/cascade_random_0.3",
+    "s224/cascade_grace16_0.3",
     "cascade/cascade_grace16_0.3",
     "cascade/cascade_entropy_0.5",
+    "s224/cascade_grace16_0.5",
     "cascade/cascade_grace16_0.5",
+    "cheap/all_stride336",
+    "cheap/all_stride224",
     "gated/all"
    ],
-   "grace16_cascade_on_front": "4/4"
+   "grace16_cascade_on_front": "4/4",
+   "grace16_cascade_s224_on_front": "4/4"
   },
   "coco_stuff": {
    "front": [
     "gated/none",
     "gated/gentropy_0.1",
     "gated/grandom_0.1",
-    "gated/grace_lodo_0.1",
-    "cheap/all_dino_vits16",
+    "s224/b16all",
     "cheap/all_dino_vitb16",
+    "s224/cascade_random_0.1",
     "cascade/cascade_entropy_0.1",
+    "s224/cascade_grace16_0.1",
     "cascade/cascade_random_0.1",
+    "s224/cascade_random_0.2",
     "cascade/cascade_grace16_0.1",
-    "cascade/cascade_random_0.2",
+    "s224/cascade_grace16_0.2",
+    "s224/cascade_random_0.3",
     "cascade/cascade_grace16_0.2",
-    "cascade/cascade_random_0.3",
+    "s224/cascade_grace16_0.3",
     "cascade/cascade_grace16_0.3",
     "cheap/all_dino_vits8",
     "cascade/cascade_grace16_0.5",
     "cheap/all_stride224",
     "gated/all"
    ],
-   "grace16_cascade_on_front": "4/4"
+   "grace16_cascade_on_front": "4/4",
+   "grace16_cascade_s224_on_front": "3/4"
   },
   "coco_object": {
    "front": [
     "gated/none",
     "gated/gentropy_0.1",
     "gated/grandom_0.1",
-    "gated/grace_lodo_0.1",
+    "s224/b16all",
     "cascade/b16all",
+    "s224/cascade_random_0.1",
     "cascade/cascade_entropy_0.1",
-    "cascade/cascade_random_0.1",
+    "s224/cascade_grace16_0.1",
+    "s224/cascade_random_0.2",
     "cascade/cascade_grace16_0.1",
-    "cascade/cascade_entropy_0.2",
+    "s224/cascade_grace16_0.2",
+    "s224/cascade_random_0.3",
     "cascade/cascade_grace16_0.2",
-    "cascade/cascade_random_0.3",
+    "s224/cascade_grace16_0.3",
     "cascade/cascade_grace16_0.3",
+    "s224/cascade_random_0.5",
+    "s224/cascade_grace16_0.5",
     "cascade/cascade_grace16_0.5",
+    "cheap/all_stride336",
+    "cheap/all_stride224",
     "gated/all"
    ],
-   "grace16_cascade_on_front": "4/4"
+   "grace16_cascade_on_front": "4/4",
+   "grace16_cascade_s224_on_front": "4/4"
   },
   "ade20k": {
    "front": [
     "gated/none",
     "cheap/all_dino_vits16",
+    "s224/b16all",
     "cheap/all_dino_vitb16",
+    "s224/cascade_random_0.1",
     "cascade/cascade_entropy_0.1",
     "cascade/cascade_random_0.1",
-    "cascade/cascade_grace16_0.1",
+    "s224/cascade_grace16_0.2",
+    "s224/cascade_random_0.3",
     "cascade/cascade_entropy_0.2",
-    "cascade/cascade_random_0.2",
+    "s224/cascade_grace16_0.3",
     "cascade/cascade_grace16_0.2",
     "cascade/cascade_entropy_0.3",
     "cascade/cascade_random_0.3",
     "cascade/cascade_grace16_0.3",
+    "s224/cascade_random_0.5",
     "cheap/all_dino_vits8",
     "cheap/all_stride224",
     "gated/all"
    ],
-   "grace16_cascade_on_front": "3/4"
+   "grace16_cascade_on_front": "2/4",
+   "grace16_cascade_s224_on_front": "2/4"
   },
   "cityscapes": {
    "front": [
-    "gated/none",
+    "s224/b16all",
+    "s224/cascade_random_0.1",
+    "s224/cascade_random_0.2",
     "gated/gentropy_0.1",
     "gated/grace_lodo_0.1",
+    "s224/cascade_grace16_0.3",
     "cascade/b16all",
     "cascade/cascade_entropy_0.1",
     "cascade/cascade_grace16_0.1",
@@ -257,7 +296,8 @@
     "cascade/cascade_entropy_0.5",
     "gated/all"
    ],
-   "grace16_cascade_on_front": "1/4"
+   "grace16_cascade_on_front": "1/4",
+   "grace16_cascade_s224_on_front": "1/4"
   }
  }
 }

@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """Phase 6 figures and tables: label-free GRACE on all 8 benchmarks, uniform cheaper refiners, and the cascade.
 
-Reads results/phase6/runs/{gated,cheap,cascade}/<dataset>/<run>/metrics.json (copied from CCR outputs/phase6*),
+Reads results/phase6/runs/{gated,cheap,cascade,s224}/<dataset>/<run>/metrics.json (copied from CCR outputs/phase6*),
 writes
   results/phase6/summary.csv                 one row per run: dataset, family, policy, budget, mIoU, ms, refine rate
   results/phase6/summary.json                gain share at 30 % per dataset and Pareto check
@@ -26,7 +26,7 @@ BUD = ["0.1", "0.2", "0.3", "0.5"]
 
 def load():
     rows = []
-    for fam in ("gated", "cheap", "cascade"):
+    for fam in ("gated", "cheap", "cascade", "s224"):
         for f in sorted((R / "runs" / fam).glob("*/*/metrics.json")):
             d = json.loads(f.read_text())
             if d.get("limit"):
@@ -86,15 +86,18 @@ def main():
                and not (r["family"] == "cascade" and r["run"].startswith(("cascade_grace_", "b16gate")))}
         front = pareto(pts)
         g16 = [k for k in pts if k.startswith("cascade/cascade_grace16")]
+        g224 = [k for k in pts if k.startswith("s224/cascade_grace16")]
         summ["pareto"][ds] = {"front": sorted(front, key=lambda k: pts[k][0]),
-                              "grace16_cascade_on_front": f"{sum(k in front for k in g16)}/{len(g16)}"}
+                              "grace16_cascade_on_front": f"{sum(k in front for k in g16)}/{len(g16)}",
+                              "grace16_cascade_s224_on_front": f"{sum(k in front for k in g224)}/{len(g224)}"}
     for k in ("gated_b8_share@0.3", "cascade_share@0.3"):
         pols = next(iter(summ[k].values()))
         summ[k]["mean"] = {p: round(sum(summ[k][d][p] for d in DS) / len(DS), 3) for p in pols}
     (R / "summary.json").write_text(json.dumps(summ, indent=1) + "\n")
     print(json.dumps({k: summ[k]["mean"] for k in ("gated_b8_share@0.3", "cascade_share@0.3")}, indent=1))
     for ds in DS:
-        print(ds, "GRACE cascade points on the Pareto front:", summ["pareto"][ds]["grace16_cascade_on_front"])
+        print(ds, "GRACE cascade points on the Pareto front: stride 112", summ["pareto"][ds]["grace16_cascade_on_front"],
+              "stride 224", summ["pareto"][ds]["grace16_cascade_s224_on_front"])
 
     # ---------------------------------------------------------------- Pareto figure
     FIG.mkdir(exist_ok=True)
@@ -113,6 +116,14 @@ def main():
                 b16 = get(rows, ds, "cheap", "all_dino_vitb16")
                 xy = [(b16["ms"], b16["mIoU"])] + xy + [(b8["ms"], b8["mIoU"])]
                 ax.plot(*zip(*xy), "s-", ms=4, lw=1.6, color=c, label=lab)
+        s16 = get(rows, ds, "s224", "b16all")
+        for pol, lab, c in (("cascade_grace16", "cascade @ stride 224: GRACE", "#7f1d1d"),
+                            ("cascade_random", "cascade @ stride 224: random", "#a3a3a3")):
+            xy = curve(rows, ds, "s224", pol)
+            if xy and s16:
+                s8 = get(rows, ds, "cheap", "all_stride224")
+                xy = [(s16["ms"], s16["mIoU"])] + xy + ([(s8["ms"], s8["mIoU"])] if s8 else [])
+                ax.plot(*zip(*xy), "s--", ms=4, lw=1.6, color=c, label=lab)
         xy = curve(rows, ds, "cascade", "b16gate_grace")
         if xy:
             b16 = get(rows, ds, "cheap", "all_dino_vitb16")
@@ -131,7 +142,7 @@ def main():
         ax.set_ylabel("mIoU")
         ax.grid(alpha=0.3)
     h, l = axes.flat[0].get_legend_handles_labels()
-    fig.legend(h, l, loc="lower center", ncol=5, fontsize=9, frameon=False)
+    fig.legend(h, l, loc="lower center", ncol=6, fontsize=9, frameon=False)
     fig.suptitle("Phase 6: accuracy vs cost, label-free estimators (never trained on the target's images or labels)")
     fig.tight_layout(rect=(0, 0.08, 1, 0.96))
     fig.savefig(FIG / "phase6_pareto.png", dpi=130)
