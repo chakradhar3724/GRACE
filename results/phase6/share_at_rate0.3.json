@@ -1,0 +1,162 @@
+{
+ "gate": {
+  "GRACE transductive": {
+   "per_dataset": {
+    "voc21": 0.696,
+    "voc20": 0.72,
+    "context60": 0.506,
+    "context59": 0.494,
+    "coco_stuff": 0.401,
+    "coco_object": 0.486,
+    "ade20k": 0.431,
+    "cityscapes": 0.477
+   },
+   "mean": 0.526
+  },
+  "GRACE online": {
+   "per_dataset": {
+    "voc21": 0.696,
+    "voc20": 0.725,
+    "context60": 0.5,
+    "context59": 0.492,
+    "coco_stuff": 0.405,
+    "coco_object": 0.483,
+    "ade20k": 0.44,
+    "cityscapes": 0.475
+   },
+   "mean": 0.527
+  },
+  "GRACE per-image": {
+   "per_dataset": {
+    "voc21": 0.499,
+    "voc20": 0.601,
+    "context60": 0.454,
+    "context59": 0.484,
+    "coco_stuff": 0.489,
+    "coco_object": 0.449,
+    "ade20k": 0.482,
+    "cityscapes": 0.449
+   },
+   "mean": 0.488
+  },
+  "entropy global (transd.)": {
+   "per_dataset": {
+    "voc21": 0.361,
+    "voc20": 0.124,
+    "context60": 0.268,
+    "context59": 0.315,
+    "coco_stuff": 0.229,
+    "coco_object": 0.292,
+    "ade20k": 0.288,
+    "cityscapes": 0.526
+   },
+   "mean": 0.3
+  },
+  "entropy per-image": {
+   "per_dataset": {
+    "voc21": 0.424,
+    "voc20": 0.508,
+    "context60": 0.42,
+    "context59": 0.458,
+    "coco_stuff": 0.458,
+    "coco_object": 0.415,
+    "ade20k": 0.448,
+    "cityscapes": 0.516
+   },
+   "mean": 0.456
+  },
+  "random": {
+   "per_dataset": {
+    "voc21": 0.349,
+    "voc20": 0.397,
+    "context60": 0.355,
+    "context59": 0.365,
+    "coco_stuff": 0.387,
+    "coco_object": 0.386,
+    "ade20k": 0.441,
+    "cityscapes": 0.391
+   },
+   "mean": 0.384
+  }
+ },
+ "cascade": {
+  "GRACE transductive": {
+   "per_dataset": {
+    "voc21": 0.628,
+    "voc20": 0.79,
+    "context60": 0.494,
+    "context59": 0.487,
+    "coco_stuff": 0.446,
+    "coco_object": 0.427,
+    "ade20k": 0.363,
+    "cityscapes": 0.483
+   },
+   "mean": 0.515
+  },
+  "GRACE online": {
+   "per_dataset": {
+    "voc21": 0.623,
+    "voc20": 0.777,
+    "context60": 0.501,
+    "context59": 0.491,
+    "coco_stuff": 0.448,
+    "coco_object": 0.428,
+    "ade20k": 0.376,
+    "cityscapes": 0.475
+   },
+   "mean": 0.515
+  },
+  "GRACE per-image": {
+   "per_dataset": {
+    "voc21": 0.467,
+    "voc20": 0.649,
+    "context60": 0.44,
+    "context59": 0.451,
+    "coco_stuff": 0.484,
+    "coco_object": 0.473,
+    "ade20k": 0.392,
+    "cityscapes": 0.459
+   },
+   "mean": 0.477
+  },
+  "entropy global (transd.)": {
+   "per_dataset": {
+    "voc21": 0.242,
+    "voc20": 0.404,
+    "context60": 0.243,
+    "context59": 0.337,
+    "coco_stuff": 0.253,
+    "coco_object": 0.295,
+    "ade20k": 0.338,
+    "cityscapes": 0.493
+   },
+   "mean": 0.326
+  },
+  "entropy per-image": {
+   "per_dataset": {
+    "voc21": 0.425,
+    "voc20": 0.578,
+    "context60": 0.424,
+    "context59": 0.432,
+    "coco_stuff": 0.465,
+    "coco_object": 0.443,
+    "ade20k": 0.394,
+    "cityscapes": 0.539
+   },
+   "mean": 0.463
+  },
+  "random": {
+   "per_dataset": {
+    "voc21": 0.329,
+    "voc20": 0.322,
+    "context60": 0.402,
+    "context59": 0.378,
+    "coco_stuff": 0.379,
+    "coco_object": 0.347,
+    "ade20k": 0.355,
+    "cityscapes": 0.396
+   },
+   "mean": 0.363
+  }
+ }
+}

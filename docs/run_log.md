@@ -413,3 +413,48 @@ Uniform B/8 at stride 224 no longer dominates the cascade: the stride-224 GRACE 
 range between B/16 (about 24 ms) and B/8 (about 65 ms), but the mIoU spread there is only 0.6-1.9.
 Cityscapes is the exception: stride 224 costs 2.2 mIoU for B/16 (33.85 vs 36.0), so stride-112 runs dominate it.
 The stride-112 cascade is now on the front 4/4 on six sets, 2/4 on ADE20K and 1/4 on Cityscapes.
+
+### Phase 6c: non-transductive calibration (2026-12-05)
+
+Until now each target's thresholds and member z-scores came from its own unlabelled val windows (transductive).
+`estimator/recalibrate_source.py` (`slurm/phase6_recalib.sbatch`, array 27022274) keeps the trained members and
+recalibrates them on source val windows only (`grace_lodo[16]src_<ds>.pt`). The source thresholds do not transfer:
+the realised rate at a nominal 30 % ranges from 0.04 (ADE20K) to 0.42 (Context) for GRACE, and from 0 to 0.97 for
+entropy (`results/phase6/estimators/lodo[16]src_*.json`). Score distributions shift between datasets.
+So two policies that never use a target window before it arrives were added to `grace/policies.py`:
+- `gonline:<est>:<b>`: the threshold is the (1-b) quantile of the scores of the test windows seen so far (last
+  20000; the source threshold is used for the first 200 windows).
+- `gtopk:<est>:<b>`: refine the top share b of each image's windows.
+
+Baseline: per-image top-k entropy (`entropy:<b>`). Grid `slurm/jobs/phase6_srccal.txt`, 192 runs (test 27022275,
+full 27022276, all COMPLETED), gate B/8 and cascade B/16->B/8, 8 sets x 4 budgets.
+
+Share of the gain at an equal realised refine rate of 30 % (interpolated; per-image top-k rounds up to about 0.42 at
+b = 0.3). Script: `analysis/phase6c_share.py` -> `results/phase6/share_at_rate0.3.json`, `analysis/figures/phase6c_share.png`.
+
+| gate B/8 | voc21 | voc20 | ctx60 | ctx59 | coco_stuff | coco_obj | ade20k | city | mean |
+|---|---|---|---|---|---|---|---|---|---|
+| GRACE transductive | 0.70 | 0.72 | 0.51 | 0.49 | 0.40 | 0.49 | 0.43 | 0.48 | 0.526 |
+| GRACE online | 0.70 | 0.72 | 0.50 | 0.49 | 0.41 | 0.48 | 0.44 | 0.48 | 0.527 |
+| GRACE per-image | 0.50 | 0.60 | 0.45 | 0.48 | 0.49 | 0.45 | 0.48 | 0.45 | 0.488 |
+| entropy per-image | 0.42 | 0.51 | 0.42 | 0.46 | 0.46 | 0.41 | 0.45 | 0.52 | 0.456 |
+| entropy global (transd.) | 0.36 | 0.12 | 0.27 | 0.31 | 0.23 | 0.29 | 0.29 | 0.53 | 0.300 |
+| random | 0.35 | 0.40 | 0.36 | 0.36 | 0.39 | 0.39 | 0.44 | 0.39 | 0.384 |
+
+| cascade | voc21 | voc20 | ctx60 | ctx59 | coco_stuff | coco_obj | ade20k | city | mean |
+|---|---|---|---|---|---|---|---|---|---|
+| GRACE transductive | 0.63 | 0.79 | 0.49 | 0.49 | 0.45 | 0.43 | 0.36 | 0.48 | 0.515 |
+| GRACE online | 0.62 | 0.78 | 0.50 | 0.49 | 0.45 | 0.43 | 0.38 | 0.47 | 0.515 |
+| GRACE per-image | 0.47 | 0.65 | 0.44 | 0.45 | 0.48 | 0.47 | 0.39 | 0.46 | 0.477 |
+| entropy per-image | 0.42 | 0.58 | 0.42 | 0.43 | 0.47 | 0.44 | 0.39 | 0.54 | 0.463 |
+| entropy global (transd.) | 0.24 | 0.40 | 0.24 | 0.34 | 0.25 | 0.30 | 0.34 | 0.49 | 0.326 |
+| random | 0.33 | 0.32 | 0.40 | 0.38 | 0.38 | 0.35 | 0.35 | 0.40 | 0.363 |
+
+Findings:
+- The online threshold matches transductive calibration (gate 0.527 vs 0.526, cascade 0.515 vs 0.515). Its realised
+  rate at b = 0.3 is 0.25-0.34, so the label-free result no longer needs a pre-pass over the target set.
+- Per-image entropy is a much stronger baseline than global entropy (0.46 vs 0.30), and the gap to GRACE shrinks
+  from about 0.22 to about 0.06.
+- GRACE online beats per-image entropy by a wide margin on VOC and Context. It is about equal or slightly worse on
+  COCO-Stuff, ADE20K, COCO-Object (cascade) and Cityscapes. The mean advantage is driven by VOC/Context.
+- Ranking across images helps GRACE (online > per-image top-k on 6/8 sets) but not entropy.

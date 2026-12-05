@@ -1,0 +1,55 @@
+{
+ "domain": "coco",
+ "calibration_sources": [
+  "voc21 val (3532 windows)",
+  "voc20 val (3532 windows)",
+  "context60 val (12409 windows)",
+  "context59 val (12409 windows)",
+  "ade20k val (14914 windows)",
+  "cityscapes val (10500 windows)"
+ ],
+ "targets": {
+  "coco_stuff": {
+   "windows": 12879,
+   "realised_rate": {
+    "0.1": {
+     "learned": 0.041074617594533736,
+     "entropy": 0.30615731035018245
+    },
+    "0.2": {
+     "learned": 0.14007298703315474,
+     "entropy": 0.6469446385588943
+    },
+    "0.3": {
+     "learned": 0.25001941144498796,
+     "entropy": 0.8708750679400574
+    },
+    "0.5": {
+     "learned": 0.5154126873204441,
+     "entropy": 0.9700287289385822
+    }
+   }
+  },
+  "coco_object": {
+   "windows": 12879,
+   "realised_rate": {
+    "0.1": {
+     "learned": 0.018867924528301886,
+     "entropy": 0.0
+    },
+    "0.2": {
+     "learned": 0.08082925692988586,
+     "entropy": 0.0
+    },
+    "0.3": {
+     "learned": 0.18735926702383726,
+     "entropy": 0.00201879027874835
+    },
+    "0.5": {
+     "learned": 0.5022905505085798,
+     "entropy": 0.28410590884385434
+    }
+   }
+  }
+ }
+}

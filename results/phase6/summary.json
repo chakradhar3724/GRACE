@@ -3,47 +3,56 @@
   "voc21": {
    "grace": 0.696,
    "entropy": 0.359,
-   "random": 0.35
+   "random": 0.35,
+   "grace_online": 0.7
   },
   "voc20": {
    "grace": 0.72,
    "entropy": 0.124,
-   "random": 0.398
+   "random": 0.398,
+   "grace_online": 0.736
   },
   "context60": {
    "grace": 0.506,
    "entropy": 0.266,
-   "random": 0.349
+   "random": 0.349,
+   "grace_online": 0.525
   },
   "context59": {
    "grace": 0.493,
    "entropy": 0.314,
-   "random": 0.358
+   "random": 0.358,
+   "grace_online": 0.518
   },
   "coco_stuff": {
    "grace": 0.401,
    "entropy": 0.228,
-   "random": 0.381
+   "random": 0.381,
+   "grace_online": 0.407
   },
   "coco_object": {
    "grace": 0.486,
    "entropy": 0.291,
-   "random": 0.381
+   "random": 0.381,
+   "grace_online": 0.477
   },
   "ade20k": {
    "grace": 0.431,
    "entropy": 0.287,
-   "random": 0.436
+   "random": 0.436,
+   "grace_online": 0.503
   },
   "cityscapes": {
    "grace": 0.477,
    "entropy": 0.525,
-   "random": 0.387
+   "random": 0.387,
+   "grace_online": 0.415
   },
   "mean": {
    "grace": 0.526,
    "entropy": 0.299,
-   "random": 0.38
+   "random": 0.38,
+   "grace_online": 0.535
   }
  },
  "cascade_share@0.3": {
@@ -51,55 +60,64 @@
    "grace_b16target": 0.628,
    "grace_b8target": 0.398,
    "entropy": 0.241,
-   "random": 0.33
+   "random": 0.33,
+   "grace_b16target_online": 0.649
   },
   "voc20": {
    "grace_b16target": 0.79,
    "grace_b8target": 0.742,
    "entropy": 0.403,
-   "random": 0.323
+   "random": 0.323,
+   "grace_b16target_online": 0.806
   },
   "context60": {
    "grace_b16target": 0.495,
    "grace_b8target": 0.407,
    "entropy": 0.242,
-   "random": 0.396
+   "random": 0.396,
+   "grace_b16target_online": 0.495
   },
   "context59": {
    "grace_b16target": 0.487,
    "grace_b8target": 0.398,
    "entropy": 0.336,
-   "random": 0.372
+   "random": 0.372,
+   "grace_b16target_online": 0.487
   },
   "coco_stuff": {
    "grace_b16target": 0.446,
    "grace_b8target": 0.446,
    "entropy": 0.253,
-   "random": 0.373
+   "random": 0.373,
+   "grace_b16target_online": 0.446
   },
   "coco_object": {
    "grace_b16target": 0.426,
    "grace_b8target": 0.395,
    "entropy": 0.295,
-   "random": 0.341
+   "random": 0.341,
+   "grace_b16target_online": 0.426
   },
   "ade20k": {
    "grace_b16target": 0.362,
    "grace_b8target": 0.375,
    "entropy": 0.337,
-   "random": 0.35
+   "random": 0.35,
+   "grace_b16target_online": 0.412
   },
   "cityscapes": {
    "grace_b16target": 0.483,
    "grace_b8target": 0.44,
    "entropy": 0.493,
-   "random": 0.392
+   "random": 0.392,
+   "grace_b16target_online": 0.464
   },
   "mean": {
    "grace_b16target": 0.515,
    "grace_b8target": 0.45,
    "entropy": 0.325,
-   "random": 0.36
+   "random": 0.36,
+   "grace_b16target_online": 0.523
   }
  },
  "pareto": {
@@ -109,21 +127,25 @@
     "gated/gentropy_0.1",
     "gated/grandom_0.1",
     "gated/grace_lodo_0.1",
+    "srccal/online_0.1",
     "s224/b16all",
     "cheap/all_dino_vitb16",
     "s224/cascade_random_0.1",
     "s224/cascade_grace16_0.1",
     "cascade/cascade_grace16_0.1",
+    "srccal/cascade_online_0.1",
     "s224/cascade_grace16_0.2",
     "cascade/cascade_grace16_0.2",
+    "srccal/cascade_online_0.2",
     "s224/cascade_grace16_0.3",
-    "cascade/cascade_grace16_0.3",
+    "srccal/cascade_online_0.3",
     "s224/cascade_grace16_0.5",
     "cascade/cascade_grace16_0.5",
+    "srccal/cascade_online_0.5",
     "cheap/all_stride224",
     "gated/all"
    ],
-   "grace16_cascade_on_front": "4/4",
+   "grace16_cascade_on_front": "3/4",
    "grace16_cascade_s224_on_front": "4/4"
   },
   "voc20": {
@@ -132,17 +154,22 @@
     "gated/gentropy_0.1",
     "gated/grandom_0.1",
     "gated/grace_lodo_0.1",
+    "srccal/online_0.1",
     "s224/b16all",
     "cascade/b16all",
     "s224/cascade_random_0.1",
     "cascade/cascade_entropy_0.1",
     "s224/cascade_grace16_0.1",
     "cascade/cascade_grace16_0.1",
+    "srccal/cascade_online_0.1",
     "s224/cascade_grace16_0.2",
     "cascade/cascade_grace16_0.2",
+    "srccal/cascade_online_0.2",
     "cascade/cascade_grace16_0.3",
+    "srccal/cascade_online_0.3",
     "s224/cascade_grace16_0.5",
-    "cascade/cascade_grace16_0.5"
+    "cascade/cascade_grace16_0.5",
+    "srccal/cascade_online_0.5"
    ],
    "grace16_cascade_on_front": "4/4",
    "grace16_cascade_s224_on_front": "3/4"
@@ -161,15 +188,15 @@
     "s224/cascade_grace16_0.2",
     "cascade/cascade_grace16_0.2",
     "s224/cascade_grace16_0.3",
-    "cascade/cascade_grace16_0.3",
+    "srccal/cascade_online_0.3",
     "s224/cascade_random_0.5",
     "s224/cascade_grace16_0.5",
-    "cascade/cascade_grace16_0.5",
+    "srccal/cascade_online_0.5",
     "cheap/all_stride336",
     "cheap/all_stride224",
     "gated/all"
    ],
-   "grace16_cascade_on_front": "4/4",
+   "grace16_cascade_on_front": "2/4",
    "grace16_cascade_s224_on_front": "3/4"
   },
   "context59": {
@@ -189,15 +216,16 @@
     "s224/cascade_grace16_0.2",
     "cascade/cascade_grace16_0.2",
     "s224/cascade_grace16_0.3",
-    "cascade/cascade_grace16_0.3",
+    "srccal/cascade_online_0.3",
     "cascade/cascade_entropy_0.5",
     "s224/cascade_grace16_0.5",
     "cascade/cascade_grace16_0.5",
+    "srccal/cascade_online_0.5",
     "cheap/all_stride336",
     "cheap/all_stride224",
     "gated/all"
    ],
-   "grace16_cascade_on_front": "4/4",
+   "grace16_cascade_on_front": "3/4",
    "grace16_cascade_s224_on_front": "4/4"
   },
   "coco_stuff": {
@@ -212,18 +240,20 @@
     "s224/cascade_grace16_0.1",
     "cascade/cascade_random_0.1",
     "s224/cascade_random_0.2",
+    "srccal/cascade_online_0.1",
     "cascade/cascade_grace16_0.1",
     "s224/cascade_grace16_0.2",
     "s224/cascade_random_0.3",
+    "srccal/cascade_online_0.2",
     "cascade/cascade_grace16_0.2",
     "s224/cascade_grace16_0.3",
     "cascade/cascade_grace16_0.3",
     "cheap/all_dino_vits8",
-    "cascade/cascade_grace16_0.5",
+    "srccal/cascade_online_0.5",
     "cheap/all_stride224",
     "gated/all"
    ],
-   "grace16_cascade_on_front": "4/4",
+   "grace16_cascade_on_front": "3/4",
    "grace16_cascade_s224_on_front": "3/4"
   },
   "coco_object": {
@@ -240,17 +270,20 @@
     "cascade/cascade_grace16_0.1",
     "s224/cascade_grace16_0.2",
     "s224/cascade_random_0.3",
+    "srccal/cascade_online_0.2",
     "cascade/cascade_grace16_0.2",
     "s224/cascade_grace16_0.3",
-    "cascade/cascade_grace16_0.3",
+    "srccal/cascade_online_0.3",
     "s224/cascade_random_0.5",
     "s224/cascade_grace16_0.5",
+    "srccal/cascade_ptentropy_0.1",
+    "srccal/cascade_ptentropy_0.3",
     "cascade/cascade_grace16_0.5",
     "cheap/all_stride336",
     "cheap/all_stride224",
     "gated/all"
    ],
-   "grace16_cascade_on_front": "4/4",
+   "grace16_cascade_on_front": "3/4",
    "grace16_cascade_s224_on_front": "4/4"
   },
   "ade20k": {
@@ -263,14 +296,17 @@
     "cascade/cascade_entropy_0.1",
     "cascade/cascade_random_0.1",
     "s224/cascade_grace16_0.2",
+    "srccal/cascade_online_0.1",
     "s224/cascade_random_0.3",
     "cascade/cascade_entropy_0.2",
     "s224/cascade_grace16_0.3",
     "cascade/cascade_grace16_0.2",
-    "cascade/cascade_entropy_0.3",
+    "srccal/cascade_online_0.2",
+    "srccal/cascade_ptentropy_0.2",
     "cascade/cascade_random_0.3",
     "cascade/cascade_grace16_0.3",
     "s224/cascade_random_0.5",
+    "srccal/cascade_ptentropy_0.3",
     "cheap/all_dino_vits8",
     "cheap/all_stride224",
     "gated/all"
@@ -289,15 +325,52 @@
     "cascade/b16all",
     "cascade/cascade_entropy_0.1",
     "cascade/cascade_grace16_0.1",
+    "srccal/cascade_ptentropy_0.1",
     "cascade/cascade_entropy_0.2",
-    "cascade/cascade_random_0.3",
+    "srccal/cascade_ptentropy_0.2",
     "cascade/cascade_entropy_0.3",
+    "srccal/cascade_ptentropy_0.3",
     "cascade/cascade_random_0.5",
     "cascade/cascade_entropy_0.5",
+    "srccal/cascade_ptentropy_0.5",
     "gated/all"
    ],
    "grace16_cascade_on_front": "1/4",
    "grace16_cascade_s224_on_front": "1/4"
+  }
+ },
+ "srccal_rate@0.3": {
+  "voc21": {
+   "gated": 0.3035,
+   "cascade": 0.3185
+  },
+  "voc20": {
+   "gated": 0.3117,
+   "cascade": 0.3298
+  },
+  "context60": {
+   "gated": 0.3207,
+   "cascade": 0.2942
+  },
+  "context59": {
+   "gated": 0.3211,
+   "cascade": 0.2964
+  },
+  "coco_stuff": {
+   "gated": 0.3019,
+   "cascade": 0.298
+  },
+  "coco_object": {
+   "gated": 0.2933,
+   "cascade": 0.2985
+  },
+  "ade20k": {
+   "gated": 0.3448,
+   "cascade": 0.3387
+  },
+  "cityscapes": {
+   "gated": 0.2513,
+   "cascade": 0.2908
   }
  }
 }

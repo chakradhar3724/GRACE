@@ -1,0 +1,55 @@
+{
+ "domain": "voc",
+ "calibration_sources": [
+  "context60 val (12409 windows)",
+  "context59 val (12409 windows)",
+  "coco_stuff val (12879 windows)",
+  "coco_object val (12879 windows)",
+  "ade20k val (14914 windows)",
+  "cityscapes val (10500 windows)"
+ ],
+ "targets": {
+  "voc21": {
+   "windows": 3532,
+   "realised_rate": {
+    "0.1": {
+     "learned": 0.053227633069082674,
+     "entropy": 0.0
+    },
+    "0.2": {
+     "learned": 0.11636466591166478,
+     "entropy": 0.0
+    },
+    "0.3": {
+     "learned": 0.1896942242355606,
+     "entropy": 0.0
+    },
+    "0.5": {
+     "learned": 0.3626840317100793,
+     "entropy": 0.0
+    }
+   }
+  },
+  "voc20": {
+   "windows": 3532,
+   "realised_rate": {
+    "0.1": {
+     "learned": 0.05351075877689694,
+     "entropy": 0.0
+    },
+    "0.2": {
+     "learned": 0.14694224235560588,
+     "entropy": 0.0
+    },
+    "0.3": {
+     "learned": 0.2882219705549264,
+     "entropy": 0.0
+    },
+    "0.5": {
+     "learned": 0.57559456398641,
+     "entropy": 0.0
+    }
+   }
+  }
+ }
+}

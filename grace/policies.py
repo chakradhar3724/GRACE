@@ -10,6 +10,12 @@ Spec strings (used in configs and on the command line):
                                    windows on the estimator's calibration set (global budget)
   gentropy:<est>:<b>               same global threshold rule on the cheap-pass entropy
   grandom:<b>                      each window independently with probability b
+  gonline:<est>:<b>                Phase 6c, non-transductive: same rule, but the threshold is the (1-b) quantile
+                                   of the scores of the test windows seen so far (current image included, at most
+                                   the last 20000), so no target window is used before it arrives; the estimator's
+                                   stored threshold is used until 200 windows have been seen
+  gtopk:<est>:<b>                  Phase 6c, no calibration: per image, refine the top share b of its windows by
+                                   the learned score
 <est> is coco | ade (results/phase5/estimators/grace_<est>.pt under $GRACE_ESTIMATORS,
 default $PROJ/results/phase5/estimators) or a path to such a file (estimator/export.py).
 Policies are called as policy(base_logits=, boxes=, pooled=, image_size=); the learned ones need
@@ -65,9 +71,10 @@ class GlobalThresholdPolicy:
     """Refine windows whose score is above a fixed threshold, chosen so that a share b of the
     windows of the calibration set would be refined. kind = learned (GRACE MLP) or entropy."""
 
-    def __init__(self, est, budget, kind="learned"):
+    def __init__(self, est, budget, kind="learned", mode="global"):
         ck = torch.load(_estimator_path(est), map_location="cpu")
-        self.kind, self.budget, self.ck = kind, float(budget), ck
+        self.kind, self.budget, self.ck, self.mode = kind, float(budget), ck, mode
+        self.hist = None
         q = ck["calib"][kind]
         self.threshold = float(torch.quantile(q, 1 - self.budget)) if 0 < self.budget < 1 else None
         if kind == "learned":
@@ -117,7 +124,15 @@ class GlobalThresholdPolicy:
         else:
             s = self.scores(base_logits, boxes, pooled, image_size)
             self.last_scores = s
-            mask = s > self.threshold
+            if self.mode == "topk":
+                mask = _topk_mask(s, self.budget)
+            elif self.mode == "online":
+                self.hist = s if self.hist is None else torch.cat([self.hist, s])[-20000:]
+                thr = (float(torch.quantile(self.hist.float(), 1 - self.budget)) if len(self.hist) >= 200
+                       else self.threshold)
+                mask = s > thr
+            else:
+                mask = s > self.threshold
         if self.timing:
             torch.cuda.synchronize()
             self.ms.append((time.perf_counter() - t0) * 1e3)
@@ -142,6 +157,10 @@ def make_policy(spec, logit_scale=40.0, seed=0):
         return GlobalThresholdPolicy(parts[1], parts[2], "learned")
     if parts[0] == "gentropy":
         return GlobalThresholdPolicy(parts[1], parts[2], "entropy")
+    if parts[0] == "gonline":
+        return GlobalThresholdPolicy(parts[1], parts[2], "learned", "online")
+    if parts[0] == "gtopk":
+        return GlobalThresholdPolicy(parts[1], parts[2], "learned", "topk")
     if parts[0] == "grandom":
         return BernoulliPolicy(parts[1], seed)
     name, frac = parts

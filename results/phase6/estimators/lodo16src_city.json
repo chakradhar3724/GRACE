@@ -1,0 +1,35 @@
+{
+ "domain": "city",
+ "calibration_sources": [
+  "voc21 val (3532 windows)",
+  "voc20 val (3532 windows)",
+  "context60 val (12409 windows)",
+  "context59 val (12409 windows)",
+  "coco_stuff val (12879 windows)",
+  "coco_object val (12879 windows)",
+  "ade20k val (14914 windows)"
+ ],
+ "targets": {
+  "cityscapes": {
+   "windows": 10500,
+   "realised_rate": {
+    "0.1": {
+     "learned": 0.0064761904761904765,
+     "entropy": 0.0
+    },
+    "0.2": {
+     "learned": 0.026,
+     "entropy": 0.0
+    },
+    "0.3": {
+     "learned": 0.06076190476190476,
+     "entropy": 0.0
+    },
+    "0.5": {
+     "learned": 0.23923809523809525,
+     "entropy": 0.0
+    }
+   }
+  }
+ }
+}

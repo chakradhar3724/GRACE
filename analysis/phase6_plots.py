@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 """Phase 6 figures and tables: label-free GRACE on all 8 benchmarks, uniform cheaper refiners, and the cascade.
 
-Reads results/phase6/runs/{gated,cheap,cascade,s224}/<dataset>/<run>/metrics.json (copied from CCR outputs/phase6*),
+Reads results/phase6/runs/{gated,cheap,cascade,s224,srccal}/<dataset>/<run>/metrics.json (copied from CCR outputs/phase6*),
 writes
   results/phase6/summary.csv                 one row per run: dataset, family, policy, budget, mIoU, ms, refine rate
   results/phase6/summary.json                gain share at 30 % per dataset and Pareto check
@@ -26,7 +26,7 @@ BUD = ["0.1", "0.2", "0.3", "0.5"]
 
 def load():
     rows = []
-    for fam in ("gated", "cheap", "cascade", "s224"):
+    for fam in ("gated", "cheap", "cascade", "s224", "srccal"):
         for f in sorted((R / "runs" / fam).glob("*/*/metrics.json")):
             d = json.loads(f.read_text())
             if d.get("limit"):
@@ -77,11 +77,19 @@ def main():
         summ["gated_b8_share@0.3"][ds] = {p: round((get(rows, ds, "gated", f"{q}_0.3")["mIoU"] - none["mIoU"]) / gap, 3)
                                          for p, q in (("grace", "grace_lodo"), ("entropy", "gentropy"),
                                                       ("random", "grandom"))}
+        src = get(rows, ds, "srccal", "online_0.3")
+        if src:   # non-transductive: threshold from test windows seen so far (phase 6c)
+            summ["gated_b8_share@0.3"][ds]["grace_online"] = round((src["mIoU"] - none["mIoU"]) / gap, 3)
+            summ.setdefault("srccal_rate@0.3", {})[ds] = {"gated": src["refine_rate"]}
         gap16 = b8["mIoU"] - b16["mIoU"]
         summ["cascade_share@0.3"][ds] = {p: round((get(rows, ds, "cascade", f"cascade_{q}_0.3")["mIoU"] - b16["mIoU"])
                                                   / gap16, 3)
                                          for p, q in (("grace_b16target", "grace16"), ("grace_b8target", "grace"),
                                                       ("entropy", "entropy"), ("random", "random"))}
+        src = get(rows, ds, "srccal", "cascade_online_0.3")
+        if src:
+            summ["cascade_share@0.3"][ds]["grace_b16target_online"] = round((src["mIoU"] - b16["mIoU"]) / gap16, 3)
+            summ["srccal_rate@0.3"][ds]["cascade"] = src["refine_rate"]
         pts = {r["family"] + "/" + r["run"]: (r["ms"], r["mIoU"]) for r in rows if r["dataset"] == ds
                and not (r["family"] == "cascade" and r["run"].startswith(("cascade_grace_", "b16gate")))}
         front = pareto(pts)
@@ -91,7 +99,7 @@ def main():
                               "grace16_cascade_on_front": f"{sum(k in front for k in g16)}/{len(g16)}",
                               "grace16_cascade_s224_on_front": f"{sum(k in front for k in g224)}/{len(g224)}"}
     for k in ("gated_b8_share@0.3", "cascade_share@0.3"):
-        pols = next(iter(summ[k].values()))
+        pols = [p for p in next(iter(summ[k].values())) if all(p in summ[k][d] for d in DS)]
         summ[k]["mean"] = {p: round(sum(summ[k][d][p] for d in DS) / len(DS), 3) for p in pols}
     (R / "summary.json").write_text(json.dumps(summ, indent=1) + "\n")
     print(json.dumps({k: summ[k]["mean"] for k in ("gated_b8_share@0.3", "cascade_share@0.3")}, indent=1))
@@ -116,6 +124,14 @@ def main():
                 b16 = get(rows, ds, "cheap", "all_dino_vitb16")
                 xy = [(b16["ms"], b16["mIoU"])] + xy + [(b8["ms"], b8["mIoU"])]
                 ax.plot(*zip(*xy), "s-", ms=4, lw=1.6, color=c, label=lab)
+        for fam_pol, start, end, lab, c in (
+                ("online", none, b8, "gate B/8: GRACE, online threshold", "#1e3a8a"),
+                ("cascade_online", get(rows, ds, "cheap", "all_dino_vitb16"), b8,
+                 "cascade: GRACE, online threshold", "#f472b6")):
+            xy = curve(rows, ds, "srccal", fam_pol)
+            if xy:
+                xy = [(start["ms"], start["mIoU"])] + xy + [(end["ms"], end["mIoU"])]
+                ax.plot(*zip(*xy), "d:", ms=4, lw=1.6, color=c, label=lab)
         s16 = get(rows, ds, "s224", "b16all")
         for pol, lab, c in (("cascade_grace16", "cascade @ stride 224: GRACE", "#7f1d1d"),
                             ("cascade_random", "cascade @ stride 224: random", "#a3a3a3")):
@@ -150,12 +166,16 @@ def main():
     # ---------------------------------------------------------------- share figure
     fig, axes = plt.subplots(1, 2, figsize=(14, 4.2), sharey=True)
     for ax, key, pols, title in (
-            (axes[0], "gated_b8_share@0.3", [("grace", "#1f6feb"), ("entropy", "#d97706"), ("random", "#9ca3af")],
+            (axes[0], "gated_b8_share@0.3", [("grace", "#1f6feb"), ("grace_online", "#1e3a8a"),
+                                             ("entropy", "#d97706"), ("random", "#9ca3af")],
              "gate B/8 (cheap head → B/8): share of the gain at 30 %"),
-            (axes[1], "cascade_share@0.3", [("grace_b16target", "#dc2626"), ("grace_b8target", "#93c5fd"),
+            (axes[1], "cascade_share@0.3", [("grace_b16target", "#dc2626"), ("grace_b16target_online", "#f472b6"),
+                                            ("grace_b8target", "#93c5fd"),
                                             ("entropy", "#d97706"), ("random", "#9ca3af")],
              "cascade (B/16 → B/8): share of the gain at 30 %")):
         names = DS + ["mean"]
+        wdt = 0.8 / len(pols)
+        pols = [(p, c) for p, c in pols if p in summ[key]["mean"]]
         wdt = 0.8 / len(pols)
         for i, (p, c) in enumerate(pols):
             ax.bar([j + i * wdt for j in range(len(names))], [summ[key][d][p] for d in names], wdt, color=c, label=p)

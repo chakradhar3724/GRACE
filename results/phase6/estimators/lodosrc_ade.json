@@ -1,0 +1,35 @@
+{
+ "domain": "ade",
+ "calibration_sources": [
+  "voc21 val (3532 windows)",
+  "voc20 val (3532 windows)",
+  "context60 val (12409 windows)",
+  "context59 val (12409 windows)",
+  "coco_stuff val (12879 windows)",
+  "coco_object val (12879 windows)",
+  "cityscapes val (10500 windows)"
+ ],
+ "targets": {
+  "ade20k": {
+   "windows": 14914,
+   "realised_rate": {
+    "0.1": {
+     "learned": 0.00026820437173125924,
+     "entropy": 0.6516695722140271
+    },
+    "0.2": {
+     "learned": 0.009118948638862813,
+     "entropy": 0.9257073890304411
+    },
+    "0.3": {
+     "learned": 0.03600643690492155,
+     "entropy": 0.9664074024406598
+    },
+    "0.5": {
+     "learned": 0.16715837468150732,
+     "entropy": 0.9877967010862277
+    }
+   }
+  }
+ }
+}

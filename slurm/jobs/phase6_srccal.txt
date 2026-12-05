@@ -1,0 +1,197 @@
+# Phase 6c: non-transductive label-free GRACE. Estimators recalibrated on source val windows only
+# (slurm/phase6_recalib.sbatch -> grace_lodo[16]src_<ds>.pt); the target's windows are seen only as they arrive.
+#   online = threshold from test windows seen so far; topk = per-image top share by GRACE score;
+#   ptentropy = per-image top share by entropy (baseline). Gate B/8 and cascade B/16->B/8.
+#   GRACE_TIME=1 GRACE_ESTIMATORS=$PROJ/results/phase6/estimators JOBS_FILE=phase6_srccal.txt sbatch --constraint=V100 --time=01:00:00 --array=0-191%12 slurm/phase2_reproduce.sbatch
+--method grace --dataset voc21 --refine gonline:lodosrc_voc21:0.1 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/voc21/online_0.1
+--method grace --dataset voc21 --refine gtopk:lodosrc_voc21:0.1 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/voc21/topk_0.1
+--method grace --dataset voc21 --refine entropy:0.1 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/voc21/ptentropy_0.1
+--method grace --dataset voc21 --refine gonline:lodo16src_voc21:0.1 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/voc21/cascade_online_0.1
+--method grace --dataset voc21 --refine gtopk:lodo16src_voc21:0.1 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/voc21/cascade_topk_0.1
+--method grace --dataset voc21 --refine entropy:0.1 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/voc21/cascade_ptentropy_0.1
+--method grace --dataset voc21 --refine gonline:lodosrc_voc21:0.2 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/voc21/online_0.2
+--method grace --dataset voc21 --refine gtopk:lodosrc_voc21:0.2 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/voc21/topk_0.2
+--method grace --dataset voc21 --refine entropy:0.2 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/voc21/ptentropy_0.2
+--method grace --dataset voc21 --refine gonline:lodo16src_voc21:0.2 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/voc21/cascade_online_0.2
+--method grace --dataset voc21 --refine gtopk:lodo16src_voc21:0.2 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/voc21/cascade_topk_0.2
+--method grace --dataset voc21 --refine entropy:0.2 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/voc21/cascade_ptentropy_0.2
+--method grace --dataset voc21 --refine gonline:lodosrc_voc21:0.3 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/voc21/online_0.3
+--method grace --dataset voc21 --refine gtopk:lodosrc_voc21:0.3 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/voc21/topk_0.3
+--method grace --dataset voc21 --refine entropy:0.3 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/voc21/ptentropy_0.3
+--method grace --dataset voc21 --refine gonline:lodo16src_voc21:0.3 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/voc21/cascade_online_0.3
+--method grace --dataset voc21 --refine gtopk:lodo16src_voc21:0.3 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/voc21/cascade_topk_0.3
+--method grace --dataset voc21 --refine entropy:0.3 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/voc21/cascade_ptentropy_0.3
+--method grace --dataset voc21 --refine gonline:lodosrc_voc21:0.5 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/voc21/online_0.5
+--method grace --dataset voc21 --refine gtopk:lodosrc_voc21:0.5 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/voc21/topk_0.5
+--method grace --dataset voc21 --refine entropy:0.5 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/voc21/ptentropy_0.5
+--method grace --dataset voc21 --refine gonline:lodo16src_voc21:0.5 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/voc21/cascade_online_0.5
+--method grace --dataset voc21 --refine gtopk:lodo16src_voc21:0.5 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/voc21/cascade_topk_0.5
+--method grace --dataset voc21 --refine entropy:0.5 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/voc21/cascade_ptentropy_0.5
+--method grace --dataset voc20 --refine gonline:lodosrc_voc20:0.1 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/voc20/online_0.1
+--method grace --dataset voc20 --refine gtopk:lodosrc_voc20:0.1 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/voc20/topk_0.1
+--method grace --dataset voc20 --refine entropy:0.1 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/voc20/ptentropy_0.1
+--method grace --dataset voc20 --refine gonline:lodo16src_voc20:0.1 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/voc20/cascade_online_0.1
+--method grace --dataset voc20 --refine gtopk:lodo16src_voc20:0.1 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/voc20/cascade_topk_0.1
+--method grace --dataset voc20 --refine entropy:0.1 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/voc20/cascade_ptentropy_0.1
+--method grace --dataset voc20 --refine gonline:lodosrc_voc20:0.2 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/voc20/online_0.2
+--method grace --dataset voc20 --refine gtopk:lodosrc_voc20:0.2 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/voc20/topk_0.2
+--method grace --dataset voc20 --refine entropy:0.2 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/voc20/ptentropy_0.2
+--method grace --dataset voc20 --refine gonline:lodo16src_voc20:0.2 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/voc20/cascade_online_0.2
+--method grace --dataset voc20 --refine gtopk:lodo16src_voc20:0.2 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/voc20/cascade_topk_0.2
+--method grace --dataset voc20 --refine entropy:0.2 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/voc20/cascade_ptentropy_0.2
+--method grace --dataset voc20 --refine gonline:lodosrc_voc20:0.3 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/voc20/online_0.3
+--method grace --dataset voc20 --refine gtopk:lodosrc_voc20:0.3 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/voc20/topk_0.3
+--method grace --dataset voc20 --refine entropy:0.3 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/voc20/ptentropy_0.3
+--method grace --dataset voc20 --refine gonline:lodo16src_voc20:0.3 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/voc20/cascade_online_0.3
+--method grace --dataset voc20 --refine gtopk:lodo16src_voc20:0.3 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/voc20/cascade_topk_0.3
+--method grace --dataset voc20 --refine entropy:0.3 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/voc20/cascade_ptentropy_0.3
+--method grace --dataset voc20 --refine gonline:lodosrc_voc20:0.5 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/voc20/online_0.5
+--method grace --dataset voc20 --refine gtopk:lodosrc_voc20:0.5 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/voc20/topk_0.5
+--method grace --dataset voc20 --refine entropy:0.5 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/voc20/ptentropy_0.5
+--method grace --dataset voc20 --refine gonline:lodo16src_voc20:0.5 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/voc20/cascade_online_0.5
+--method grace --dataset voc20 --refine gtopk:lodo16src_voc20:0.5 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/voc20/cascade_topk_0.5
+--method grace --dataset voc20 --refine entropy:0.5 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/voc20/cascade_ptentropy_0.5
+--method grace --dataset context60 --refine gonline:lodosrc_context60:0.1 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/context60/online_0.1
+--method grace --dataset context60 --refine gtopk:lodosrc_context60:0.1 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/context60/topk_0.1
+--method grace --dataset context60 --refine entropy:0.1 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/context60/ptentropy_0.1
+--method grace --dataset context60 --refine gonline:lodo16src_context60:0.1 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/context60/cascade_online_0.1
+--method grace --dataset context60 --refine gtopk:lodo16src_context60:0.1 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/context60/cascade_topk_0.1
+--method grace --dataset context60 --refine entropy:0.1 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/context60/cascade_ptentropy_0.1
+--method grace --dataset context60 --refine gonline:lodosrc_context60:0.2 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/context60/online_0.2
+--method grace --dataset context60 --refine gtopk:lodosrc_context60:0.2 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/context60/topk_0.2
+--method grace --dataset context60 --refine entropy:0.2 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/context60/ptentropy_0.2
+--method grace --dataset context60 --refine gonline:lodo16src_context60:0.2 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/context60/cascade_online_0.2
+--method grace --dataset context60 --refine gtopk:lodo16src_context60:0.2 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/context60/cascade_topk_0.2
+--method grace --dataset context60 --refine entropy:0.2 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/context60/cascade_ptentropy_0.2
+--method grace --dataset context60 --refine gonline:lodosrc_context60:0.3 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/context60/online_0.3
+--method grace --dataset context60 --refine gtopk:lodosrc_context60:0.3 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/context60/topk_0.3
+--method grace --dataset context60 --refine entropy:0.3 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/context60/ptentropy_0.3
+--method grace --dataset context60 --refine gonline:lodo16src_context60:0.3 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/context60/cascade_online_0.3
+--method grace --dataset context60 --refine gtopk:lodo16src_context60:0.3 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/context60/cascade_topk_0.3
+--method grace --dataset context60 --refine entropy:0.3 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/context60/cascade_ptentropy_0.3
+--method grace --dataset context60 --refine gonline:lodosrc_context60:0.5 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/context60/online_0.5
+--method grace --dataset context60 --refine gtopk:lodosrc_context60:0.5 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/context60/topk_0.5
+--method grace --dataset context60 --refine entropy:0.5 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/context60/ptentropy_0.5
+--method grace --dataset context60 --refine gonline:lodo16src_context60:0.5 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/context60/cascade_online_0.5
+--method grace --dataset context60 --refine gtopk:lodo16src_context60:0.5 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/context60/cascade_topk_0.5
+--method grace --dataset context60 --refine entropy:0.5 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/context60/cascade_ptentropy_0.5
+--method grace --dataset context59 --refine gonline:lodosrc_context59:0.1 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/context59/online_0.1
+--method grace --dataset context59 --refine gtopk:lodosrc_context59:0.1 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/context59/topk_0.1
+--method grace --dataset context59 --refine entropy:0.1 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/context59/ptentropy_0.1
+--method grace --dataset context59 --refine gonline:lodo16src_context59:0.1 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/context59/cascade_online_0.1
+--method grace --dataset context59 --refine gtopk:lodo16src_context59:0.1 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/context59/cascade_topk_0.1
+--method grace --dataset context59 --refine entropy:0.1 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/context59/cascade_ptentropy_0.1
+--method grace --dataset context59 --refine gonline:lodosrc_context59:0.2 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/context59/online_0.2
+--method grace --dataset context59 --refine gtopk:lodosrc_context59:0.2 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/context59/topk_0.2
+--method grace --dataset context59 --refine entropy:0.2 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/context59/ptentropy_0.2
+--method grace --dataset context59 --refine gonline:lodo16src_context59:0.2 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/context59/cascade_online_0.2
+--method grace --dataset context59 --refine gtopk:lodo16src_context59:0.2 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/context59/cascade_topk_0.2
+--method grace --dataset context59 --refine entropy:0.2 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/context59/cascade_ptentropy_0.2
+--method grace --dataset context59 --refine gonline:lodosrc_context59:0.3 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/context59/online_0.3
+--method grace --dataset context59 --refine gtopk:lodosrc_context59:0.3 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/context59/topk_0.3
+--method grace --dataset context59 --refine entropy:0.3 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/context59/ptentropy_0.3
+--method grace --dataset context59 --refine gonline:lodo16src_context59:0.3 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/context59/cascade_online_0.3
+--method grace --dataset context59 --refine gtopk:lodo16src_context59:0.3 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/context59/cascade_topk_0.3
+--method grace --dataset context59 --refine entropy:0.3 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/context59/cascade_ptentropy_0.3
+--method grace --dataset context59 --refine gonline:lodosrc_context59:0.5 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/context59/online_0.5
+--method grace --dataset context59 --refine gtopk:lodosrc_context59:0.5 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/context59/topk_0.5
+--method grace --dataset context59 --refine entropy:0.5 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/context59/ptentropy_0.5
+--method grace --dataset context59 --refine gonline:lodo16src_context59:0.5 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/context59/cascade_online_0.5
+--method grace --dataset context59 --refine gtopk:lodo16src_context59:0.5 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/context59/cascade_topk_0.5
+--method grace --dataset context59 --refine entropy:0.5 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/context59/cascade_ptentropy_0.5
+--method grace --dataset coco_stuff --refine gonline:lodosrc_coco_stuff:0.1 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/coco_stuff/online_0.1
+--method grace --dataset coco_stuff --refine gtopk:lodosrc_coco_stuff:0.1 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/coco_stuff/topk_0.1
+--method grace --dataset coco_stuff --refine entropy:0.1 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/coco_stuff/ptentropy_0.1
+--method grace --dataset coco_stuff --refine gonline:lodo16src_coco_stuff:0.1 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/coco_stuff/cascade_online_0.1
+--method grace --dataset coco_stuff --refine gtopk:lodo16src_coco_stuff:0.1 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/coco_stuff/cascade_topk_0.1
+--method grace --dataset coco_stuff --refine entropy:0.1 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/coco_stuff/cascade_ptentropy_0.1
+--method grace --dataset coco_stuff --refine gonline:lodosrc_coco_stuff:0.2 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/coco_stuff/online_0.2
+--method grace --dataset coco_stuff --refine gtopk:lodosrc_coco_stuff:0.2 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/coco_stuff/topk_0.2
+--method grace --dataset coco_stuff --refine entropy:0.2 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/coco_stuff/ptentropy_0.2
+--method grace --dataset coco_stuff --refine gonline:lodo16src_coco_stuff:0.2 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/coco_stuff/cascade_online_0.2
+--method grace --dataset coco_stuff --refine gtopk:lodo16src_coco_stuff:0.2 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/coco_stuff/cascade_topk_0.2
+--method grace --dataset coco_stuff --refine entropy:0.2 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/coco_stuff/cascade_ptentropy_0.2
+--method grace --dataset coco_stuff --refine gonline:lodosrc_coco_stuff:0.3 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/coco_stuff/online_0.3
+--method grace --dataset coco_stuff --refine gtopk:lodosrc_coco_stuff:0.3 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/coco_stuff/topk_0.3
+--method grace --dataset coco_stuff --refine entropy:0.3 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/coco_stuff/ptentropy_0.3
+--method grace --dataset coco_stuff --refine gonline:lodo16src_coco_stuff:0.3 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/coco_stuff/cascade_online_0.3
+--method grace --dataset coco_stuff --refine gtopk:lodo16src_coco_stuff:0.3 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/coco_stuff/cascade_topk_0.3
+--method grace --dataset coco_stuff --refine entropy:0.3 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/coco_stuff/cascade_ptentropy_0.3
+--method grace --dataset coco_stuff --refine gonline:lodosrc_coco_stuff:0.5 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/coco_stuff/online_0.5
+--method grace --dataset coco_stuff --refine gtopk:lodosrc_coco_stuff:0.5 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/coco_stuff/topk_0.5
+--method grace --dataset coco_stuff --refine entropy:0.5 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/coco_stuff/ptentropy_0.5
+--method grace --dataset coco_stuff --refine gonline:lodo16src_coco_stuff:0.5 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/coco_stuff/cascade_online_0.5
+--method grace --dataset coco_stuff --refine gtopk:lodo16src_coco_stuff:0.5 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/coco_stuff/cascade_topk_0.5
+--method grace --dataset coco_stuff --refine entropy:0.5 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/coco_stuff/cascade_ptentropy_0.5
+--method grace --dataset coco_object --refine gonline:lodosrc_coco_object:0.1 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/coco_object/online_0.1
+--method grace --dataset coco_object --refine gtopk:lodosrc_coco_object:0.1 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/coco_object/topk_0.1
+--method grace --dataset coco_object --refine entropy:0.1 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/coco_object/ptentropy_0.1
+--method grace --dataset coco_object --refine gonline:lodo16src_coco_object:0.1 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/coco_object/cascade_online_0.1
+--method grace --dataset coco_object --refine gtopk:lodo16src_coco_object:0.1 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/coco_object/cascade_topk_0.1
+--method grace --dataset coco_object --refine entropy:0.1 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/coco_object/cascade_ptentropy_0.1
+--method grace --dataset coco_object --refine gonline:lodosrc_coco_object:0.2 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/coco_object/online_0.2
+--method grace --dataset coco_object --refine gtopk:lodosrc_coco_object:0.2 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/coco_object/topk_0.2
+--method grace --dataset coco_object --refine entropy:0.2 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/coco_object/ptentropy_0.2
+--method grace --dataset coco_object --refine gonline:lodo16src_coco_object:0.2 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/coco_object/cascade_online_0.2
+--method grace --dataset coco_object --refine gtopk:lodo16src_coco_object:0.2 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/coco_object/cascade_topk_0.2
+--method grace --dataset coco_object --refine entropy:0.2 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/coco_object/cascade_ptentropy_0.2
+--method grace --dataset coco_object --refine gonline:lodosrc_coco_object:0.3 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/coco_object/online_0.3
+--method grace --dataset coco_object --refine gtopk:lodosrc_coco_object:0.3 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/coco_object/topk_0.3
+--method grace --dataset coco_object --refine entropy:0.3 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/coco_object/ptentropy_0.3
+--method grace --dataset coco_object --refine gonline:lodo16src_coco_object:0.3 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/coco_object/cascade_online_0.3
+--method grace --dataset coco_object --refine gtopk:lodo16src_coco_object:0.3 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/coco_object/cascade_topk_0.3
+--method grace --dataset coco_object --refine entropy:0.3 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/coco_object/cascade_ptentropy_0.3
+--method grace --dataset coco_object --refine gonline:lodosrc_coco_object:0.5 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/coco_object/online_0.5
+--method grace --dataset coco_object --refine gtopk:lodosrc_coco_object:0.5 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/coco_object/topk_0.5
+--method grace --dataset coco_object --refine entropy:0.5 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/coco_object/ptentropy_0.5
+--method grace --dataset coco_object --refine gonline:lodo16src_coco_object:0.5 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/coco_object/cascade_online_0.5
+--method grace --dataset coco_object --refine gtopk:lodo16src_coco_object:0.5 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/coco_object/cascade_topk_0.5
+--method grace --dataset coco_object --refine entropy:0.5 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/coco_object/cascade_ptentropy_0.5
+--method grace --dataset ade20k --refine gonline:lodosrc_ade20k:0.1 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/ade20k/online_0.1
+--method grace --dataset ade20k --refine gtopk:lodosrc_ade20k:0.1 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/ade20k/topk_0.1
+--method grace --dataset ade20k --refine entropy:0.1 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/ade20k/ptentropy_0.1
+--method grace --dataset ade20k --refine gonline:lodo16src_ade20k:0.1 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/ade20k/cascade_online_0.1
+--method grace --dataset ade20k --refine gtopk:lodo16src_ade20k:0.1 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/ade20k/cascade_topk_0.1
+--method grace --dataset ade20k --refine entropy:0.1 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/ade20k/cascade_ptentropy_0.1
+--method grace --dataset ade20k --refine gonline:lodosrc_ade20k:0.2 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/ade20k/online_0.2
+--method grace --dataset ade20k --refine gtopk:lodosrc_ade20k:0.2 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/ade20k/topk_0.2
+--method grace --dataset ade20k --refine entropy:0.2 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/ade20k/ptentropy_0.2
+--method grace --dataset ade20k --refine gonline:lodo16src_ade20k:0.2 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/ade20k/cascade_online_0.2
+--method grace --dataset ade20k --refine gtopk:lodo16src_ade20k:0.2 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/ade20k/cascade_topk_0.2
+--method grace --dataset ade20k --refine entropy:0.2 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/ade20k/cascade_ptentropy_0.2
+--method grace --dataset ade20k --refine gonline:lodosrc_ade20k:0.3 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/ade20k/online_0.3
+--method grace --dataset ade20k --refine gtopk:lodosrc_ade20k:0.3 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/ade20k/topk_0.3
+--method grace --dataset ade20k --refine entropy:0.3 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/ade20k/ptentropy_0.3
+--method grace --dataset ade20k --refine gonline:lodo16src_ade20k:0.3 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/ade20k/cascade_online_0.3
+--method grace --dataset ade20k --refine gtopk:lodo16src_ade20k:0.3 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/ade20k/cascade_topk_0.3
+--method grace --dataset ade20k --refine entropy:0.3 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/ade20k/cascade_ptentropy_0.3
+--method grace --dataset ade20k --refine gonline:lodosrc_ade20k:0.5 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/ade20k/online_0.5
+--method grace --dataset ade20k --refine gtopk:lodosrc_ade20k:0.5 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/ade20k/topk_0.5
+--method grace --dataset ade20k --refine entropy:0.5 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/ade20k/ptentropy_0.5
+--method grace --dataset ade20k --refine gonline:lodo16src_ade20k:0.5 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/ade20k/cascade_online_0.5
+--method grace --dataset ade20k --refine gtopk:lodo16src_ade20k:0.5 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/ade20k/cascade_topk_0.5
+--method grace --dataset ade20k --refine entropy:0.5 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/ade20k/cascade_ptentropy_0.5
+--method grace --dataset cityscapes --refine gonline:lodosrc_cityscapes:0.1 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/cityscapes/online_0.1
+--method grace --dataset cityscapes --refine gtopk:lodosrc_cityscapes:0.1 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/cityscapes/topk_0.1
+--method grace --dataset cityscapes --refine entropy:0.1 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/cityscapes/ptentropy_0.1
+--method grace --dataset cityscapes --refine gonline:lodo16src_cityscapes:0.1 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/cityscapes/cascade_online_0.1
+--method grace --dataset cityscapes --refine gtopk:lodo16src_cityscapes:0.1 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/cityscapes/cascade_topk_0.1
+--method grace --dataset cityscapes --refine entropy:0.1 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/cityscapes/cascade_ptentropy_0.1
+--method grace --dataset cityscapes --refine gonline:lodosrc_cityscapes:0.2 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/cityscapes/online_0.2
+--method grace --dataset cityscapes --refine gtopk:lodosrc_cityscapes:0.2 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/cityscapes/topk_0.2
+--method grace --dataset cityscapes --refine entropy:0.2 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/cityscapes/ptentropy_0.2
+--method grace --dataset cityscapes --refine gonline:lodo16src_cityscapes:0.2 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/cityscapes/cascade_online_0.2
+--method grace --dataset cityscapes --refine gtopk:lodo16src_cityscapes:0.2 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/cityscapes/cascade_topk_0.2
+--method grace --dataset cityscapes --refine entropy:0.2 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/cityscapes/cascade_ptentropy_0.2
+--method grace --dataset cityscapes --refine gonline:lodosrc_cityscapes:0.3 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/cityscapes/online_0.3
+--method grace --dataset cityscapes --refine gtopk:lodosrc_cityscapes:0.3 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/cityscapes/topk_0.3
+--method grace --dataset cityscapes --refine entropy:0.3 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/cityscapes/ptentropy_0.3
+--method grace --dataset cityscapes --refine gonline:lodo16src_cityscapes:0.3 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/cityscapes/cascade_online_0.3
+--method grace --dataset cityscapes --refine gtopk:lodo16src_cityscapes:0.3 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/cityscapes/cascade_topk_0.3
+--method grace --dataset cityscapes --refine entropy:0.3 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/cityscapes/cascade_ptentropy_0.3
+--method grace --dataset cityscapes --refine gonline:lodosrc_cityscapes:0.5 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/cityscapes/online_0.5
+--method grace --dataset cityscapes --refine gtopk:lodosrc_cityscapes:0.5 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/cityscapes/topk_0.5
+--method grace --dataset cityscapes --refine entropy:0.5 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/cityscapes/ptentropy_0.5
+--method grace --dataset cityscapes --refine gonline:lodo16src_cityscapes:0.5 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/cityscapes/cascade_online_0.5
+--method grace --dataset cityscapes --refine gtopk:lodo16src_cityscapes:0.5 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/cityscapes/cascade_topk_0.5
+--method grace --dataset cityscapes --refine entropy:0.5 --cascade-arch dino_vitb16 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_srccal/cityscapes/cascade_ptentropy_0.5
