@@ -74,6 +74,8 @@ def parse_args():
     ap.add_argument("--vfm", default="dino", choices=["dino", "dinov2"],
                     help="proxy VFM: dino = DINO ViT-B/8 (ProxyCLIP repo default), dinov2 = ViT-B/14-reg")
     ap.add_argument("--prob-thd", type=float, help="override the config's background threshold")
+    ap.add_argument("--perimage", action="store_true",
+                    help="also save per-image class areas and Boundary IoU to <out>/perimage.npz (grace/metrics.py)")
     ap.add_argument("--limit", type=int, default=0, help="evaluate only the first N images (debug)")
     # GRACE
     ap.add_argument("--refine", default="all",
@@ -114,6 +116,9 @@ def main():
     if args.limit:
         cfg.test_dataloader.dataset.indices = args.limit
     cfg.test_dataloader.num_workers = int(os.environ.get("SLURM_CPUS_PER_TASK", 4))
+    if args.perimage:
+        import grace.metrics  # noqa: F401  (registers GraceIoUMetric)
+        cfg.test_evaluator = dict(type="GraceIoUMetric", iou_metrics=["mIoU"], perimage=str(out / "perimage.npz"))
     cfg.default_hooks.visualization = dict(type="SegVisualizationHook", draw=False)
 
     m = cfg.model
@@ -153,6 +158,8 @@ def main():
         "gpu": torch.cuda.get_device_name(0) if torch.cuda.is_available() else "cpu",
         "limit": args.limit, "wall_seconds": round(wall, 1),
         "forward_ms": _ms_stats(getattr(model, "forward_ms", [])),
+        "gflops": ({"mean": round(sum(model.gflops) / len(model.gflops), 3), "n": len(model.gflops)}
+                   if getattr(model, "gflops", None) else None),
         "policy_ms": _ms_stats(getattr(getattr(model, "policy", None), "ms", [])),
         "policy_threshold": getattr(getattr(model, "policy", None), "threshold", None),
         "slurm_job": os.environ.get("SLURM_JOB_ID"),

@@ -1,0 +1,74 @@
+{
+ "voc21": {
+  "cheap_head": 199.1,
+  "uniform_B16": 411.5,
+  "uniform_B8": 1278.4,
+  "gate_B8@0.3": 522.9,
+  "cascade@0.3": 671.6,
+  "gate@0.3 / B8": 0.409,
+  "cascade@0.3 / B8": 0.525
+ },
+ "voc20": {
+  "cheap_head": 199.1,
+  "uniform_B16": 411.4,
+  "uniform_B8": 1278.2,
+  "gate_B8@0.3": 522.8,
+  "cascade@0.3": 671.5,
+  "gate@0.3 / B8": 0.409,
+  "cascade@0.3 / B8": 0.525
+ },
+ "context60": {
+  "cheap_head": 188.0,
+  "uniform_B16": 388.7,
+  "uniform_B8": 1207.4,
+  "gate_B8@0.3": 493.9,
+  "cascade@0.3": 634.3,
+  "gate@0.3 / B8": 0.409,
+  "cascade@0.3 / B8": 0.525
+ },
+ "context59": {
+  "cheap_head": 188.0,
+  "uniform_B16": 388.7,
+  "uniform_B8": 1207.4,
+  "gate_B8@0.3": 493.9,
+  "cascade@0.3": 634.3,
+  "gate@0.3 / B8": 0.409,
+  "cascade@0.3 / B8": 0.525
+ },
+ "coco_stuff": {
+  "cheap_head": 199.2,
+  "uniform_B16": 411.8,
+  "uniform_B8": 1279.1,
+  "gate_B8@0.3": 523.2,
+  "cascade@0.3": 672.0,
+  "gate@0.3 / B8": 0.409,
+  "cascade@0.3 / B8": 0.525
+ },
+ "coco_object": {
+  "cheap_head": 199.1,
+  "uniform_B16": 411.6,
+  "uniform_B8": 1278.7,
+  "gate_B8@0.3": 523.0,
+  "cascade@0.3": 671.7,
+  "gate@0.3 / B8": 0.409,
+  "cascade@0.3 / B8": 0.525
+ },
+ "ade20k": {
+  "cheap_head": 619.7,
+  "uniform_B16": 1280.9,
+  "uniform_B8": 3979.0,
+  "gate_B8@0.3": 1627.5,
+  "cascade@0.3": 2090.4,
+  "gate@0.3 / B8": 0.409,
+  "cascade@0.3 / B8": 0.525
+ },
+ "cityscapes": {
+  "cheap_head": 701.9,
+  "uniform_B16": 1450.2,
+  "uniform_B8": 4056.5,
+  "gate_B8@0.3": 1708.3,
+  "cascade@0.3": 2232.1,
+  "gate@0.3 / B8": 0.421,
+  "cascade@0.3 / B8": 0.55
+ }
+}

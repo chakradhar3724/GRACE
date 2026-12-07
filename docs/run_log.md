@@ -458,3 +458,36 @@ Findings:
 - GRACE online beats per-image entropy by a wide margin on VOC and Context. It is about equal or slightly worse on
   COCO-Stuff, ADE20K, COCO-Object (cascade) and Cityscapes. The mean advantage is driven by VOC/Context.
 - Ranking across images helps GRACE (online > per-image top-k on 6/8 sets) but not entropy.
+
+### Phase 6d: confidence intervals, Boundary IoU, FLOPs (2026-12-05/06)
+
+`eval/run_eval.py --perimage` (`grace/metrics.py` GraceIoUMetric) saves each image's per-class areas and Boundary IoU
+(Cheng et al. 2021, d = 2 % of the image diagonal). mIoU recomputed from the saved areas equals mmseg's on every set.
+Grid `slurm/jobs/phase6_ci.txt` (216 runs, test 27032220, full 27032221, all COMPLETED): none, B/8-all, B/16-all and,
+at 10/20/30/50 %, GRACE online / per-image entropy / random for gate and cascade.
+Per-image files stay on CCR (outputs/phase6_ci, also copied to results/phase6/runs/ci locally; git-ignored, 138 MB).
+`analysis/phase6d_ci.py`: 2000 paired bootstrap resamples of images per dataset -> results/phase6/ci_summary.json,
+analysis/figures/phase6d_ci.png. Gain share at an equal realised rate of 30 %, 95 % CI:
+
+| mean over 8 sets | gate B/8 | cascade |
+|---|---|---|
+| GRACE online | 0.527 [0.506, 0.547] | 0.514 [0.483, 0.562] |
+| entropy per-image | 0.455 [0.443, 0.468] | 0.464 [0.446, 0.487] |
+| random | 0.384 [0.368, 0.400] | 0.363 [0.338, 0.390] |
+| GRACE - entropy per-image | +0.071 [0.049, 0.092], p < 0.001 | +0.051 [0.019, 0.089], p < 0.001 |
+| GRACE - random | +0.142 [0.119, 0.166], p < 0.001 | +0.151 [0.112, 0.206], p < 0.001 |
+
+Per dataset, GRACE online vs per-image entropy (gate / cascade): significantly better on VOC21, VOC20, Context60,
+Context59 (cascade; gate CI touches 0); COCO-Object gate better, cascade tie; ADE20K tie; COCO-Stuff gate worse
+(-0.054 [-0.091, -0.020]), cascade tie; Cityscapes gate tie, cascade worse (-0.066 [-0.110, -0.020]).
+The CIs cover image sampling only; the choice of the 8 datasets is fixed.
+
+Boundary IoU: refinement helps boundaries more than area (VOC21 bIoU 25.6 cheap -> 34.8 B/8-all, mIoU 54.7 -> 61.2).
+Boundary gain share at 30 %: gate GRACE 0.41 [0.40, 0.42], entropy per-image 0.35, random 0.30;
+cascade 0.41 / 0.36 / 0.32.
+
+FLOPs (`slurm/jobs/phase6_flops.txt`, 40 runs, array 27032230, GRACE_FLOPS=1, first 50 images; matmul + conv,
+FLOPs = 2 x MACs; `analysis/phase6d_flops.py` -> results/phase6/flops.json). Cost is linear in the refine rate.
+GFLOPs per image, VOC21: cheap head 199, B/16-all 412, B/8-all 1278, gate at 30 % 523 (0.41 of B/8-all),
+cascade at 30 % 672 (0.53). ADE20K: 620 / 1281 / 3979 / 1627 / 2090. One FLOPs task (27032230_38) segfaulted at
+interpreter exit after writing its metrics.

@@ -1,0 +1,1459 @@
+{
+ "boot": 2000,
+ "datasets": {
+  "voc21": {
+   "images": 1449,
+   "check_mIoU_vs_mmseg": {
+    "none": [
+     54.7,
+     54.7
+    ],
+    "all": [
+     61.24,
+     61.24
+    ]
+   },
+   "mIoU": {
+    "none": {
+     "point": 54.6963,
+     "lo": 53.4214,
+     "hi": 55.922
+    },
+    "b16all": {
+     "point": 59.3273,
+     "lo": 57.8552,
+     "hi": 60.6908
+    },
+    "all": {
+     "point": 61.2418,
+     "lo": 59.6857,
+     "hi": 62.6704
+    },
+    "online_0.3": {
+     "point": 59.2837,
+     "lo": 57.8214,
+     "hi": 60.5712
+    },
+    "cascade_online_0.3": {
+     "point": 60.5677,
+     "lo": 59.0284,
+     "hi": 61.9891
+    }
+   },
+   "bIoU": {
+    "none": {
+     "point": 25.6398,
+     "lo": 25.0442,
+     "hi": 26.256
+    },
+    "b16all": {
+     "point": 28.9519,
+     "lo": 28.1856,
+     "hi": 29.701
+    },
+    "all": {
+     "point": 34.8234,
+     "lo": 33.8829,
+     "hi": 35.8048
+    },
+    "online_0.3": {
+     "point": 30.4565,
+     "lo": 29.6716,
+     "hi": 31.2303
+    },
+    "cascade_online_0.3": {
+     "point": 31.9829,
+     "lo": 31.1166,
+     "hi": 32.8659
+    }
+   },
+   "share@0.3": {
+    "gate": {
+     "GRACE online": {
+      "point": 0.6963,
+      "lo": 0.6403,
+      "hi": 0.7464
+     },
+     "entropy per-image": {
+      "point": 0.4236,
+      "lo": 0.3987,
+      "hi": 0.4509
+     },
+     "random": {
+      "point": 0.3498,
+      "lo": 0.3024,
+      "hi": 0.4022
+     }
+    },
+    "cascade": {
+     "GRACE online": {
+      "point": 0.6218,
+      "lo": 0.549,
+      "hi": 0.6963
+     },
+     "entropy per-image": {
+      "point": 0.4249,
+      "lo": 0.3941,
+      "hi": 0.4574
+     },
+     "random": {
+      "point": 0.3272,
+      "lo": 0.2612,
+      "hi": 0.3831
+     }
+    }
+   },
+   "boundary_share@0.3": {
+    "gate": {
+     "GRACE online": {
+      "point": 0.5204,
+      "lo": 0.4799,
+      "hi": 0.5592
+     },
+     "entropy per-image": {
+      "point": 0.3159,
+      "lo": 0.2999,
+      "hi": 0.3315
+     },
+     "random": {
+      "point": 0.294,
+      "lo": 0.2627,
+      "hi": 0.326
+     }
+    },
+    "cascade": {
+     "GRACE online": {
+      "point": 0.4932,
+      "lo": 0.4555,
+      "hi": 0.5292
+     },
+     "entropy per-image": {
+      "point": 0.3481,
+      "lo": 0.3331,
+      "hi": 0.3638
+     },
+     "random": {
+      "point": 0.3194,
+      "lo": 0.2901,
+      "hi": 0.349
+     }
+    }
+   },
+   "paired": {
+    "gate": {
+     "GRACE online - entropy per-image": {
+      "point": 0.2728,
+      "lo": 0.2154,
+      "hi": 0.323,
+      "p_one_sided": 0.0
+     },
+     "GRACE online - random": {
+      "point": 0.3465,
+      "lo": 0.2762,
+      "hi": 0.4109,
+      "p_one_sided": 0.0
+     }
+    },
+    "cascade": {
+     "GRACE online - entropy per-image": {
+      "point": 0.1969,
+      "lo": 0.1205,
+      "hi": 0.2706,
+      "p_one_sided": 0.0
+     },
+     "GRACE online - random": {
+      "point": 0.2945,
+      "lo": 0.2096,
+      "hi": 0.3815,
+      "p_one_sided": 0.0
+     }
+    }
+   }
+  },
+  "voc20": {
+   "images": 1449,
+   "check_mIoU_vs_mmseg": {
+    "none": [
+     76.7,
+     76.7
+    ],
+    "all": [
+     80.34,
+     80.34
+    ]
+   },
+   "mIoU": {
+    "none": {
+     "point": 76.7041,
+     "lo": 75.1644,
+     "hi": 78.0878
+    },
+    "b16all": {
+     "point": 79.7161,
+     "lo": 78.0109,
+     "hi": 81.2141
+    },
+    "all": {
+     "point": 80.3359,
+     "lo": 78.6029,
+     "hi": 81.8643
+    },
+    "online_0.3": {
+     "point": 79.3813,
+     "lo": 77.7436,
+     "hi": 80.8417
+    },
+    "cascade_online_0.3": {
+     "point": 80.2239,
+     "lo": 78.4996,
+     "hi": 81.7391
+    }
+   },
+   "bIoU": {
+    "none": {
+     "point": 25.6813,
+     "lo": 24.9537,
+     "hi": 26.383
+    },
+    "b16all": {
+     "point": 25.3278,
+     "lo": 24.5328,
+     "hi": 26.1011
+    },
+    "all": {
+     "point": 30.4074,
+     "lo": 29.4767,
+     "hi": 31.3721
+    },
+    "online_0.3": {
+     "point": 27.689,
+     "lo": 26.8361,
+     "hi": 28.548
+    },
+    "cascade_online_0.3": {
+     "point": 27.1832,
+     "lo": 26.3117,
+     "hi": 28.0329
+    }
+   },
+   "share@0.3": {
+    "gate": {
+     "GRACE online": {
+      "point": 0.7257,
+      "lo": 0.6234,
+      "hi": 0.8493
+     },
+     "entropy per-image": {
+      "point": 0.5082,
+      "lo": 0.4521,
+      "hi": 0.5756
+     },
+     "random": {
+      "point": 0.3972,
+      "lo": 0.3209,
+      "hi": 0.4852
+     }
+    },
+    "cascade": {
+     "GRACE online": {
+      "point": 0.7868,
+      "lo": 0.5961,
+      "hi": 1.1579
+     },
+     "entropy per-image": {
+      "point": 0.5825,
+      "lo": 0.4709,
+      "hi": 0.7614
+     },
+     "random": {
+      "point": 0.3293,
+      "lo": 0.1708,
+      "hi": 0.4963
+     }
+    }
+   },
+   "boundary_share@0.3": {
+    "gate": {
+     "GRACE online": {
+      "point": 0.4115,
+      "lo": 0.3429,
+      "hi": 0.4815
+     },
+     "entropy per-image": {
+      "point": 0.2397,
+      "lo": 0.1981,
+      "hi": 0.2776
+     },
+     "random": {
+      "point": 0.2289,
+      "lo": 0.1682,
+      "hi": 0.2888
+     }
+    },
+    "cascade": {
+     "GRACE online": {
+      "point": 0.3363,
+      "lo": 0.2946,
+      "hi": 0.3774
+     },
+     "entropy per-image": {
+      "point": 0.2357,
+      "lo": 0.2157,
+      "hi": 0.2544
+     },
+     "random": {
+      "point": 0.2381,
+      "lo": 0.2066,
+      "hi": 0.2698
+     }
+    }
+   },
+   "paired": {
+    "gate": {
+     "GRACE online - entropy per-image": {
+      "point": 0.2175,
+      "lo": 0.1049,
+      "hi": 0.3403,
+      "p_one_sided": 0.0005
+     },
+     "GRACE online - random": {
+      "point": 0.3285,
+      "lo": 0.2158,
+      "hi": 0.4553,
+      "p_one_sided": 0.0
+     }
+    },
+    "cascade": {
+     "GRACE online - entropy per-image": {
+      "point": 0.2043,
+      "lo": 0.0081,
+      "hi": 0.4816,
+      "p_one_sided": 0.019
+     },
+     "GRACE online - random": {
+      "point": 0.4575,
+      "lo": 0.223,
+      "hi": 0.8544,
+      "p_one_sided": 0.0
+     }
+    }
+   }
+  },
+  "context60": {
+   "images": 5105,
+   "check_mIoU_vs_mmseg": {
+    "none": [
+     32.57,
+     32.57
+    ],
+    "all": [
+     36.7,
+     36.7
+    ]
+   },
+   "mIoU": {
+    "none": {
+     "point": 32.5724,
+     "lo": 31.9899,
+     "hi": 33.0752
+    },
+    "b16all": {
+     "point": 35.7893,
+     "lo": 35.1057,
+     "hi": 36.3708
+    },
+    "all": {
+     "point": 36.7024,
+     "lo": 35.9892,
+     "hi": 37.3327
+    },
+    "online_0.3": {
+     "point": 34.7406,
+     "lo": 34.0979,
+     "hi": 35.3135
+    },
+    "cascade_online_0.3": {
+     "point": 36.2413,
+     "lo": 35.5496,
+     "hi": 36.8618
+    }
+   },
+   "bIoU": {
+    "none": {
+     "point": 15.505,
+     "lo": 15.2298,
+     "hi": 15.7455
+    },
+    "b16all": {
+     "point": 18.4815,
+     "lo": 18.1341,
+     "hi": 18.7838
+    },
+    "all": {
+     "point": 21.3657,
+     "lo": 20.9654,
+     "hi": 21.7349
+    },
+    "online_0.3": {
+     "point": 17.8691,
+     "lo": 17.5479,
+     "hi": 18.1733
+    },
+    "cascade_online_0.3": {
+     "point": 19.7899,
+     "lo": 19.4051,
+     "hi": 20.1268
+    }
+   },
+   "share@0.3": {
+    "gate": {
+     "GRACE online": {
+      "point": 0.4998,
+      "lo": 0.4673,
+      "hi": 0.5321
+     },
+     "entropy per-image": {
+      "point": 0.4193,
+      "lo": 0.4022,
+      "hi": 0.437
+     },
+     "random": {
+      "point": 0.3557,
+      "lo": 0.3274,
+      "hi": 0.3835
+     }
+    },
+    "cascade": {
+     "GRACE online": {
+      "point": 0.5013,
+      "lo": 0.4463,
+      "hi": 0.5587
+     },
+     "entropy per-image": {
+      "point": 0.4245,
+      "lo": 0.3937,
+      "hi": 0.4574
+     },
+     "random": {
+      "point": 0.4065,
+      "lo": 0.3638,
+      "hi": 0.4525
+     }
+    }
+   },
+   "boundary_share@0.3": {
+    "gate": {
+     "GRACE online": {
+      "point": 0.3803,
+      "lo": 0.3617,
+      "hi": 0.3992
+     },
+     "entropy per-image": {
+      "point": 0.3273,
+      "lo": 0.3187,
+      "hi": 0.3359
+     },
+     "random": {
+      "point": 0.2841,
+      "lo": 0.2684,
+      "hi": 0.3002
+     }
+    },
+    "cascade": {
+     "GRACE online": {
+      "point": 0.4597,
+      "lo": 0.4368,
+      "hi": 0.4828
+     },
+     "entropy per-image": {
+      "point": 0.363,
+      "lo": 0.3527,
+      "hi": 0.3736
+     },
+     "random": {
+      "point": 0.3309,
+      "lo": 0.3125,
+      "hi": 0.3492
+     }
+    }
+   },
+   "paired": {
+    "gate": {
+     "GRACE online - entropy per-image": {
+      "point": 0.0805,
+      "lo": 0.0448,
+      "hi": 0.1135,
+      "p_one_sided": 0.0
+     },
+     "GRACE online - random": {
+      "point": 0.1441,
+      "lo": 0.0997,
+      "hi": 0.1895,
+      "p_one_sided": 0.0
+     }
+    },
+    "cascade": {
+     "GRACE online - entropy per-image": {
+      "point": 0.0768,
+      "lo": 0.0185,
+      "hi": 0.1312,
+      "p_one_sided": 0.0045
+     },
+     "GRACE online - random": {
+      "point": 0.0948,
+      "lo": 0.0289,
+      "hi": 0.1603,
+      "p_one_sided": 0.001
+     }
+    }
+   }
+  },
+  "context59": {
+   "images": 5105,
+   "check_mIoU_vs_mmseg": {
+    "none": [
+     35.69,
+     35.69
+    ],
+    "all": [
+     39.32,
+     39.32
+    ]
+   },
+   "mIoU": {
+    "none": {
+     "point": 35.6932,
+     "lo": 35.1401,
+     "hi": 36.1772
+    },
+    "b16all": {
+     "point": 38.1898,
+     "lo": 37.5646,
+     "hi": 38.7434
+    },
+    "all": {
+     "point": 39.318,
+     "lo": 38.6716,
+     "hi": 39.9114
+    },
+    "online_0.3": {
+     "point": 37.57,
+     "lo": 36.9633,
+     "hi": 38.1156
+    },
+    "cascade_online_0.3": {
+     "point": 38.7368,
+     "lo": 38.0921,
+     "hi": 39.3085
+    }
+   },
+   "bIoU": {
+    "none": {
+     "point": 16.2601,
+     "lo": 16.0045,
+     "hi": 16.489
+    },
+    "b16all": {
+     "point": 19.0901,
+     "lo": 18.7756,
+     "hi": 19.3847
+    },
+    "all": {
+     "point": 22.4309,
+     "lo": 22.0661,
+     "hi": 22.7803
+    },
+    "online_0.3": {
+     "point": 18.7347,
+     "lo": 18.4325,
+     "hi": 19.0361
+    },
+    "cascade_online_0.3": {
+     "point": 20.541,
+     "lo": 20.2049,
+     "hi": 20.8637
+    }
+   },
+   "share@0.3": {
+    "gate": {
+     "GRACE online": {
+      "point": 0.4921,
+      "lo": 0.4601,
+      "hi": 0.5226
+     },
+     "entropy per-image": {
+      "point": 0.4576,
+      "lo": 0.4384,
+      "hi": 0.4762
+     },
+     "random": {
+      "point": 0.3657,
+      "lo": 0.3407,
+      "hi": 0.3918
+     }
+    },
+    "cascade": {
+     "GRACE online": {
+      "point": 0.4888,
+      "lo": 0.4477,
+      "hi": 0.5302
+     },
+     "entropy per-image": {
+      "point": 0.4357,
+      "lo": 0.4111,
+      "hi": 0.4608
+     },
+     "random": {
+      "point": 0.3753,
+      "lo": 0.342,
+      "hi": 0.4103
+     }
+    }
+   },
+   "boundary_share@0.3": {
+    "gate": {
+     "GRACE online": {
+      "point": 0.3784,
+      "lo": 0.3616,
+      "hi": 0.3952
+     },
+     "entropy per-image": {
+      "point": 0.3489,
+      "lo": 0.3413,
+      "hi": 0.3565
+     },
+     "random": {
+      "point": 0.2911,
+      "lo": 0.2774,
+      "hi": 0.3052
+     }
+    },
+    "cascade": {
+     "GRACE online": {
+      "point": 0.4382,
+      "lo": 0.4189,
+      "hi": 0.4559
+     },
+     "entropy per-image": {
+      "point": 0.3562,
+      "lo": 0.3475,
+      "hi": 0.3648
+     },
+     "random": {
+      "point": 0.3174,
+      "lo": 0.3026,
+      "hi": 0.3327
+     }
+    }
+   },
+   "paired": {
+    "gate": {
+     "GRACE online - entropy per-image": {
+      "point": 0.0346,
+      "lo": -0.0006,
+      "hi": 0.0677,
+      "p_one_sided": 0.0275
+     },
+     "GRACE online - random": {
+      "point": 0.1264,
+      "lo": 0.0877,
+      "hi": 0.1639,
+      "p_one_sided": 0.0
+     }
+    },
+    "cascade": {
+     "GRACE online - entropy per-image": {
+      "point": 0.0532,
+      "lo": 0.0068,
+      "hi": 0.1,
+      "p_one_sided": 0.01
+     },
+     "GRACE online - random": {
+      "point": 0.1136,
+      "lo": 0.0584,
+      "hi": 0.1661,
+      "p_one_sided": 0.0
+     }
+    }
+   }
+  },
+  "coco_stuff": {
+   "images": 5000,
+   "check_mIoU_vs_mmseg": {
+    "none": [
+     23.51,
+     23.51
+    ],
+    "all": [
+     26.53,
+     26.53
+    ]
+   },
+   "mIoU": {
+    "none": {
+     "point": 23.5071,
+     "lo": 22.9913,
+     "hi": 23.8748
+    },
+    "b16all": {
+     "point": 25.7043,
+     "lo": 25.1307,
+     "hi": 26.1428
+    },
+    "all": {
+     "point": 26.5339,
+     "lo": 25.9456,
+     "hi": 26.9906
+    },
+    "online_0.3": {
+     "point": 24.7363,
+     "lo": 24.1887,
+     "hi": 25.1499
+    },
+    "cascade_online_0.3": {
+     "point": 26.0691,
+     "lo": 25.4936,
+     "hi": 26.5084
+    }
+   },
+   "bIoU": {
+    "none": {
+     "point": 11.6911,
+     "lo": 11.4647,
+     "hi": 11.8699
+    },
+    "b16all": {
+     "point": 13.1667,
+     "lo": 12.919,
+     "hi": 13.3772
+    },
+    "all": {
+     "point": 15.285,
+     "lo": 14.9976,
+     "hi": 15.5436
+    },
+    "online_0.3": {
+     "point": 12.9593,
+     "lo": 12.7114,
+     "hi": 13.1577
+    },
+    "cascade_online_0.3": {
+     "point": 13.9139,
+     "lo": 13.6489,
+     "hi": 14.1417
+    }
+   },
+   "share@0.3": {
+    "gate": {
+     "GRACE online": {
+      "point": 0.4039,
+      "lo": 0.3699,
+      "hi": 0.4378
+     },
+     "entropy per-image": {
+      "point": 0.4583,
+      "lo": 0.4389,
+      "hi": 0.479
+     },
+     "random": {
+      "point": 0.3874,
+      "lo": 0.3583,
+      "hi": 0.4181
+     }
+    },
+    "cascade": {
+     "GRACE online": {
+      "point": 0.4417,
+      "lo": 0.4012,
+      "hi": 0.4855
+     },
+     "entropy per-image": {
+      "point": 0.4649,
+      "lo": 0.4374,
+      "hi": 0.4922
+     },
+     "random": {
+      "point": 0.3682,
+      "lo": 0.3286,
+      "hi": 0.4042
+     }
+    }
+   },
+   "boundary_share@0.3": {
+    "gate": {
+     "GRACE online": {
+      "point": 0.3508,
+      "lo": 0.3307,
+      "hi": 0.3723
+     },
+     "entropy per-image": {
+      "point": 0.365,
+      "lo": 0.3531,
+      "hi": 0.3766
+     },
+     "random": {
+      "point": 0.3101,
+      "lo": 0.2918,
+      "hi": 0.3286
+     }
+    },
+    "cascade": {
+     "GRACE online": {
+      "point": 0.3549,
+      "lo": 0.334,
+      "hi": 0.3759
+     },
+     "entropy per-image": {
+      "point": 0.3684,
+      "lo": 0.356,
+      "hi": 0.3801
+     },
+     "random": {
+      "point": 0.3252,
+      "lo": 0.3066,
+      "hi": 0.3424
+     }
+    }
+   },
+   "paired": {
+    "gate": {
+     "GRACE online - entropy per-image": {
+      "point": -0.0544,
+      "lo": -0.0905,
+      "hi": -0.0196,
+      "p_one_sided": 0.9995
+     },
+     "GRACE online - random": {
+      "point": 0.0165,
+      "lo": -0.0277,
+      "hi": 0.0569,
+      "p_one_sided": 0.238
+     }
+    },
+    "cascade": {
+     "GRACE online - entropy per-image": {
+      "point": -0.0233,
+      "lo": -0.072,
+      "hi": 0.0283,
+      "p_one_sided": 0.8255
+     },
+     "GRACE online - random": {
+      "point": 0.0735,
+      "lo": 0.0206,
+      "hi": 0.1323,
+      "p_one_sided": 0.002
+     }
+    }
+   }
+  },
+  "coco_object": {
+   "images": 5000,
+   "check_mIoU_vs_mmseg": {
+    "none": [
+     32.21,
+     32.21
+    ],
+    "all": [
+     37.54,
+     37.54
+    ]
+   },
+   "mIoU": {
+    "none": {
+     "point": 32.214,
+     "lo": 31.016,
+     "hi": 33.0116
+    },
+    "b16all": {
+     "point": 36.2503,
+     "lo": 34.9774,
+     "hi": 37.1212
+    },
+    "all": {
+     "point": 37.5435,
+     "lo": 36.261,
+     "hi": 38.5074
+    },
+    "online_0.3": {
+     "point": 34.7452,
+     "lo": 33.523,
+     "hi": 35.5572
+    },
+    "cascade_online_0.3": {
+     "point": 36.8001,
+     "lo": 35.5355,
+     "hi": 37.7126
+    }
+   },
+   "bIoU": {
+    "none": {
+     "point": 17.737,
+     "lo": 17.1651,
+     "hi": 18.1491
+    },
+    "b16all": {
+     "point": 19.7087,
+     "lo": 19.1261,
+     "hi": 20.1945
+    },
+    "all": {
+     "point": 22.7887,
+     "lo": 22.095,
+     "hi": 23.3596
+    },
+    "online_0.3": {
+     "point": 19.795,
+     "lo": 19.1571,
+     "hi": 20.2735
+    },
+    "cascade_online_0.3": {
+     "point": 20.9547,
+     "lo": 20.3199,
+     "hi": 21.4872
+    }
+   },
+   "share@0.3": {
+    "gate": {
+     "GRACE online": {
+      "point": 0.481,
+      "lo": 0.4317,
+      "hi": 0.5266
+     },
+     "entropy per-image": {
+      "point": 0.4141,
+      "lo": 0.3874,
+      "hi": 0.4395
+     },
+     "random": {
+      "point": 0.3851,
+      "lo": 0.3431,
+      "hi": 0.4293
+     }
+    },
+    "cascade": {
+     "GRACE online": {
+      "point": 0.4266,
+      "lo": 0.3703,
+      "hi": 0.4933
+     },
+     "entropy per-image": {
+      "point": 0.4429,
+      "lo": 0.4067,
+      "hi": 0.4824
+     },
+     "random": {
+      "point": 0.3468,
+      "lo": 0.2935,
+      "hi": 0.405
+     }
+    }
+   },
+   "boundary_share@0.3": {
+    "gate": {
+     "GRACE online": {
+      "point": 0.4145,
+      "lo": 0.375,
+      "hi": 0.4493
+     },
+     "entropy per-image": {
+      "point": 0.3606,
+      "lo": 0.3408,
+      "hi": 0.3793
+     },
+     "random": {
+      "point": 0.3252,
+      "lo": 0.2954,
+      "hi": 0.3562
+     }
+    },
+    "cascade": {
+     "GRACE online": {
+      "point": 0.406,
+      "lo": 0.3732,
+      "hi": 0.4408
+     },
+     "entropy per-image": {
+      "point": 0.3832,
+      "lo": 0.3658,
+      "hi": 0.3993
+     },
+     "random": {
+      "point": 0.3327,
+      "lo": 0.3067,
+      "hi": 0.3602
+     }
+    }
+   },
+   "paired": {
+    "gate": {
+     "GRACE online - entropy per-image": {
+      "point": 0.0669,
+      "lo": 0.018,
+      "hi": 0.1156,
+      "p_one_sided": 0.0045
+     },
+     "GRACE online - random": {
+      "point": 0.0959,
+      "lo": 0.0312,
+      "hi": 0.1633,
+      "p_one_sided": 0.0035
+     }
+    },
+    "cascade": {
+     "GRACE online - entropy per-image": {
+      "point": -0.0163,
+      "lo": -0.0868,
+      "hi": 0.0604,
+      "p_one_sided": 0.639
+     },
+     "GRACE online - random": {
+      "point": 0.0799,
+      "lo": -0.0022,
+      "hi": 0.1734,
+      "p_one_sided": 0.028
+     }
+    }
+   }
+  },
+  "ade20k": {
+   "images": 2000,
+   "check_mIoU_vs_mmseg": {
+    "none": [
+     18.22,
+     18.22
+    ],
+    "all": [
+     20.17,
+     20.17
+    ]
+   },
+   "mIoU": {
+    "none": {
+     "point": 18.2234,
+     "lo": 17.333,
+     "hi": 18.7652
+    },
+    "b16all": {
+     "point": 19.3693,
+     "lo": 18.4832,
+     "hi": 19.9891
+    },
+    "all": {
+     "point": 20.1717,
+     "lo": 19.2491,
+     "hi": 20.8289
+    },
+    "online_0.3": {
+     "point": 19.1962,
+     "lo": 18.2776,
+     "hi": 19.7919
+    },
+    "cascade_online_0.3": {
+     "point": 19.6951,
+     "lo": 18.8052,
+     "hi": 20.3303
+    }
+   },
+   "bIoU": {
+    "none": {
+     "point": 10.5972,
+     "lo": 10.1558,
+     "hi": 10.8762
+    },
+    "b16all": {
+     "point": 11.6058,
+     "lo": 11.1491,
+     "hi": 11.9296
+    },
+    "all": {
+     "point": 13.1006,
+     "lo": 12.577,
+     "hi": 13.5037
+    },
+    "online_0.3": {
+     "point": 11.6942,
+     "lo": 11.2175,
+     "hi": 12.0185
+    },
+    "cascade_online_0.3": {
+     "point": 12.1358,
+     "lo": 11.652,
+     "hi": 12.4849
+    }
+   },
+   "share@0.3": {
+    "gate": {
+     "GRACE online": {
+      "point": 0.4373,
+      "lo": 0.383,
+      "hi": 0.4928
+     },
+     "entropy per-image": {
+      "point": 0.4444,
+      "lo": 0.4001,
+      "hi": 0.4909
+     },
+     "random": {
+      "point": 0.4397,
+      "lo": 0.3901,
+      "hi": 0.4836
+     }
+    },
+    "cascade": {
+     "GRACE online": {
+      "point": 0.3725,
+      "lo": 0.3238,
+      "hi": 0.4234
+     },
+     "entropy per-image": {
+      "point": 0.3939,
+      "lo": 0.3545,
+      "hi": 0.4332
+     },
+     "random": {
+      "point": 0.3575,
+      "lo": 0.3121,
+      "hi": 0.401
+     }
+    }
+   },
+   "boundary_share@0.3": {
+    "gate": {
+     "GRACE online": {
+      "point": 0.3813,
+      "lo": 0.3465,
+      "hi": 0.4162
+     },
+     "entropy per-image": {
+      "point": 0.3438,
+      "lo": 0.3179,
+      "hi": 0.3675
+     },
+     "random": {
+      "point": 0.3385,
+      "lo": 0.3111,
+      "hi": 0.3668
+     }
+    },
+    "cascade": {
+     "GRACE online": {
+      "point": 0.319,
+      "lo": 0.2883,
+      "hi": 0.3477
+     },
+     "entropy per-image": {
+      "point": 0.3366,
+      "lo": 0.3142,
+      "hi": 0.3604
+     },
+     "random": {
+      "point": 0.3102,
+      "lo": 0.2844,
+      "hi": 0.3377
+     }
+    }
+   },
+   "paired": {
+    "gate": {
+     "GRACE online - entropy per-image": {
+      "point": -0.0071,
+      "lo": -0.0631,
+      "hi": 0.0441,
+      "p_one_sided": 0.6155
+     },
+     "GRACE online - random": {
+      "point": -0.0025,
+      "lo": -0.0664,
+      "hi": 0.0623,
+      "p_one_sided": 0.534
+     }
+    },
+    "cascade": {
+     "GRACE online - entropy per-image": {
+      "point": -0.0214,
+      "lo": -0.0786,
+      "hi": 0.0399,
+      "p_one_sided": 0.7905
+     },
+     "GRACE online - random": {
+      "point": 0.015,
+      "lo": -0.0476,
+      "hi": 0.081,
+      "p_one_sided": 0.3355
+     }
+    }
+   }
+  },
+  "cityscapes": {
+   "images": 500,
+   "check_mIoU_vs_mmseg": {
+    "none": [
+     33.52,
+     33.52
+    ],
+    "all": [
+     38.07,
+     38.07
+    ]
+   },
+   "mIoU": {
+    "none": {
+     "point": 33.5155,
+     "lo": 32.4774,
+     "hi": 34.3719
+    },
+    "b16all": {
+     "point": 35.9835,
+     "lo": 34.8662,
+     "hi": 36.9191
+    },
+    "all": {
+     "point": 38.0698,
+     "lo": 36.8272,
+     "hi": 39.1233
+    },
+    "online_0.3": {
+     "point": 35.4097,
+     "lo": 34.3104,
+     "hi": 36.3042
+    },
+    "cascade_online_0.3": {
+     "point": 36.9488,
+     "lo": 35.7939,
+     "hi": 37.9284
+    }
+   },
+   "bIoU": {
+    "none": {
+     "point": 25.1742,
+     "lo": 24.5157,
+     "hi": 25.7221
+    },
+    "b16all": {
+     "point": 27.5145,
+     "lo": 26.7928,
+     "hi": 28.134
+    },
+    "all": {
+     "point": 30.2336,
+     "lo": 29.4111,
+     "hi": 30.9636
+    },
+    "online_0.3": {
+     "point": 27.1638,
+     "lo": 26.4578,
+     "hi": 27.7801
+    },
+    "cascade_online_0.3": {
+     "point": 28.7159,
+     "lo": 27.9526,
+     "hi": 29.3908
+    }
+   },
+   "share@0.3": {
+    "gate": {
+     "GRACE online": {
+      "point": 0.4757,
+      "lo": 0.4408,
+      "hi": 0.5155
+     },
+     "entropy per-image": {
+      "point": 0.5176,
+      "lo": 0.4771,
+      "hi": 0.5614
+     },
+     "random": {
+      "point": 0.3928,
+      "lo": 0.3543,
+      "hi": 0.4314
+     }
+    },
+    "cascade": {
+     "GRACE online": {
+      "point": 0.4734,
+      "lo": 0.4357,
+      "hi": 0.5204
+     },
+     "entropy per-image": {
+      "point": 0.5398,
+      "lo": 0.5024,
+      "hi": 0.5835
+     },
+     "random": {
+      "point": 0.3947,
+      "lo": 0.3612,
+      "hi": 0.4306
+     }
+    }
+   },
+   "boundary_share@0.3": {
+    "gate": {
+     "GRACE online": {
+      "point": 0.4525,
+      "lo": 0.4223,
+      "hi": 0.4895
+     },
+     "entropy per-image": {
+      "point": 0.4802,
+      "lo": 0.4475,
+      "hi": 0.5143
+     },
+     "random": {
+      "point": 0.3559,
+      "lo": 0.3271,
+      "hi": 0.3848
+     }
+    },
+    "cascade": {
+     "GRACE online": {
+      "point": 0.4519,
+      "lo": 0.4189,
+      "hi": 0.4882
+     },
+     "entropy per-image": {
+      "point": 0.5169,
+      "lo": 0.4889,
+      "hi": 0.5484
+     },
+     "random": {
+      "point": 0.3632,
+      "lo": 0.3367,
+      "hi": 0.391
+     }
+    }
+   },
+   "paired": {
+    "gate": {
+     "GRACE online - entropy per-image": {
+      "point": -0.0418,
+      "lo": -0.0852,
+      "hi": 0.0034,
+      "p_one_sided": 0.9585
+     },
+     "GRACE online - random": {
+      "point": 0.0829,
+      "lo": 0.0472,
+      "hi": 0.1235,
+      "p_one_sided": 0.0
+     }
+    },
+    "cascade": {
+     "GRACE online - entropy per-image": {
+      "point": -0.0663,
+      "lo": -0.1096,
+      "hi": -0.0197,
+      "p_one_sided": 0.997
+     },
+     "GRACE online - random": {
+      "point": 0.0787,
+      "lo": 0.0341,
+      "hi": 0.1303,
+      "p_one_sided": 0.0005
+     }
+    }
+   }
+  }
+ },
+ "mean_over_datasets": {
+  "gate": {
+   "share@0.3": {
+    "GRACE online": {
+     "point": 0.5265,
+     "lo": 0.5059,
+     "hi": 0.5466
+    },
+    "entropy per-image": {
+     "point": 0.4554,
+     "lo": 0.443,
+     "hi": 0.4682
+    },
+    "random": {
+     "point": 0.3842,
+     "lo": 0.3676,
+     "hi": 0.4
+    }
+   },
+   "boundary_share@0.3": {
+    "GRACE online": {
+     "point": 0.4112,
+     "lo": 0.398,
+     "hi": 0.4246
+    },
+    "entropy per-image": {
+     "point": 0.3477,
+     "lo": 0.3389,
+     "hi": 0.3553
+    },
+    "random": {
+     "point": 0.3035,
+     "lo": 0.2928,
+     "hi": 0.3152
+    }
+   },
+   "paired": {
+    "GRACE online - entropy per-image": {
+     "point": 0.0711,
+     "lo": 0.0489,
+     "hi": 0.0916,
+     "p_one_sided": 0.0
+    },
+    "GRACE online - random": {
+     "point": 0.1423,
+     "lo": 0.1187,
+     "hi": 0.1663,
+     "p_one_sided": 0.0
+    }
+   }
+  },
+  "cascade": {
+   "share@0.3": {
+    "GRACE online": {
+     "point": 0.5141,
+     "lo": 0.4825,
+     "hi": 0.5618
+    },
+    "entropy per-image": {
+     "point": 0.4636,
+     "lo": 0.446,
+     "hi": 0.4874
+    },
+    "random": {
+     "point": 0.3632,
+     "lo": 0.3378,
+     "hi": 0.3899
+    }
+   },
+   "boundary_share@0.3": {
+    "GRACE online": {
+     "point": 0.4074,
+     "lo": 0.396,
+     "hi": 0.4182
+    },
+    "entropy per-image": {
+     "point": 0.3635,
+     "lo": 0.3574,
+     "hi": 0.3698
+    },
+    "random": {
+     "point": 0.3171,
+     "lo": 0.3085,
+     "hi": 0.3261
+    }
+   },
+   "paired": {
+    "GRACE online - entropy per-image": {
+     "point": 0.0505,
+     "lo": 0.0194,
+     "hi": 0.0887,
+     "p_one_sided": 0.0
+    },
+    "GRACE online - random": {
+     "point": 0.1509,
+     "lo": 0.1124,
+     "hi": 0.2063,
+     "p_one_sided": 0.0
+    }
+   }
+  }
+ }
+}

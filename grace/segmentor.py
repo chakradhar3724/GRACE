@@ -58,6 +58,9 @@ class GraceSegmentation(ProxyCLIPSegmentation):
         # synchronises once per image, so it is on only when GRACE_TIME=1
         self.timing = os.environ.get("GRACE_TIME") == "1"
         self.forward_ms = []
+        # GRACE_FLOPS=1: count matmul/conv FLOPs of pipeline.forward per image with torch.profiler (slow; use --limit)
+        self.count_flops = os.environ.get("GRACE_FLOPS") == "1"
+        self.gflops = []
 
     def predict(self, inputs, data_samples):
         if data_samples is not None:
@@ -68,7 +71,14 @@ class GraceSegmentation(ProxyCLIPSegmentation):
         if self.timing:
             torch.cuda.synchronize()
             t0 = time.perf_counter()
-        res = self.pipeline.forward(img, refine=self.policy)
+        if self.count_flops:
+            from torch.profiler import profile, ProfilerActivity
+            with profile(activities=[ProfilerActivity.CPU], with_flops=True) as prof:
+                res = self.pipeline.forward(img, refine=self.policy)
+            ops = ("aten::mm", "aten::addmm", "aten::bmm", "aten::baddbmm", "aten::conv2d")
+            self.gflops.append(sum(e.flops for e in prof.key_averages() if e.key in ops and e.flops) / 1e9)
+        else:
+            res = self.pipeline.forward(img, refine=self.policy)
         if self.timing:
             torch.cuda.synchronize()
             self.forward_ms.append((time.perf_counter() - t0) * 1e3)

@@ -1,0 +1,46 @@
+{
+  "method": "grace",
+  "dataset": "coco_object",
+  "metrics": {
+    "aAcc": 76.07,
+    "mIoU": 36.48,
+    "mAcc": 54.73,
+    "bIoU": 20.17
+  },
+  "refine": "gonline:lodo16src_coco_object:0.1",
+  "refine_rate": 0.09270906126252038,
+  "window_stats": {
+    "images": 5000,
+    "windows": 12879,
+    "refined": 1194
+  },
+  "model_cfg": {
+    "type": "GraceSegmentation",
+    "clip_type": "openai",
+    "model_type": "ViT-B/16",
+    "vfm_model": "dino",
+    "checkpoint": null,
+    "name_path": "./configs/cls_coco_object.txt",
+    "prob_thd": 0.25,
+    "base_head": "naclip",
+    "refine": "gonline:lodo16src_coco_object:0.1",
+    "max_window_batch": 32,
+    "cascade_arch": "dino_vitb16"
+  },
+  "commits": {
+    "grace": "unknown",
+    "ProxyCLIP": "361e173"
+  },
+  "gpu": "Tesla V100-PCIE-32GB",
+  "limit": 0,
+  "wall_seconds": 426.0,
+  "forward_ms": {
+    "median": 29.89,
+    "mean": 35.29,
+    "n": 4995
+  },
+  "gflops": null,
+  "policy_ms": null,
+  "policy_threshold": 0.9445621967315674,
+  "slurm_job": "27033946"
+}
