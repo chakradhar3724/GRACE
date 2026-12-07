@@ -491,3 +491,38 @@ FLOPs = 2 x MACs; `analysis/phase6d_flops.py` -> results/phase6/flops.json). Cos
 GFLOPs per image, VOC21: cheap head 199, B/16-all 412, B/8-all 1278, gate at 30 % 523 (0.41 of B/8-all),
 cascade at 30 % 672 (0.53). ADE20K: 620 / 1281 / 3979 / 1627 / 2090. One FLOPs task (27032230_38) segfaulted at
 interpreter exit after writing its metrics.
+
+## Phase 6e: CLIP-DINOiser external baseline (2026-12-07)
+
+CLIP-DINOiser (Wysoczanska et al., ECCV 2024; repo a954aae, checkpoint last.pt, OpenCLIP ViT-B-16 laion2b_s34b_b88k)
+ported to MMSeg 1.x as `grace/clip_dinoiser_seg.py` (`eval/run_eval.py --method clipdinoiser`). Its own packages live in
+$PROJ/envs/dinoiser_site (grace env untouched). Own protocol: short side 448, slide 448 / stride 224, FOUND background
+filter on VOC21 and COCO-Object. Jobs: `slurm/jobs/phase6_dinoiser.txt` (array 27053279, full val, --perimage,
+V100) and `slurm/jobs/phase6_dinoiser_flops.txt` (array 27053280, GRACE_FLOPS=1, first 50 images).
+`analysis/phase6e_dinoiser.py` -> results/phase6/dinoiser.json, analysis/figures/phase6e_dinoiser.png; paired image
+bootstrap (2000) of GRACE minus CLIP-DINOiser mIoU (same images, same order).
+
+Reproduction (mIoU, ours / paper): VOC21 61.6 / 62.1, VOC20 80.6 / 80.9, Context60 33.7 / 32.4, Context59 35.8 / 35.9,
+COCO-Stuff 24.6 / 24.6, COCO-Object 34.6 / 34.8, ADE20K 20.1 / 20.0, Cityscapes 31.1 / 31.7. CLIP-DINOiser costs
+387-398 GFLOPs per image (349 ADE20K, 523 Cityscapes), 48 ms median on a V100 for VOC21.
+
+| mIoU (GFLOPs) | CLIP-DINOiser | uniform B/16 | gate @30% | cascade @30% | uniform B/8 |
+|---|---|---|---|---|---|
+| VOC21 | **61.6** (397) | 59.3 (412) | 59.3 (523) | 60.6 (672) | 61.2 (1278) |
+| VOC20 | **80.6** (397) | 79.7 | 79.4 | 80.2 | 80.3 |
+| Context60 | 33.7 (387) | 35.8 (389) | 34.7 | 36.2 | **36.7** |
+| Context59 | 35.8 | 38.2 | 37.6 | 38.7 | **39.3** |
+| COCO-Stuff | 24.6 | 25.7 | 24.7 | 26.1 | **26.5** |
+| COCO-Object | 34.6 | 36.3 | 34.8 | 36.8 | **37.5** |
+| ADE20K | 20.1 (349) | 19.4 (1281) | 19.2 | 19.7 | **20.2** (3979) |
+| Cityscapes | 31.1 (523) | 36.0 (1450) | 35.4 | 37.0 | **38.1** (4057) |
+| mean | 40.3 | 41.3 | 40.6 | 41.9 | 42.5 |
+
+Paired CIs (GRACE cascade @30% minus CLIP-DINOiser): VOC21 -1.0 [-2.5, +0.5], VOC20 -0.4 [-1.9, +1.2] (ties);
+Context60 +2.6, Context59 +2.9, COCO-Stuff +1.5, COCO-Object +2.2, Cityscapes +5.8 (all CIs above 0); ADE20K -0.4
+[-1.1, +0.4] (tie). Gate @30% vs CLIP-DINOiser: worse on VOC21 (-2.3) and ADE20K (-0.9), tie on VOC20, COCO-Stuff,
+COCO-Object, better on Context and Cityscapes. CLIP-DINOiser is cheaper: at about 390 GFLOPs it sits between the
+cheap head and the GRACE points on the 448-short-side sets. On ADE20K and Cityscapes the GRACE protocol uses larger
+inputs, so FLOPs there are not like for like. At about equal FLOPs, uniform B/16 (training-free) beats CLIP-DINOiser on
+Context60, Context59, COCO-Stuff and COCO-Object (+1.1 to +2.4); CLIP-DINOiser wins VOC21 (+2.3) and ties VOC20, which is
+largely its FOUND background filter.

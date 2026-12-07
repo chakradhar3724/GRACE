@@ -1,0 +1,9 @@
+# Phase 6e FLOPs: GRACE_FLOPS=1 JOBS_FILE=phase6_dinoiser_flops.txt sbatch --constraint=V100 --time=00:40:00 --array=0-7 slurm/phase2_reproduce.sbatch --limit 50
+--method clipdinoiser --dataset voc21 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_flops/voc21/clipdinoiser
+--method clipdinoiser --dataset voc20 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_flops/voc20/clipdinoiser
+--method clipdinoiser --dataset context60 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_flops/context60/clipdinoiser
+--method clipdinoiser --dataset context59 --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_flops/context59/clipdinoiser
+--method clipdinoiser --dataset coco_stuff --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_flops/coco_stuff/clipdinoiser
+--method clipdinoiser --dataset coco_object --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_flops/coco_object/clipdinoiser
+--method clipdinoiser --dataset ade20k --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_flops/ade20k/clipdinoiser
+--method clipdinoiser --dataset cityscapes --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_flops/cityscapes/clipdinoiser

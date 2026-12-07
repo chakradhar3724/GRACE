@@ -1,0 +1,10 @@
+# Phase 6e: CLIP-DINOiser (official checkpoint, grace/clip_dinoiser_seg.py) on the 8 benchmarks, V100 timing, per-image stats.
+#   GRACE_TIME=1 JOBS_FILE=phase6_dinoiser.txt sbatch --constraint=V100 --time=01:30:00 --array=0-7 slurm/phase2_reproduce.sbatch
+--method clipdinoiser --dataset voc21 --perimage --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_dinoiser/voc21/clipdinoiser
+--method clipdinoiser --dataset voc20 --perimage --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_dinoiser/voc20/clipdinoiser
+--method clipdinoiser --dataset context60 --perimage --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_dinoiser/context60/clipdinoiser
+--method clipdinoiser --dataset context59 --perimage --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_dinoiser/context59/clipdinoiser
+--method clipdinoiser --dataset coco_stuff --perimage --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_dinoiser/coco_stuff/clipdinoiser
+--method clipdinoiser --dataset coco_object --perimage --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_dinoiser/coco_object/clipdinoiser
+--method clipdinoiser --dataset ade20k --perimage --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_dinoiser/ade20k/clipdinoiser
+--method clipdinoiser --dataset cityscapes --perimage --out /projects/academic/shamsadp/cpeddave/grace/outputs/phase6_dinoiser/cityscapes/clipdinoiser

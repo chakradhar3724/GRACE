@@ -1,0 +1,35 @@
+{
+  "method": "clipdinoiser",
+  "dataset": "voc20",
+  "metrics": {
+    "aAcc": 85.4,
+    "mIoU": 64.47,
+    "mAcc": 84.28
+  },
+  "refine": null,
+  "refine_rate": null,
+  "window_stats": {
+    "images": 50,
+    "windows": 114,
+    "refined": 0
+  },
+  "model_cfg": {
+    "type": "ClipDinoiserSegmentation",
+    "apply_found": false
+  },
+  "commits": {
+    "grace": "unknown",
+    "ProxyCLIP": "361e173"
+  },
+  "gpu": "Tesla V100-PCIE-32GB",
+  "limit": 50,
+  "wall_seconds": 24.6,
+  "forward_ms": null,
+  "gflops": {
+    "mean": 397.455,
+    "n": 50
+  },
+  "policy_ms": null,
+  "policy_threshold": null,
+  "slurm_job": "27053575"
+}

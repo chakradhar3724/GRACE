@@ -44,6 +44,9 @@ METHODS = {
     "naclip": ("NACLIP", ["custom_datasets", "naclip"]),
     "sclip": ("SCLIP", ["custom_datasets", "clip_segmentor"]),
     "grace": ("ProxyCLIP", ["custom_datasets", "grace.segmentor"]),
+    # Phase 6e: CLIP-DINOiser, official inference ported to MMSeg 1.x (grace/clip_dinoiser_seg.py); ProxyCLIP's
+    # dataset configs with the official CLIP-DINOiser test size (short side 448, slide 448 / 224)
+    "clipdinoiser": ("ProxyCLIP", ["custom_datasets", "grace.clip_dinoiser_seg"]),
 }
 
 
@@ -132,6 +135,16 @@ def main():
             m.vfm_arch = args.vfm_arch
         if args.cascade_arch:
             m.cascade_arch = args.cascade_arch
+    if args.method == "clipdinoiser":
+        from mmseg.registry import DATASETS as DS_REG
+        classes = DS_REG.get(cfg.test_dataloader.dataset.type).METAINFO["classes"]
+        # background filter on VOC21 and COCO-Object only, as the official main_eval.py
+        cfg.model = dict(type="ClipDinoiserSegmentation", class_names=list(classes),
+                         apply_found=args.dataset in ("voc21", "coco_object"))
+        m = cfg.model
+        for step in cfg.test_dataloader.dataset.pipeline:
+            if step["type"] == "Resize":
+                step["scale"] = (2048, 448)
     if args.slide_stride:
         m.slide_stride = args.slide_stride
     if args.method == "naclip":

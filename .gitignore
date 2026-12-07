@@ -27,3 +27,4 @@ results/phase4/models*/
 results/phase4/transfer/*.csv
 results/phase4_debug/
 results/phase6/runs/ci/**/perimage.npz
+results/phase6/runs/dinoiser/**/perimage.npz

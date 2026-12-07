@@ -1,0 +1,37 @@
+{
+  "method": "clipdinoiser",
+  "dataset": "cityscapes",
+  "metrics": {
+    "aAcc": 77.45,
+    "mIoU": 31.12,
+    "mAcc": 42.17,
+    "bIoU": 19.61
+  },
+  "refine": null,
+  "refine_rate": null,
+  "window_stats": {
+    "images": 500,
+    "windows": 1500,
+    "refined": 0
+  },
+  "model_cfg": {
+    "type": "ClipDinoiserSegmentation",
+    "apply_found": false
+  },
+  "commits": {
+    "grace": "unknown",
+    "ProxyCLIP": "361e173"
+  },
+  "gpu": "Tesla V100-PCIE-32GB",
+  "limit": 0,
+  "wall_seconds": 58.8,
+  "forward_ms": {
+    "median": 71.61,
+    "mean": 71.57,
+    "n": 495
+  },
+  "gflops": null,
+  "policy_ms": null,
+  "policy_threshold": null,
+  "slurm_job": "27053279"
+}
