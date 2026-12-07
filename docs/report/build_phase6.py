@@ -132,7 +132,8 @@ def dino_table(dn):
     return "\n".join(out)
 
 
-def main():
+def fills():
+    """Placeholder -> HTML for every {{...}} used by the Phase 6 template (also used by build_phase0-6.py)."""
     sh, c, fl, dn = load("share_at_rate0.3.json"), load("ci_summary.json"), load("flops.json"), load("dinoiser.json")
     # stride-112 latency only (the s224 family re-runs B/16-all at stride 224); B/16-all at stride 112 is logged
     # either as cascade/b16all or as the uniform-refiner run all_dino_vitb16
@@ -164,6 +165,11 @@ def main():
         "DINO_MEAN": f"{dn['mean_mIoU']['clipdinoiser']:.1f}",
         "CASC_MEAN": f"{dn['mean_mIoU']['cascade @30%']:.1f}",
     }
+    return fill
+
+
+def main():
+    fill = fills()
     t = (HERE / "Phase6_Evaluation_Report.template.html").read_text()
     for k, v in fill.items():
         t = t.replace("{{" + k + "}}", v)
