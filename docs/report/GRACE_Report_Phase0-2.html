@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>GRACE: Gain-guided Refinement with Adaptive Conditional Execution — Report on Phases 0 to 2</title>
+<style>
+  @page { size: Letter; margin: 22mm 22mm 22mm 22mm; }
+  * { box-sizing: border-box; }
+  body { font: 11pt/1.5 "Times New Roman", Times, Georgia, serif; color: #111; margin: 0; text-align: justify; hyphens: auto; }
+  h1 { font-size: 19pt; text-align: center; margin: 0 0 2mm; line-height: 1.25; }
+  .subtitle { text-align: center; font-size: 12.5pt; margin: 0 0 1.5mm; }
+  .meta { text-align: center; font-size: 10.5pt; color: #444; margin-bottom: 8mm; }
+  h2 { font-size: 13.5pt; margin: 7mm 0 2.5mm; break-after: avoid; }
+  h3 { font-size: 11.5pt; margin: 4.5mm 0 1.8mm; break-after: avoid; }
+  h4 { font-size: 11pt; font-style: italic; font-weight: normal; margin: 3.5mm 0 1.2mm; break-after: avoid; }
+  p { margin: 0 0 2.6mm; }
+  .abstract { margin: 0 8mm 6mm; font-size: 10.5pt; }
+  .abstract h2 { text-align: center; font-size: 12pt; margin: 0 0 2mm; }
+  ol, ul { margin: 1mm 0 3mm; padding-left: 7mm; }
+  li { margin: 0.8mm 0; }
+  table { border-collapse: collapse; width: 100%; margin: 2mm auto 1.5mm; font-size: 9.4pt; break-inside: avoid; text-align: left; }
+  th, td { padding: 1mm 2mm; vertical-align: top; }
+  thead th { border-top: 1.5px solid #111; border-bottom: 1px solid #111; }
+  tbody tr:last-child td { border-bottom: 1.5px solid #111; }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  tr.sep td { border-top: 0.6px solid #888; }
+  td:first-child { white-space: nowrap; }
+  .caption { font-size: 9.6pt; text-align: center; margin: 0 6mm 4.5mm; }
+  .caption b { font-weight: bold; }
+  figure { margin: 3mm 0 1mm; break-inside: avoid; }
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2mm; }
+  .grid img { width: 100%; height: 28mm; object-fit: cover; }
+  .grid span { display: block; text-align: center; font-size: 9pt; }
+  code { font: 9.2pt "Courier New", monospace; }
+  .pb { break-before: page; }
+  .refs { font-size: 9.6pt; padding-left: 8mm; }
+  .refs li { margin: 0.8mm 0; text-align: left; }
+  .keep { break-inside: avoid; }
+  svg text { font-family: "Helvetica Neue", Arial, sans-serif; }
+</style>
+</head>
+<body>
+
+<h1>GRACE: Gain-guided Refinement with Adaptive Conditional Execution</h1>
+<div class="subtitle">for Efficient Open-Vocabulary Semantic Segmentation</div>
+<div class="meta">Progress report: Phases 0 to 2 (computing setup, datasets, baselines and shared pipeline) · December 2026</div>
+
+<div class="abstract">
+<h2>Abstract</h2>
+<p>Open-vocabulary semantic segmentation (OVSS) assigns a label to every pixel of an image, where the labels can be any category written in plain text rather than a fixed list chosen at training time. The strongest training-free OVSS methods today combine CLIP, which understands language, with a second vision foundation model such as DINOv2 or SAM, which supplies the spatial detail CLIP is missing. The catch is that this second model is run on every part of every image, even though it only helps in some places. In ProxyCLIP, for instance, adding the DINO branch takes the cost from roughly 44 to 81 GFLOPs compared with a CLIP-only method (Huang et al., 2026). In this project I propose GRACE (Gain-guided Refinement with Adaptive Conditional Execution). GRACE looks at the cheap CLIP-only prediction for each image window and uses a small estimator to predict how much the expensive refinement would improve it. Refinement is then run only where that predicted improvement is worth the cost.</p>
+<p>This report covers the first three phases of the project. I set up the full computing environment on the University at Buffalo's CCR cluster, prepared and checked all eight standard OVSS benchmarks, and reproduced the published results of ProxyCLIP, NACLIP and SCLIP; ProxyCLIP is within 0.06 mIoU of its paper on seven of the eight benchmarks. I then built a single shared pipeline in which the cheap path (a NACLIP head) and the expensive path (ProxyCLIP's DINO proxy attention) share everything else, so that any subset of windows can be refined. When every window is refined, this pipeline gives exactly ProxyCLIP's mIoU on all five benchmarks checked, and runs 1.4 to 3.4 times faster than the official code. Measured on it, refinement adds 2.0 to 6.5 mIoU but accounts for 84% of the computation. That gap between cost and benefit is the room GRACE is designed to exploit, and the remaining phases, starting with an oracle study of how unevenly the benefit is spread, are laid out at the end of the report.</p>
+</div>
+
+<h2>1. Introduction</h2>
+<p>Semantic segmentation means giving every pixel in an image a class label. It sits underneath many practical systems, from self-driving cars to medical image analysis. Most segmentation models, however, can only recognise the categories they were trained on. My own starting point for this project shows the problem clearly: a frozen DINOv2 encoder with a trained decoder reached about 50.1% mIoU on ADE20K, but it could only ever predict those 150 classes.</p>
+<p>Vision-language models changed this. CLIP was trained on a very large number of image-caption pairs, and it can recognise a category from its name alone. That is what makes open-vocabulary segmentation possible. The weakness is that CLIP learned to match whole images to captions, not to locate objects, so its pixel-level predictions tend to be noisy and its boundaries rough. Self-supervised models like DINOv2 have the opposite profile. They capture object shape and boundaries well but know nothing about language. Several recent methods put the two together, letting CLIP decide what is in the image and DINOv2 or SAM decide where it is, and they reach state-of-the-art accuracy without any extra training.</p>
+<p>The problem I want to look at is the cost of doing this. These methods run the second model on every sliding window of every image. Yet many windows are already segmented correctly by CLIP alone, and in others the refinement changes very little. Some recent methods do adapt their refinement, but they make the decision after the refinement has already been computed, or they save compute somewhere else, for example by skipping classes or switching to a smaller model. As far as I can find, none of them asks the simpler question first: is refinement going to help this window at all?</p>
+<p>There is a subtle point here that shapes the whole project. Being uncertain is not the same as being fixable. CLIP can be unsure about a region that no amount of refinement will correct, and it can be confident about a boundary that refinement would fix easily. A selector based only on confidence will therefore waste effort in some places and miss easy gains in others. A selector trained to predict the improvement itself could do better, and the difference should matter most on categories and datasets it has never seen.</p>
+<p>The objectives of this project are:</p>
+<ol>
+  <li>To measure how unevenly the benefit of structural refinement is spread across image windows.</li>
+  <li>To design a lightweight estimator that predicts this benefit from the CLIP-only output.</li>
+  <li>To use the estimator to run refinement only where it is worthwhile, and to measure the real savings in computation.</li>
+  <li>To compare this approach with confidence-based selection and existing efficient methods, including on unseen datasets.</li>
+</ol>
+<p>The project is organised in seven phases: computing setup (Phase 0), datasets (Phase 1), baselines and a shared pipeline (Phase 2), an oracle study with a go/no-go decision (Phase 3), the benefit estimator (Phase 4), the gated pipeline (Phase 5), full evaluation (Phase 6), and writing and delivery (Phase 7). Phases 0 to 2 lay the foundation every later result depends on: an environment in which experiments can run reliably, eight benchmarks prepared in the standard way, and baselines whose numbers match the published ones. This report describes that work in Section 3 and the plan for the remaining phases in Section 4.</p>
+
+<h2>2. Literature Survey</h2>
+<p>ProxyCLIP (Lan et al., 2024) is the method GRACE builds on most directly. It keeps CLIP's language understanding but replaces CLIP's final-layer attention with spatial correspondences from a vision foundation model such as DINOv2, which effectively tells CLIP which patches belong to the same object. Without any training, it raised the average mIoU across eight benchmarks from 40.3% to 44.4%. The extra backbone, though, runs on every window, which nearly doubles the computation of a CLIP-only method.</p>
+<p>CLIP-DINOiser (Wysoczańska et al., 2024) tackles the cost from a different direction. Its authors found that the spatial information DINO provides can be learned from CLIP's own features with just two light convolutional layers, so at test time no DINO pass is needed at all. For this project it is an important point of comparison: any method that claims to save refinement cost has to be measured against something this cheap.</p>
+<p>Talk2DINO (Barsellotti et al., 2025) turns the usual approach around. Instead of improving CLIP with DINOv2, it learns to map CLIP's text embeddings into DINOv2's feature space, so DINOv2 can segment open-vocabulary categories by itself. During training it uses DINOv2's attention maps to choose which patches to align with the text. It confirms that linking CLIP and DINOv2 is already well explored, which is why my contribution is not about how to combine them.</p>
+<p>LPOSS (Stojnić et al., 2025) improves CLIP's predictions through label propagation. It builds a graph from a vision model's patch similarities and spreads labels across it, first between patches and then between pixels, which sharpens boundaries noticeably. It works on the whole image at once rather than window by window, and like ProxyCLIP it refines everywhere.</p>
+<p>Trident (Shi et al., 2025) uses three foundation models together. CLIP and DINO features are extracted from sub-images and stitched back together, SAM's encoder adds global context, and CLIP's rough output is turned into prompts for a final SAM refinement step. This pushed the eight-benchmark average from 44.4 to 48.6 mIoU. The authors also point out that SAM adds a lot of memory use and inference time, which makes Trident a natural second test case for GRACE.</p>
+<p>Feedback Self-adaptive Attention (Chi et al., 2025) starts from the observation that improvements made inside CLIP's attention layers often do not survive to the final prediction. It feeds information from the output back into the intermediate attention and prunes away low-confidence relationships. So confidence-guided, selective refinement does already exist. The difference from my idea is that its selection happens inside the refinement, which still runs in full.</p>
+<p>DR-Seg (Feng et al., 2026) focuses on remote-sensing images. It splits CLIP's features into a semantic part and a structural part, refines the structural part with DINO-guided graph rectification, and then blends the original and refined predictions according to their uncertainty. The blending is adaptive, but it happens after both branches have been computed, so the full cost of refinement is always paid.</p>
+<p>HOPS (Li et al., 2026) applies the same CLIP-plus-DINO idea to part segmentation, where the task is to segment the parts of an object rather than the object as a whole. It filters out irrelevant activations with an attention-aware module and fills in incomplete parts with an affinity-guided module. It shows the approach is spreading to finer-grained tasks, although its goal is accuracy rather than efficiency.</p>
+<p>Dynamic Token Pruning (Tang et al., 2023) is one of the clearest examples of saving computation in segmentation. It lets "easy" image tokens leave a vision transformer early once their prediction is confident, cutting 20 to 35% of the computation with no loss in accuracy. It was designed for closed-vocabulary models, but it shows that skipping work based on the model's own output can give real savings.</p>
+<p>ActiveSAM (Tien and Shen, 2026) speeds up SAM 3 for open-vocabulary segmentation. It first runs a quick low-resolution preview to guess which classes are actually in the image, and then decodes full-resolution masks only for those classes. On datasets with large vocabularies it reports 7.3 to 12.2 times faster inference. Its savings come from skipping classes, which is a different axis from skipping refinement.</p>
+<p>AdaDINO (Zhao et al., 2026) builds several DINO-based networks of different sizes for open-vocabulary perception on edge devices. A learned regressor predicts how much accuracy each network would keep for a given set of class names, and the system picks the cheapest one that is accurate enough, saving about 37% of computation. This is the closest existing work to the idea of predicting accuracy before deciding what to run. The key difference is that AdaDINO decides from the class names, whereas GRACE decides from what it sees in each window.</p>
+<p>Jitkrittum et al. (2023) study model cascades, where a cheap model handles easy inputs and passes difficult ones to an expensive model. They show that deciding by confidence works surprisingly well in many cases, but that it can break down when the expensive model is a specialist or when the test data differs from the training data. In those situations a learned decision rule does better. Open-vocabulary segmentation is exactly this kind of situation, since the categories at test time are often unseen, and this paper is the main theoretical motivation for GRACE.</p>
+<p>ConfidNet (Corbière et al., 2019) trains a small network to predict whether a model's prediction is correct, instead of trusting the softmax score. On segmentation it finds errors a little better than plain confidence does. It predicts the error of one model, while GRACE needs to predict the difference between two, the base prediction and the refined one. ConfidNet is therefore a useful baseline to show whether modelling the refiner actually matters.</p>
+<p>Taken together, these papers show that combining CLIP with structural foundation models, refining selectively and making inference efficient have each been studied in depth. What I have not found is a method that predicts the benefit of structural refinement before running it in open-vocabulary segmentation, and uses that prediction to avoid unnecessary computation. That is the gap this project addresses.</p>
+
+<h2 class="pb">3. Methodology</h2>
+<p>This section first summarises the GRACE design, then describes the work completed in Phases 0 to 2: the computing environment (Section 3.2), the datasets (Section 3.3), and the baselines and shared pipeline (Section 3.4). Section 3.5 summarises what these phases established.</p>
+
+<h3>3.1 The GRACE design</h3>
+<p>GRACE splits inference into a cheap path, which always runs, and an expensive path, which runs only when it is expected to help. Each input image is divided into overlapping sliding windows. For every window, a CLIP-only head produces a first segmentation at low cost. A small benefit estimator then looks at features of that first prediction (its entropy, the gap between the top two classes, the number of classes present, how much neighbouring patches disagree, and a pooled summary of the CLIP features) and predicts how much refinement would improve the window. Windows are ranked by predicted gain; only those above a threshold, or within a fixed computation budget, are sent to the expensive refinement, and refined and unrefined windows are merged into the final map. Because the decision is made before refinement, skipped windows never touch the second model, so the saving is real rather than theoretical. The estimator is trained on the improvement refinement actually produces, measured on COCO-Stuff training images, not on CLIP's confidence.</p>
+<p>Phases 0 to 2 fixed the two ends of this design. The cheap path is the NACLIP head (Hajimiri et al., 2025) on a CLIP ViT-B/16, and the expensive path is ProxyCLIP's proxy attention driven by DINO ViT-B/8 (Lan et al., 2024), the setting of ProxyCLIP's main results. Figure 1 shows the pipeline; the estimator and the selection step are built in Phases 4 and 5.</p>
+<figure class="keep">
+<svg viewBox="0 0 760 150" width="100%">
+  <defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 z" fill="#444"/></marker></defs>
+  <g font-size="10" stroke-width="1.1">
+    <rect x="0" y="50" width="78" height="46" rx="3" fill="#f3f3f3" stroke="#666"/><text x="39" y="70" text-anchor="middle">image</text><text x="39" y="85" text-anchor="middle" fill="#555">336-px windows</text>
+    <line x1="78" y1="73" x2="96" y2="73" stroke="#444" marker-end="url(#a)"/>
+    <rect x="98" y="44" width="140" height="58" rx="3" fill="#e8f0fb" stroke="#2b5d9b"/><text x="168" y="62" text-anchor="middle" font-weight="600">shared CLIP ViT-B/16</text><text x="168" y="77" text-anchor="middle">layers 1 … L−1, q/k/v</text><text x="168" y="92" text-anchor="middle" fill="#555">computed once</text>
+    <line x1="238" y1="73" x2="256" y2="73" stroke="#444" marker-end="url(#a)"/>
+    <rect x="258" y="44" width="122" height="58" rx="3" fill="#e8f0fb" stroke="#2b5d9b"/><text x="319" y="62" text-anchor="middle" font-weight="600">cheap path</text><text x="319" y="77" text-anchor="middle">NACLIP head</text><text x="319" y="92" text-anchor="middle" fill="#555">every window</text>
+    <line x1="380" y1="73" x2="398" y2="73" stroke="#444" marker-end="url(#a)"/>
+    <rect x="400" y="44" width="122" height="58" rx="3" fill="#fff6e0" stroke="#9a6700" stroke-dasharray="4 2"/><text x="461" y="62" text-anchor="middle" font-weight="600">benefit estimator</text><text x="461" y="77" text-anchor="middle">predicted gain</text><text x="461" y="92" text-anchor="middle" fill="#555">(Phases 4–5)</text>
+    <line x1="522" y1="73" x2="540" y2="73" stroke="#444" marker-end="url(#a)"/>
+    <rect x="542" y="10" width="128" height="52" rx="3" fill="#eaf6ec" stroke="#1a7f37"/><text x="606" y="30" text-anchor="middle" font-weight="600">expensive path</text><text x="606" y="45" text-anchor="middle">DINO ViT-B/8 + proxy attn</text><text x="606" y="57" text-anchor="middle" fill="#555" font-size="9">selected windows only</text>
+    <rect x="542" y="86" width="128" height="44" rx="3" fill="#f3f3f3" stroke="#666"/><text x="606" y="105" text-anchor="middle">keep cheap result</text><text x="606" y="120" text-anchor="middle" fill="#555" font-size="9">other windows</text>
+    <line x1="530" y1="73" x2="540" y2="40" stroke="#444" marker-end="url(#a)"/><line x1="530" y1="73" x2="540" y2="104" stroke="#444" marker-end="url(#a)"/>
+    <line x1="670" y1="36" x2="700" y2="66" stroke="#444" marker-end="url(#a)"/><line x1="670" y1="108" x2="700" y2="82" stroke="#444" marker-end="url(#a)"/>
+    <rect x="702" y="58" width="56" height="30" rx="3" fill="#f3f3f3" stroke="#666"/><text x="730" y="77" text-anchor="middle">merge</text>
+  </g>
+</svg>
+</figure>
+<div class="caption"><b>Figure 1.</b> The GRACE pipeline. Refining every window reproduces ProxyCLIP; refining none gives the NACLIP head under ProxyCLIP's protocol. The dashed block is the subject of the later phases.</div>
+
+<h3>3.2 Phase 0: Computing environment</h3>
+<p>All computation runs as Slurm batch jobs on the University at Buffalo's Center for Computational Research (CCR). The project account gives access to the <code>debug</code> partition (A40 GPUs, one-hour limit) for testing and the <code>general-compute</code> partition for real runs, where 24 A100-PCIe-40GB and 16 V100-32GB GPUs are usable. The four H100 nodes cannot run the CUDA 11.7 / PyTorch 1.13 stack the baselines require, so accuracy jobs request an A100 or V100, and all timing runs use an A100 only, so that latencies are comparable.</p>
+<p>The main constraint was storage. The shared group folder had 34 GB free, while the original plan assumed about 100 GB. Instead of requesting more quota, I adopted a "lean" design: datasets are kept only as compact archives in project storage; each job unpacks them onto the compute node's own local disk (880 GB at 427 MB/s), and only small result tables are written back. The whole project used 12 GB at the end of Phase 2.</p>
+<p>A single conda environment, built by a script and frozen to exact versions, holds the full stack: Python 3.10, PyTorch 1.13.1 with CUDA 11.7, mmcv 2.0.1, mmengine 0.8.4, MMSegmentation 1.1.1, timm 0.4.12 and fvcore for FLOP counting. Several versions had to be pinned because newer releases broke the stack (for example yapf 0.40.1 for mmengine, and the DINOv2 hub code at a commit that still supports PyTorch 1.13). Two test jobs confirmed that the GPUs, CUDA, the local disk and outbound internet access from compute nodes all work.</p>
+
+<h3>3.3 Phase 1: Datasets</h3>
+<p>I prepared the eight standard benchmarks for training-free OVSS (Table 1). A single job downloads each dataset to node-local disk, converts its labels to MMSegmentation's training IDs (for example COCO-Stuff's 182 raw IDs to 171 classes), checks every label map, and packs only the validation sets and the training subsets that later phases need. A sanity check verifies image and label counts, label value ranges and image-mask pairing, and saves preview images (Figure 2). All eight checks pass.</p>
+<table>
+<thead><tr><th>Benchmark</th><th class="n">Val images</th><th>Classes</th><th>Label values</th><th>Role in GRACE</th></tr></thead>
+<tbody>
+<tr><td>Pascal VOC-21 / VOC-20</td><td class="n">1,449</td><td>21 / 20</td><td>0–20 (+255)</td><td>zero-shot evaluation</td></tr>
+<tr><td>Pascal Context-60 / 59</td><td class="n">5,105</td><td>60 / 59</td><td>0–59</td><td>zero-shot evaluation</td></tr>
+<tr><td>COCO-Stuff</td><td class="n">5,000</td><td>171</td><td>0–170 (+255)</td><td>oracle study, estimator training (train split), evaluation</td></tr>
+<tr><td>COCO-Object</td><td class="n">5,000</td><td>81</td><td>0–80</td><td>zero-shot evaluation</td></tr>
+<tr><td>ADE20K</td><td class="n">2,000</td><td>150</td><td>0–150 (0 = ignore)</td><td>oracle study (train split), evaluation</td></tr>
+<tr><td>Cityscapes</td><td class="n">500</td><td>19</td><td>0–18 (+255)</td><td>zero-shot evaluation</td></tr>
+</tbody>
+</table>
+<div class="caption"><b>Table 1.</b> The eight benchmarks (six datasets; VOC and Context are each used with and without the background class).</div>
+<figure class="keep">
+<div class="grid">
+  <div><img src="../../results/phase1/phase1_viz/voc21/0_2007_008747.jpg"><span>VOC-21</span></div>
+  <div><img src="../../results/phase1/phase1_viz/context60/0_2008_004263.jpg"><span>Context-60</span></div>
+  <div><img src="../../results/phase1/phase1_viz/ade20k/0_ADE_val_00000276.jpg"><span>ADE20K</span></div>
+  <div><img src="../../results/phase1/phase1_viz/cityscapes/0_frankfurt_000001_007973.jpg"><span>Cityscapes</span></div>
+</div>
+</figure>
+<div class="caption"><b>Figure 2.</b> Sanity-check previews: each image next to its converted label map.</div>
+<p>Two problems required changes to the standard preparation. First, MMSegmentation builds Pascal Context labels from a file (<code>trainval_merged.json</code>) whose only host is no longer online, and no mirror could be found. I therefore rebuilt the 60-class labels from the original Stanford release of Pascal Context (10,103 <code>.mat</code> files), using MMSegmentation's own 459-to-59 class mapping. The class names match ProxyCLIP's list exactly and the split sizes match the official ones (4,998 train, 5,105 val). Second, Cityscapes requires a personal account; it was downloaded directly onto CCR, validation set only, and the stored login was deleted afterwards.</p>
+<p>Finally, I fixed the image lists later phases will use, drawn with a fixed seed from the <i>training</i> splits only, so that no validation image influences the design of the estimator: 1,000 COCO-Stuff and 1,000 ADE20K images for the oracle study, and 19,000 + 1,000 further COCO-Stuff images for training and validating the estimator. The lists are committed with checksums so they cannot change.</p>
+
+<h3>3.4 Phase 2: Baselines and the shared pipeline</h3>
+<h4>3.4.1 Why one shared pipeline</h4>
+<p>NACLIP and ProxyCLIP modify CLIP in the same place: both replace only the attention of CLIP's last block. Layers 1 to L−1 and the query/key/value projections are identical, so if both heads run on the same trunk, refining a window costs only one DINO pass plus the proxy attention, and the cheap result for every window comes almost for free. Simply switching ProxyCLIP's refinement off would fall back to plain CLIP, a much weaker base than NACLIP. The two official repositories also use different protocols (window size 336 vs 224 pixels, background threshold, post-processing), so the shared pipeline runs both heads under ProxyCLIP's protocol. The pipeline (<code>grace/pipeline.py</code>, <code>heads.py</code>, <code>policies.py</code>, <code>segmentor.py</code>) processes all windows of an image in one batch and takes a policy deciding which windows to refine: <i>all</i>, <i>none</i>, or, from Phase 5, the learned selector.</p>
+
+<h4>3.4.2 Checking the implementation</h4>
+<p>Before trusting any number, I checked that the shared pipeline computes the same thing as the official code. Twelve unit tests compare each component with the official implementations on small random models; all pass on CCR. Mask checks with the real weights on 50 VOC images then compare full predictions (Table 2). With one window at a time, refining every window is bit-identical to official ProxyCLIP, and the NACLIP head matches official NACLIP. Batching 32 windows changes the order of half-precision additions and flips about 0.15% of pixels at near-ties, without changing any dataset's mIoU; since batching is 2.7 times faster, it is kept.</p>
+<table>
+<thead><tr><th>Refiner</th><th class="n">Window batch</th><th class="n">Pixel agreement with ProxyCLIP (mean / min)</th><th class="n">Max |logit diff|</th><th class="n">NACLIP head cosine</th></tr></thead>
+<tbody>
+<tr><td>DINO ViT-B/8</td><td class="n">1</td><td class="n">1.00000 / 1.00000</td><td class="n">0.0000</td><td class="n">1.000</td></tr>
+<tr><td>DINO ViT-B/8</td><td class="n">32</td><td class="n">0.99860 / 0.99589</td><td class="n">0.0026</td><td class="n">1.000</td></tr>
+<tr><td>DINOv2 ViT-B/14-reg</td><td class="n">1</td><td class="n">1.00000 / 1.00000</td><td class="n">0.0000</td><td class="n">1.000</td></tr>
+<tr><td>DINOv2 ViT-B/14-reg</td><td class="n">32</td><td class="n">0.99842 / 0.99543</td><td class="n">0.0061</td><td class="n">1.000</td></tr>
+</tbody>
+</table>
+<div class="caption"><b>Table 2.</b> Mask checks with real weights on 50 Pascal VOC images.</div>
+
+<h4>3.4.3 Reproducing the baselines</h4>
+<p>I ran the official ProxyCLIP (CLIP ViT-B/16 with DINO ViT-B/8), NACLIP and SCLIP (both without PAMR post-processing) and the shared pipeline in its two extreme settings: 26 runs over the eight benchmarks, with mIoU computed exactly as MMSegmentation does. Table 3 compares them with the published numbers.</p>
+<table>
+<thead><tr><th>Method</th><th class="n">VOC21</th><th class="n">VOC20</th><th class="n">Ctx60</th><th class="n">Ctx59</th><th class="n">COCO-Stuff</th><th class="n">COCO-Obj</th><th class="n">ADE20K</th><th class="n">City</th></tr></thead>
+<tbody>
+<tr><td>ProxyCLIP (reproduced)</td><td class="n">61.24</td><td class="n">80.33</td><td class="n">36.70</td><td class="n">39.32</td><td class="n">26.53</td><td class="n">37.54</td><td class="n">20.17</td><td class="n">38.07</td></tr>
+<tr><td>&nbsp;&nbsp;published</td><td class="n">61.3</td><td class="n">80.3</td><td class="n">35.3</td><td class="n">39.1</td><td class="n">26.5</td><td class="n">37.5</td><td class="n">20.2</td><td class="n">38.1</td></tr>
+<tr class="sep"><td>NACLIP (reproduced)</td><td class="n">58.89</td><td class="n">–</td><td class="n">33.37</td><td class="n">–</td><td class="n">23.30</td><td class="n">–</td><td class="n">17.42</td><td class="n">35.49</td></tr>
+<tr><td>&nbsp;&nbsp;published</td><td class="n">58.9</td><td class="n">79.7</td><td class="n">32.2</td><td class="n">35.2</td><td class="n">23.3</td><td class="n">33.2</td><td class="n">17.4</td><td class="n">35.5</td></tr>
+<tr class="sep"><td>SCLIP (reproduced)</td><td class="n">59.63</td><td class="n">–</td><td class="n">32.60</td><td class="n">–</td><td class="n">–</td><td class="n">–</td><td class="n">16.46</td><td class="n">–</td></tr>
+<tr><td>&nbsp;&nbsp;published</td><td class="n">59.1</td><td class="n">80.4</td><td class="n">30.4</td><td class="n">34.2</td><td class="n">22.4</td><td class="n">30.5</td><td class="n">16.1</td><td class="n">32.2</td></tr>
+<tr class="sep"><td><b>GRACE, refine all</b></td><td class="n"><b>61.24</b></td><td class="n">–</td><td class="n"><b>36.70</b></td><td class="n">–</td><td class="n"><b>26.53</b></td><td class="n">–</td><td class="n"><b>20.17</b></td><td class="n"><b>38.07</b></td></tr>
+<tr><td><b>GRACE, refine none</b></td><td class="n">54.70</td><td class="n">–</td><td class="n">32.57</td><td class="n">–</td><td class="n">23.51</td><td class="n">–</td><td class="n">18.22</td><td class="n">33.52</td></tr>
+<tr><td>&nbsp;&nbsp;headroom (all − none)</td><td class="n">+6.54</td><td class="n">–</td><td class="n">+4.13</td><td class="n">–</td><td class="n">+3.02</td><td class="n">–</td><td class="n">+1.95</td><td class="n">+4.55</td></tr>
+</tbody>
+</table>
+<div class="caption"><b>Table 3.</b> mIoU (%) on the validation sets. Published numbers are from the papers' main tables without post-processing (ProxyCLIP: CLIP ViT-B/16 + DINO ViT-B/8). "–" = not run in Phase 2.</div>
+<p>Four conclusions follow. (i) <b>The baselines are reproduced.</b> ProxyCLIP is within ±0.06 mIoU of its paper on seven of eight benchmarks (8-set average 42.49 against 42.3 published) and NACLIP within ±0.02 on four of five; SCLIP is 0.4–0.5 high on VOC and ADE20K, acceptable for a comparison baseline. (ii) <b>The Context-60 gap comes from the labels, not the code.</b> All three methods score 1.2–2.2 mIoU above their papers on Context-60 only, while Context-59, the same images without the background class, is just +0.22. The rebuilt labels evidently mark background slightly differently from the lost annotation file, so Context-59 is the clean comparison. (iii) <b>The shared pipeline is a faithful ProxyCLIP.</b> Refining every window equals official ProxyCLIP to two decimals on all five benchmarks checked, so any later loss of accuracy can only come from skipping refinement. (iv) <b>"Refine none" is not official NACLIP</b> (VOC21 −4.19, Cityscapes −1.97, others within ±0.8): it is the NACLIP head under ProxyCLIP's protocol, which is the right cheap path for GRACE but must be reported as such.</p>
+
+<h4>3.4.4 Cost of refinement</h4>
+<p>To find out how much GRACE could save at most, I profiled the pipeline on one dedicated A100: FLOPs counted with fvcore (one FLOP per multiply-add) and the median latency of 200 runs, with DINO ViT-B/8 and with DINOv2 as the refiner (Table 4).</p>
+<table>
+<thead><tr><th>Image size, refiner</th><th class="n">Windows</th><th class="n">Refine none</th><th class="n">Refine all</th><th class="n">Official ProxyCLIP</th><th class="n">Share of cost in refinement</th></tr></thead>
+<tbody>
+<tr><td>VOC / Context / COCO, DINO B/8</td><td class="n">2</td><td class="n">79 GFLOPs · 7.0 ms</td><td class="n">508 · 38.6 ms</td><td class="n">506 · 52.6 ms</td><td class="n">84% FLOPs · 82% time</td></tr>
+<tr><td>VOC / Context / COCO, DINOv2</td><td class="n">2</td><td class="n">79 · 7.2 ms</td><td class="n">193 · 18.3 ms</td><td class="n">192 · 31.5 ms</td><td class="n">59% · 61%</td></tr>
+<tr class="sep"><td>ADE20K, DINO B/8</td><td class="n">8</td><td class="n">317 · 18.4 ms</td><td class="n">2,032 · 125.3 ms</td><td class="n">2,026 · 211.3 ms</td><td class="n">84% · 85%</td></tr>
+<tr><td>ADE20K, DINOv2</td><td class="n">8</td><td class="n">317 · 18.2 ms</td><td class="n">773 · 45.8 ms</td><td class="n">767 · 130.1 ms</td><td class="n">59% · 60%</td></tr>
+<tr class="sep"><td>Cityscapes, DINO B/8</td><td class="n">21</td><td class="n">351 · 13.7 ms</td><td class="n">2,030 · 92.6 ms</td><td class="n">2,025 · 297.2 ms</td><td class="n">83% · 85%</td></tr>
+<tr><td>Cityscapes, DINOv2</td><td class="n">21</td><td class="n">351 · 13.6 ms</td><td class="n">854 · 42.3 ms</td><td class="n">848 · 287.2 ms</td><td class="n">59% · 68%</td></tr>
+</tbody>
+</table>
+<div class="caption"><b>Table 4.</b> Cost per image on an A100 (fp16, batch 1, median of 200 runs). The last column is the share of refine-all cost that refining no window saves, i.e. the most GRACE can save.</div>
+<p>Refinement dominates the cost: with DINO ViT-B/8 it accounts for 83–84% of the FLOPs and 82–85% of the time, and the DINO forward pass alone is about 92% of the extra cost of refining a window. These per-image numbers are not directly comparable with the 44-to-81 GFLOPs figure cited in the abstract, which Huang et al. (2026) measured in their own setting: in ProxyCLIP's main setting, with 336-pixel windows and a DINO model with patch size 8, the refiner weighs considerably more. The official ProxyCLIP code performs the same FLOPs as the shared pipeline but is 1.4–3.4 times slower, because it processes windows one at a time and clears the GPU cache after each; latencies are therefore always compared within the shared pipeline.</p>
+
+<h4>3.4.5 Design decisions</h4>
+<p>Three decisions came out of Phase 2. First, <b>DINO ViT-B/8 is the main refiner</b>: it is the setting of ProxyCLIP's main results, and it leaves the most to save (84% of FLOPs, against 59% with DINOv2). DINOv2 remains available as a second refiner. Second, <b>both heads run under ProxyCLIP's protocol</b>, so that "refine all" is exactly ProxyCLIP and "refine none" is a strong cheap path. Third, <b>windows are refined in batches</b>, which is 2.7 times faster than one at a time at no cost in accuracy, and which the gated pipeline will need to turn skipped windows into real time savings.</p>
+
+<h3>3.5 Summary of Phases 0 to 2</h3>
+<p>Every milestone set for the first three phases has been met: experiments run reliably on CCR within a tight storage budget; all eight benchmarks are prepared and checked; ProxyCLIP, NACLIP and SCLIP are reproduced; and a shared pipeline exists that equals ProxyCLIP when it refines everything and costs a sixth as much when it refines nothing. Between these two extremes lies the question GRACE addresses. Refinement adds +1.95 (ADE20K) to +6.54 (VOC21) mIoU but costs 84% of the computation; if that benefit is concentrated in a minority of windows, and if those windows can be found from the cheap prediction, most of the accuracy can be kept for a fraction of the cost.</p>
+
+<h2>4. Future Enhancements</h2>
+<p>The remaining work follows the project plan, with a decision point after the oracle study. Table 5 gives the timeline.</p>
+
+<h3>4.1 Phase 3: Oracle study and go/no-go decision</h3>
+<p>Before building an estimator, I will check whether one is worth building. For every window of the 1,000 COCO-Stuff and 1,000 ADE20K oracle images (training splits), the pipeline will run both paths and record the true gain: the change in correct pixels when that window alone is refined. From these gains I will plot how the benefit is distributed (how many windows improve, stay the same or get worse) and budget-accuracy curves for four selectors: the oracle (true gain), entropy, top-2 margin and random. I will also inspect the windows with the largest and smallest gains, and measure the correlation between entropy and true gain, which shows directly how far "uncertain" is from "fixable". The project continues as planned if both of these hold: the oracle keeps at least 80% of the refine-all gain while refining at most 50% of windows, and entropy trails the oracle by at least 0.5 mIoU at that budget. If not, the project pivots to an empirical study of where foundation-model refinement helps and why confidence suffices to find it.</p>
+
+<h3>4.2 Phase 4: The benefit estimator</h3>
+<p>The estimator will predict each window's gain from the cheap output only. Its features will include entropy statistics, the top-2 margin, the number and areas of predicted classes, spatial inconsistency, boundary density, window position and a pooled summary of the CLIP features. Gains will be logged on the 19,000 + 1,000 COCO-Stuff estimator images to build the training table. I will compare gradient-boosted trees with a small MLP trained with regression, binary and ranking losses, and a ConfidNet-style baseline (Corbière et al., 2019) that predicts only the cheap path's error, to show whether modelling the refiner matters. Selection is by Spearman correlation with true gain and by budget-accuracy curves on held-out images. The estimator must cost under about 2% of one DINO pass.</p>
+
+<h3>4.3 Phase 5: Gated inference</h3>
+<p>The full GRACE flow will be implemented: cheap pass on all windows, estimator, selection by a budget (top k% of windows) or a threshold on predicted gain, batched refinement of the selected windows, and merging. Latency, throughput and peak memory will be measured at budgets from 10% to 90% on COCO-Stuff and ADE20K validation, on the same GPU type as in Phase 2, and the measured speed-up checked against the share of windows skipped.</p>
+
+<h3>4.4 Phase 6: Full evaluation and ablations</h3>
+<p>GRACE will be evaluated zero-shot on all eight benchmarks, on datasets and categories the estimator never saw, against refine-none, refine-all, random, entropy, margin, ConfidNet-style and oracle selection, and CLIP-DINOiser (Wysoczańska et al., 2024), at matched budgets. Metrics will be mIoU, boundary IoU, refine rate, inference time and FLOPs, with confidence intervals. To test whether the idea generalises beyond DINO, I plan to repeat the study with Trident's SAM refinement step (Shi et al., 2025) as the expensive path. Ablations will cover feature groups, loss type, window versus whole-image decisions, and budget versus threshold mode. Qualitative figures will show refined windows, skipped windows and failure cases.</p>
+
+<h3>4.5 Phase 7: Writing and delivery</h3>
+<p>The final phase covers the thesis, a workshop paper if the results allow, a public code release with the estimator weights, an off-cluster backup of all results, and preparation for the defense.</p>
+
+<h3>4.6 Risks and how they are handled</h3>
+<ul>
+  <li><b>The estimator may not transfer to unseen datasets.</b> Its features are mostly class-agnostic, but if transfer fails, options include training on several source datasets, a small calibration set per target, or normalising scores per image.</li>
+  <li><b>Small absolute gains.</b> Refinement adds 2–6.5 mIoU, so differences between selectors will be small in mIoU; the evaluation will therefore report the share of the refinement gain kept at a given cost, with statistical tests.</li>
+  <li><b>Storage.</b> Group storage stays nearly full; gain logging will keep per-window results in memory and write only small tables.</li>
+</ul>
+
+<table>
+<thead><tr><th>Phase</th><th>Work</th><th class="n">Weeks</th><th>Milestone</th></tr></thead>
+<tbody>
+<tr><td>0–2</td><td>Setup, datasets, baselines, shared pipeline</td><td class="n">1–6</td><td>completed (this report)</td></tr>
+<tr><td>3</td><td>Oracle study</td><td class="n">7–10</td><td>feasibility report, go/no-go decision</td></tr>
+<tr><td>4</td><td>Benefit estimator</td><td class="n">11–13</td><td>estimator chosen, held-out curves</td></tr>
+<tr><td>5</td><td>Gated pipeline</td><td class="n">14–16</td><td>budget-accuracy and latency curves on two datasets</td></tr>
+<tr><td>6</td><td>Full evaluation, ablations</td><td class="n">17–21</td><td>all tables and figures reproducible from scripts</td></tr>
+<tr><td>7</td><td>Writing and delivery</td><td class="n">22–26</td><td>thesis submitted, code released</td></tr>
+</tbody>
+</table>
+<div class="caption"><b>Table 5.</b> Timeline of the project.</div>
+
+<h2>5. Conclusion</h2>
+<p>Combining CLIP's understanding of language with the structural strength of models like DINOv2 and SAM has moved open-vocabulary segmentation forward quickly. Current methods, however, apply this expensive refinement everywhere, even though its benefit varies a great deal from one region to another. The literature covers fusion, uncertainty-guided refinement and efficient inference well, but I have not found a method that predicts whether refinement will help before running it. GRACE is meant to fill that gap, with a lightweight estimator that decides which windows are worth refining.</p>
+<p>The first three phases have put the foundation in place. The computing environment, the eight benchmarks and the three baselines are ready and verified, and the shared pipeline reproduces ProxyCLIP exactly while exposing every window's cheap and refined predictions. The measurements confirm the motivation of the project: refinement improves mIoU by 2.0 to 6.5 points but accounts for 84% of the computation. The next step, the oracle study, will show how much of that benefit a perfect selector could keep at a fraction of the cost, and whether simple confidence already finds it. If the learned estimator turns out to be no better than confidence, the study will still show where and when structural refinement actually helps, which is useful in its own right.</p>
+
+<h2>References</h2>
+<ol class="refs">
+<li>Lan, M., Chen, C., Ke, Y., Wang, X., Feng, L., &amp; Zhang, W. (2024). ProxyCLIP: Proxy Attention Improves CLIP for Open-Vocabulary Segmentation. European Conference on Computer Vision.</li>
+<li>Wysoczańska, Monika et al. “CLIP-DINOiser: Teaching CLIP a few DINO tricks.” ArXiv abs/2312.12359 (2023): n. pag.</li>
+<li>Barsellotti, Luca et al. “Talking to DINO: Bridging Self-Supervised Vision Backbones with Language for Open-Vocabulary Segmentation.” 2025 IEEE/CVF International Conference on Computer Vision (ICCV) (2024): 22025-22035.</li>
+<li>Stojnić, Vladan et al. “LPOSS: Label Propagation Over Patches and Pixels for Open-vocabulary Semantic Segmentation.” 2025 IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR) (2025): 9794-9803.</li>
+<li>Shi, Y., Dong, M., &amp; Xu, C. (2024). Harnessing Vision Foundation Models for High-Performance, Training-Free Open Vocabulary Segmentation. 2025 IEEE/CVF International Conference on Computer Vision (ICCV), 23487-23497.</li>
+<li>Hajimiri, Sina et al. “Pay Attention to Your Neighbours: Training-Free Open-Vocabulary Semantic Segmentation.” 2025 IEEE/CVF Winter Conference on Applications of Computer Vision (WACV) (2024): 5061-5071.</li>
+<li>Huang, Qi-Ming et al. “Structure-Aware Feature Rectification with Region Adjacency Graphs for Training-Free Open-Vocabulary Semantic Segmentation.” 2026 IEEE/CVF Winter Conference on Applications of Computer Vision (WACV) (2025): 4118-4127.</li>
+<li>Tran, Tien Dinh and Zhi-Qiang Shen. “ActiveSAM: Fast and Accurate Open-Vocabulary Semantic Segmentation with Frozen SAM 3.” (2026).</li>
+<li>Zhao, Yi-Wei et al. “AdaDINO: Context-Adaptive DINO-Distilled Vision Foundation Models for Efficient Open-Vocabulary Edge Inference.” (2026).</li>
+<li>Cho, Seokju et al. “CAT-Seg: Cost Aggregation for Open-Vocabulary Semantic Segmentation.” 2024 IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR) (2023): 4113-4123.</li>
+<li>Kirillov, Alexander et al. “PointRend: Image Segmentation As Rendering.” 2020 IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR) (2019): 9796-9805.</li>
+<li>Huynh, Chuong et al. “Progressive Semantic Segmentation.” 2021 IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR) (2021): 16750-16759.</li>
+<li>Tang, Quan et al. “Dynamic Token Pruning in Plain Vision Transformers for Semantic Segmentation.” 2023 IEEE/CVF International Conference on Computer Vision (ICCV) (2023): 777-786.</li>
+<li>Chi, Zhixiang et al. “Plug-in Feedback Self-Adaptive Attention in CLIP for Training-Free Open-Vocabulary Segmentation.” 2025 IEEE/CVF International Conference on Computer Vision (ICCV) (2025): 22815-22825.</li>
+<li>Feng, Jie et al. “Decouple and Rectify: Semantics-Preserving Structural Enhancement for Open-Vocabulary Remote Sensing Segmentation.” Proceedings of the 34th ACM International Conference on Multimedia (2026): n. pag.</li>
+<li>Li, Xinlong, et al. "HOPS: Hierarchical Open-Vocabulary Part Segmentation with Attention-Aware Filtering and Affinity-Guided Enhancement." Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR), 2026, pp. 27719–27729.</li>
+<li>Zamini, Mohamad and Diksha Shukla. “SCI-CLIP: Segment-Centric Inference with Reference Memory for Training-Free Open-Vocabulary Segmentation.” ArXiv abs/2608.05627 (2026): n. pag.</li>
+<li>Xu, Wen-Song et al. “Puzzle: One Pass Is Not Enough for Open-Vocabulary Remote Sensing Segmentation.” (2026).</li>
+<li>Jitkrittum, Wittawat et al. “When Does Confidence-Based Cascade Deferral Suffice?” ArXiv abs/2307.02764 (2023): n. pag.</li>
+<li>Gupta, Neha et al. “Language Model Cascades: Token-level uncertainty and beyond.” ArXiv abs/2404.10136 (2024): n. pag.</li>
+<li>Corbière, Charles et al. “Addressing Failure Prediction by Learning Model Confidence.” Neural Information Processing Systems (2019).</li>
+<li>Devries, Terrance and Graham W. Taylor. “Leveraging Uncertainty Estimates for Predicting Segmentation Quality.” ArXiv abs/1807.00502 (2018): n. pag.</li>
+<li>Yoo, Donggeun and In-So Kweon. “Learning Loss for Active Learning.” 2019 IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR) (2019): 93-102.</li>
+</ol>
+
+</body>
+</html>
