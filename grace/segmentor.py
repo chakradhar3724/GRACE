@@ -61,6 +61,9 @@ class GraceSegmentation(ProxyCLIPSegmentation):
         # GRACE_FLOPS=1: count matmul/conv FLOPs of pipeline.forward per image with torch.profiler (slow; use --limit)
         self.count_flops = os.environ.get("GRACE_FLOPS") == "1"
         self.gflops = []
+        # GRACE_DUMP=<dir> (qualitative figures): per image also run refine-none and refine-all and save the
+        # three label maps, the ground truth, the window boxes, the policy's decisions and scores to <dir>/<i>.npz
+        self.dump_dir = os.environ.get("GRACE_DUMP")
 
     def predict(self, inputs, data_samples):
         if data_samples is not None:
@@ -86,7 +89,30 @@ class GraceSegmentation(ProxyCLIPSegmentation):
         self.stats["windows"] += len(res.boxes)
         self.stats["refined"] += int(res.refined.sum())
         seg_logits = nn.functional.interpolate(res.merged, size=metas[0]["ori_shape"][:2], mode="bilinear")
-        return self.postprocess_result(seg_logits, data_samples)
+        out = self.postprocess_result(seg_logits, data_samples)
+        if self.dump_dir and data_samples is not None:
+            self._dump(img, res, out, data_samples, metas[0])
+        return out
+
+    @torch.no_grad()
+    def _dump(self, img, res, out, data_samples, meta):
+        import copy
+        import numpy as np
+        maps = {"pred_gate": out[0].pred_sem_seg.data[0].cpu().numpy()}
+        for name, spec in (("pred_none", False), ("pred_all", True)):
+            r = self.pipeline.forward(img, refine=spec)
+            lg = nn.functional.interpolate(r.merged, size=meta["ori_shape"][:2], mode="bilinear")
+            maps[name] = self.postprocess_result(lg, copy.deepcopy(data_samples))[0].pred_sem_seg.data[0].cpu().numpy()
+        scores = getattr(self.policy, "last_scores", None)
+        os.makedirs(self.dump_dir, exist_ok=True)
+        np.savez_compressed(
+            os.path.join(self.dump_dir, f"{self.stats['images'] - 1:05d}.npz"),
+            gt=data_samples[0].gt_sem_seg.data[0].cpu().numpy().astype(np.uint8),
+            **{k: v.astype(np.uint8) for k, v in maps.items()},
+            boxes=np.array(res.boxes, dtype=np.int32), refined=res.refined.cpu().numpy(),
+            scores=(scores.float().cpu().numpy() if scores is not None else np.zeros(0, np.float32)),
+            input_hw=np.array(img.shape[2:]), ori_hw=np.array(meta["ori_shape"][:2]),
+            img_path=str(meta.get("img_path", "")))
 
     def refine_rate(self):
         return self.stats["refined"] / max(1, self.stats["windows"])

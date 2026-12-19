@@ -545,3 +545,18 @@ Reading: with today's estimator, window-level and whole-image decisions keep abo
 that window-level decisions have much more room (ADE20K 1.10 vs 0.87), so the headroom left is in ranking windows
 within an image, where the estimator is weakest. Still open for the thesis: qualitative figures and the SAM refiner
 study (both need CCR GPU runs).
+
+## Thesis qualitative figures (2026-12-19)
+
+`GRACE_DUMP=<dir>` in grace/segmentor.py: per image, also runs refine-none and refine-all and saves the three label maps,
+ground truth, window boxes, decisions and scores (off unless set; normal runs unchanged). Job
+`slurm/thesis_qualitative.sbatch` + `slurm/jobs/thesis_qualitative.txt` (array 27261794, debug test 27261790 on an A40,
+all COMPLETED, 1-2 min each): GRACE online gate at 30 % (`gonline:lodosrc_<ds>:0.3`), first 120 val images of VOC21,
+Context59, COCO-Stuff, ADE20K and 60 of Cityscapes; dumps in $PROJ/outputs/thesis_qual (18 MB). Realised rate 0.29.
+Because only the first images are run, the online threshold sees fewer past windows than in the full-val runs; the
+figures are illustrations, not results. `analysis/qualitative.py` picks images by pixel accuracy and draws
+analysis/figures/thesis_qualitative_{success,skip,failure}.png (summary results/thesis_qualitative.json); the RGB files
+were extracted from the packed tars for the 12 picked images only.
+Reading: successes are refinements of cluttered regions and object boundaries; the clearest failures are whole images
+where every window scores below the threshold (0 of 3-8 windows refined) although refine-all helps a lot, e.g. water
+vs grass texture on Context59 and large COCO-Stuff stuff regions.

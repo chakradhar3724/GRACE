@@ -1,0 +1,126 @@
+{
+ "n_images": {
+  "voc21": 120,
+  "context59": 120,
+  "coco_stuff": 120,
+  "ade20k": 120,
+  "cityscapes": 60
+ },
+ "mean_rate": 0.2890917107583774,
+ "chosen": {
+  "success": [
+   {
+    "ds": "ade20k",
+    "img_path": "ade/ADEChallengeData2016/images/validation/ADE_val_00000061.jpg",
+    "acc_none": 0.5949393208578909,
+    "acc_gate": 0.6464230903158411,
+    "acc_all": 0.6419221295090213,
+    "rate": 0.3,
+    "n_windows": 10
+   },
+   {
+    "ds": "cityscapes",
+    "img_path": "cityscapes/leftImg8bit/val/frankfurt/frankfurt_000000_015676_leftImg8bit.png",
+    "acc_none": 0.7212966702154998,
+    "acc_gate": 0.7751453656663099,
+    "acc_all": 0.7911286701477237,
+    "rate": 0.3333333333333333,
+    "n_windows": 21
+   },
+   {
+    "ds": "context59",
+    "img_path": "VOCdevkit/VOC2010/JPEGImages/2008_000257.jpg",
+    "acc_none": 0.9139580838323353,
+    "acc_gate": 0.9484191616766467,
+    "acc_all": 0.9647544910179641,
+    "rate": 0.3333333333333333,
+    "n_windows": 3
+   },
+   {
+    "ds": "voc21",
+    "img_path": "VOCdevkit/VOC2012/JPEGImages/2007_000175.jpg",
+    "acc_none": 0.912348487820186,
+    "acc_gate": 0.9382902496110044,
+    "acc_all": 0.9570927967154382,
+    "rate": 0.3333333333333333,
+    "n_windows": 3
+   }
+  ],
+  "skip": [
+   {
+    "ds": "voc21",
+    "img_path": "VOCdevkit/VOC2012/JPEGImages/2007_000804.jpg",
+    "acc_none": 0.8739876722352445,
+    "acc_gate": 0.8739876722352445,
+    "acc_all": 0.873683818878595,
+    "rate": 0.0,
+    "n_windows": 3
+   },
+   {
+    "ds": "ade20k",
+    "img_path": "ade/ADEChallengeData2016/images/validation/ADE_val_00000087.jpg",
+    "acc_none": 0.7094491337017483,
+    "acc_gate": 0.7094491337017483,
+    "acc_all": 0.7091502169015031,
+    "rate": 0.0,
+    "n_windows": 8
+   },
+   {
+    "ds": "cityscapes",
+    "img_path": "cityscapes/leftImg8bit/val/frankfurt/frankfurt_000000_003357_leftImg8bit.png",
+    "acc_none": 0.6625390877581255,
+    "acc_gate": 0.6615727649367279,
+    "acc_all": 0.6626743729531211,
+    "rate": 0.09523809523809523,
+    "n_windows": 21
+   },
+   {
+    "ds": "voc21",
+    "img_path": "VOCdevkit/VOC2012/JPEGImages/2007_000837.jpg",
+    "acc_none": 0.9966217212993833,
+    "acc_gate": 0.9966217212993833,
+    "acc_all": 0.9990558522408757,
+    "rate": 0.0,
+    "n_windows": 4
+   }
+  ],
+  "failure": [
+   {
+    "ds": "context59",
+    "img_path": "VOCdevkit/VOC2010/JPEGImages/2008_000054.jpg",
+    "acc_none": 0.5970870870870871,
+    "acc_gate": 0.5970870870870871,
+    "acc_all": 0.8672372372372372,
+    "rate": 0.0,
+    "n_windows": 3
+   },
+   {
+    "ds": "coco_stuff",
+    "img_path": "coco_stuff164k/images/val2017/000000008844.jpg",
+    "acc_none": 0.5921908813873717,
+    "acc_gate": 0.5921908813873717,
+    "acc_all": 0.7644714178456284,
+    "rate": 0.0,
+    "n_windows": 3
+   },
+   {
+    "ds": "ade20k",
+    "img_path": "ade/ADEChallengeData2016/images/validation/ADE_val_00000062.jpg",
+    "acc_none": 0.21218390501666953,
+    "acc_gate": 0.21218390501666953,
+    "acc_all": 0.3538550739915928,
+    "rate": 0.0,
+    "n_windows": 8
+   },
+   {
+    "ds": "voc21",
+    "img_path": "VOCdevkit/VOC2012/JPEGImages/2007_002445.jpg",
+    "acc_none": 0.8700581863342609,
+    "acc_gate": 0.8700581863342609,
+    "acc_all": 0.9432740737333548,
+    "rate": 0.0,
+    "n_windows": 3
+   }
+  ]
+ }
+}

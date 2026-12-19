@@ -1,0 +1,8 @@
+# Thesis qualitative figures: GRACE online gate at 30 % on the first images of five benchmarks, with refine-none and
+# refine-all label maps dumped per image (GRACE_DUMP, grace/segmentor.py).
+#   GRACE_ESTIMATORS=$PROJ/results/phase6/estimators JOBS_FILE=thesis_qualitative.txt sbatch --array=0-4 slurm/thesis_qualitative.sbatch
+--method grace --dataset voc21 --refine gonline:lodosrc_voc21:0.3 --limit 120 --out /projects/academic/shamsadp/cpeddave/grace/outputs/thesis_qual/voc21
+--method grace --dataset context59 --refine gonline:lodosrc_context59:0.3 --limit 120 --out /projects/academic/shamsadp/cpeddave/grace/outputs/thesis_qual/context59
+--method grace --dataset coco_stuff --refine gonline:lodosrc_coco_stuff:0.3 --limit 120 --out /projects/academic/shamsadp/cpeddave/grace/outputs/thesis_qual/coco_stuff
+--method grace --dataset ade20k --refine gonline:lodosrc_ade20k:0.3 --limit 120 --out /projects/academic/shamsadp/cpeddave/grace/outputs/thesis_qual/ade20k
+--method grace --dataset cityscapes --refine gonline:lodosrc_cityscapes:0.3 --limit 60 --out /projects/academic/shamsadp/cpeddave/grace/outputs/thesis_qual/cityscapes
