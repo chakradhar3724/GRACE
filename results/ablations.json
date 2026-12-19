@@ -1,0 +1,342 @@
+{
+ "target_loss": {
+  "GBT, regression (Huber on gain)": {
+   "coco rho": 0.4419,
+   "coco share@0.3": 0.5733,
+   "ade rho": 0.1402,
+   "ade share@0.3": 0.4162
+  },
+  "GBT, ranking (lambdarank)": {
+   "coco rho": 0.4025,
+   "coco share@0.3": 0.5708,
+   "ade rho": 0.1035,
+   "ade share@0.3": 0.3798
+  },
+  "GBT, binary (gain > 0)": {
+   "coco rho": 0.3446,
+   "coco share@0.3": 0.4397,
+   "ade rho": 0.2127,
+   "ade share@0.3": 0.4467
+  },
+  "MLP, regression": {
+   "coco rho": 0.4271,
+   "coco share@0.3": 0.5875,
+   "ade rho": 0.0749,
+   "ade share@0.3": 0.336
+  },
+  "MLP, ranking (RankNet)": {
+   "coco rho": 0.4205,
+   "coco share@0.3": 0.5606,
+   "ade rho": 0.1225,
+   "ade share@0.3": 0.3824
+  },
+  "MLP, binary (BCE)": {
+   "coco rho": 0.3029,
+   "coco share@0.3": 0.4309,
+   "ade rho": 0.0949,
+   "ade share@0.3": 0.4012
+  },
+  "ConfidNet-style (predicts cheap-pass error)": {
+   "coco rho": -0.1966,
+   "coco share@0.3": 0.1805,
+   "ade rho": -0.1849,
+   "ade share@0.3": 0.1861
+  }
+ },
+ "baselines_proxy": {
+  "oracle": {
+   "coco rho": 1.0,
+   "coco share@0.3": 0.8632,
+   "ade share@0.3": 1.1027
+  },
+  "random": {
+   "coco rho": -0.0202,
+   "coco share@0.3": 0.3022,
+   "ade share@0.3": 0.2974
+  },
+  "entropy": {
+   "coco rho": -0.1443,
+   "coco share@0.3": 0.2194,
+   "ade share@0.3": 0.2914
+  },
+  "low_margin": {
+   "coco rho": -0.116,
+   "coco share@0.3": 0.2559,
+   "ade share@0.3": 0.245
+  }
+ },
+ "features": {
+  "all features (34 scalars + pooled CLIP + text embedding)": {
+   "coco rho": 0.443,
+   "coco share@0.3": 0.585,
+   "ade rho": 0.133,
+   "ade share@0.3": 0.3873
+  },
+  "without text embedding": {
+   "coco rho": 0.409,
+   "coco share@0.3": 0.5496,
+   "ade rho": 0.14,
+   "ade share@0.3": 0.4036
+  },
+  "without pooled CLIP feature": {
+   "coco rho": 0.438,
+   "coco share@0.3": 0.5688,
+   "ade rho": 0.071,
+   "ade share@0.3": 0.3445
+  },
+  "34 scalars only": {
+   "coco rho": 0.287,
+   "coco share@0.3": 0.5097,
+   "ade rho": 0.016,
+   "ade share@0.3": 0.294
+  },
+  "scalars, z-scored per image": {
+   "coco rho": 0.272,
+   "coco share@0.3": 0.4952,
+   "ade rho": 0.023,
+   "ade share@0.3": 0.3082
+  }
+ },
+ "model_family": {
+  "mlp": {
+   "coco (116k img)": {
+    "rho": 0.488,
+    "share@0.3": 0.5955
+   },
+   "coco (19k img)": {
+    "rho": 0.4126,
+    "share@0.3": 0.568
+   },
+   "ade (19.2k img)": {
+    "rho": 0.44,
+    "share@0.3": 0.6623
+   }
+  },
+  "mlp_ens5": {
+   "coco (116k img)": {
+    "rho": 0.519,
+    "share@0.3": 0.6189
+   },
+   "coco (19k img)": {
+    "rho": 0.461,
+    "share@0.3": 0.5898
+   },
+   "ade (19.2k img)": {
+    "rho": 0.4676,
+    "share@0.3": 0.6978
+   }
+  },
+  "mlp_wide_ens5": {
+   "coco (116k img)": {
+    "rho": 0.5096,
+    "share@0.3": 0.6232
+   },
+   "coco (19k img)": {
+    "rho": 0.4559,
+    "share@0.3": 0.6004
+   },
+   "ade (19.2k img)": {
+    "rho": 0.4694,
+    "share@0.3": 0.6924
+   }
+  },
+  "gbt": {
+   "coco (116k img)": {
+    "rho": 0.4906,
+    "share@0.3": 0.6027
+   },
+   "coco (19k img)": {
+    "rho": 0.4427,
+    "share@0.3": 0.585
+   },
+   "ade (19.2k img)": {
+    "rho": 0.4601,
+    "share@0.3": 0.6913
+   }
+  },
+  "mlp_wide": {
+   "coco (19k img)": {
+    "rho": 0.4207,
+    "share@0.3": 0.5947
+   },
+   "ade (19.2k img)": {
+    "rho": 0.4315,
+    "share@0.3": 0.6512
+   }
+  },
+  "mlp_deep": {
+   "coco (19k img)": {
+    "rho": 0.4379,
+    "share@0.3": 0.577
+   },
+   "ade (19.2k img)": {
+    "rho": 0.4586,
+    "share@0.3": 0.6725
+   }
+  },
+  "mlp_reg": {
+   "coco (19k img)": {
+    "rho": 0.4341,
+    "share@0.3": 0.5774
+   },
+   "ade (19.2k img)": {
+    "rho": 0.4233,
+    "share@0.3": 0.6785
+   }
+  },
+  "mlp_rank": {
+   "coco (19k img)": {
+    "rho": 0.4557,
+    "share@0.3": 0.5722
+   },
+   "ade (19.2k img)": {
+    "rho": 0.4706,
+    "share@0.3": 0.6847
+   }
+  },
+  "blend_gbt_mlpens5": {
+   "coco (19k img)": {
+    "rho": 0.4664,
+    "share@0.3": 0.5996
+   },
+   "ade (19.2k img)": {
+    "rho": 0.4781,
+    "share@0.3": 0.7135
+   }
+  }
+ },
+ "data_size": {
+  "coco": {
+   "1000": {
+    "mlp": 0.4483,
+    "gbt": 0.4749
+   },
+   "2500": {
+    "mlp": 0.4701,
+    "gbt": 0.5052
+   },
+   "5000": {
+    "mlp": 0.5012,
+    "gbt": 0.5411
+   },
+   "10000": {
+    "mlp": 0.56,
+    "gbt": 0.5615
+   },
+   "19000": {
+    "mlp": 0.568,
+    "gbt": 0.585
+   }
+  },
+  "ade": {
+   "1000": {
+    "mlp": 0.5348,
+    "gbt": 0.5779
+   },
+   "2000": {
+    "mlp": 0.5456,
+    "gbt": 0.6287
+   },
+   "5000": {
+    "mlp": 0.6308,
+    "gbt": 0.6662
+   },
+   "10000": {
+    "mlp": 0.6539,
+    "gbt": 0.669
+   },
+   "19210": {
+    "mlp": 0.6623,
+    "gbt": 0.6913
+   }
+  }
+ },
+ "calibration_policy": {
+  "gate": {
+   "GRACE transductive": 0.526,
+   "GRACE online": 0.527,
+   "GRACE per-image": 0.488,
+   "entropy global (transd.)": 0.3,
+   "entropy per-image": 0.456,
+   "random": 0.384
+  },
+  "cascade": {
+   "GRACE transductive": 0.515,
+   "GRACE online": 0.515,
+   "GRACE per-image": 0.477,
+   "entropy global (transd.)": 0.326,
+   "entropy per-image": 0.463,
+   "random": 0.363
+  }
+ },
+ "decision_unit": {
+  "oracle_coco (COCO-Stuff, held out)": {
+   "window, estimator": {
+    "0.1": 0.2729,
+    "0.2": 0.4586,
+    "0.3": 0.5852,
+    "0.5": 0.7877
+   },
+   "whole image, estimator": {
+    "0.1": 0.2694,
+    "0.2": 0.4634,
+    "0.3": 0.5915,
+    "0.5": 0.761
+   },
+   "window, oracle": {
+    "0.1": 0.4624,
+    "0.2": 0.6996,
+    "0.3": 0.8634,
+    "0.5": 1.0687
+   },
+   "whole image, oracle": {
+    "0.1": 0.4304,
+    "0.2": 0.6587,
+    "0.3": 0.8155,
+    "0.5": 1.0179
+   },
+   "random": {
+    "0.1": 0.1002,
+    "0.2": 0.2,
+    "0.3": 0.3,
+    "0.5": 0.5015
+   },
+   "_images": 1000,
+   "_windows": 2551
+  },
+  "oracle_ade (ADE20K, held out, out-of-fold ADE estimator)": {
+   "window, estimator": {
+    "0.1": 0.2567,
+    "0.2": 0.4112,
+    "0.3": 0.556,
+    "0.5": 0.7828
+   },
+   "whole image, estimator": {
+    "0.1": 0.2229,
+    "0.2": 0.4048,
+    "0.3": 0.542,
+    "0.5": 0.7699
+   },
+   "window, oracle": {
+    "0.1": 0.6076,
+    "0.2": 0.9069,
+    "0.3": 1.1027,
+    "0.5": 1.3164
+   },
+   "whole image, oracle": {
+    "0.1": 0.436,
+    "0.2": 0.6884,
+    "0.3": 0.8731,
+    "0.5": 1.0998
+   },
+   "random": {
+    "0.1": 0.0987,
+    "0.2": 0.1976,
+    "0.3": 0.2976,
+    "0.5": 0.499
+   },
+   "_images": 1000,
+   "_windows": 7450
+  }
+ }
+}

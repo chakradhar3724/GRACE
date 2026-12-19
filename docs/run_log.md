@@ -526,3 +526,22 @@ cheap head and the GRACE points on the 448-short-side sets. On ADE20K and Citysc
 inputs, so FLOPs there are not like for like. At about equal FLOPs, uniform B/16 (training-free) beats CLIP-DINOiser on
 Context60, Context59, COCO-Stuff and COCO-Object (+1.1 to +2.4); CLIP-DINOiser wins VOC21 (+2.3) and ties VOC20, which is
 largely its FOUND background filter.
+
+## Thesis ablations, consolidated (2026-12-19)
+
+`analysis/ablations.py` -> results/ablations.{json,md}. Collects the ablations run in Phases 4-6 into six tables
+(training target and loss, feature groups, model family and ensembles, training-set size, decision unit, calibration
+and budget policy). No training or GPU: everything is read from existing results, except the decision-unit study,
+which is new and reuses saved window scores on the held-out oracle sets.
+
+Decision unit (proxy share of gain at an equal share of windows refined, 30 %):
+
+| | window, estimator | whole image, estimator | window, oracle | whole image, oracle |
+|---|---|---|---|---|
+| oracle_coco (2.5 windows/image) | 0.585 | 0.592 | 0.863 | 0.816 |
+| oracle_ade (8.4 windows/image, out-of-fold ADE estimator) | 0.556 | 0.542 | 1.103 | 0.873 |
+
+Reading: with today's estimator, window-level and whole-image decisions keep about the same share; the oracle shows
+that window-level decisions have much more room (ADE20K 1.10 vs 0.87), so the headroom left is in ranking windows
+within an image, where the estimator is weakest. Still open for the thesis: qualitative figures and the SAM refiner
+study (both need CCR GPU runs).
