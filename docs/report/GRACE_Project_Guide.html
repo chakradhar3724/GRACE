@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>GRACE: the complete project guide</title>
+<style>
+  @page { size: Letter; margin: 18mm 19mm 18mm 19mm; }
+  * { box-sizing: border-box; }
+  body { font: 10.6pt/1.5 Georgia, "Times New Roman", serif; color: #161616; margin: 0; }
+  h1 { font: bold 21pt/1.2 "Helvetica Neue", Arial, sans-serif; margin: 0 0 1.5mm; }
+  .sub { font: 12pt "Helvetica Neue", Arial, sans-serif; color: #444; margin-bottom: 1mm; }
+  .meta { font: 9.5pt "Helvetica Neue", Arial, sans-serif; color: #777; margin-bottom: 6mm; }
+  h2 { font: bold 14.5pt "Helvetica Neue", Arial, sans-serif; margin: 8mm 0 2.5mm; padding-bottom: 1mm;
+       border-bottom: 1.5px solid #2f5fd0; break-after: avoid; }
+  h3 { font: bold 11.5pt "Helvetica Neue", Arial, sans-serif; margin: 5mm 0 1.8mm; break-after: avoid; color: #1d3f8f; }
+  h4 { font: bold 10.5pt "Helvetica Neue", Arial, sans-serif; margin: 3.5mm 0 1mm; break-after: avoid; }
+  p { margin: 0 0 2.4mm; }
+  ul, ol { margin: 1mm 0 2.8mm; padding-left: 6.5mm; }
+  li { margin: 0.7mm 0; }
+  .box { border-left: 3.5px solid #2f5fd0; background: #eef2fb; padding: 2.5mm 4mm; margin: 2.5mm 0 3.5mm; break-inside: avoid; }
+  .box.warn { border-color: #b4541a; background: #fbf1ea; }
+  .box.ok { border-color: #2e8540; background: #ecf6ee; }
+  .box p:last-child, .box ul:last-child { margin-bottom: 0; }
+  .box .t { font: bold 9.5pt "Helvetica Neue", Arial, sans-serif; text-transform: uppercase; letter-spacing: .4px; margin-bottom: 1mm; color: #333; }
+  table { border-collapse: collapse; width: 100%; margin: 2mm 0 1.5mm; font: 8.9pt/1.35 "Helvetica Neue", Arial, sans-serif; break-inside: avoid; }
+  th, td { padding: 1mm 1.8mm; vertical-align: top; text-align: left; }
+  thead th { border-top: 1.4px solid #111; border-bottom: 1px solid #111; background: #f4f4f2; }
+  tbody tr:last-child td { border-bottom: 1.4px solid #111; }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  tr.sep td { border-top: 0.6px solid #999; }
+  .met { color: #2e8540; font-weight: bold; } .part { color: #b07d00; font-weight: bold; } .no { color: #b3261e; font-weight: bold; }
+  .cap { font: 8.8pt/1.35 "Helvetica Neue", Arial, sans-serif; color: #444; margin: 0.5mm 0 4mm; }
+  figure { margin: 2.5mm 0 0; break-inside: avoid; }
+  h2 + p, h3 + p { break-before: avoid; }
+  figure img { width: 100%; }
+  code { font: 9pt "Menlo", "Courier New", monospace; background: #f3f3f3; padding: 0 1px; }
+  .pb { break-before: page; }
+  .toc { columns: 2; font: 9.8pt/1.6 "Helvetica Neue", Arial, sans-serif; margin: 2mm 0 4mm; }
+  .toc div { break-inside: avoid; }
+  dl { margin: 1mm 0 3mm; } dt { font-weight: bold; margin-top: 1.6mm; } dd { margin: 0 0 0 5mm; }
+  svg text { font-family: "Helvetica Neue", Arial, sans-serif; }
+</style></head><body>
+
+<h1>GRACE: the complete project guide</h1>
+<div class="sub">Gain-guided Refinement with Adaptive Conditional Execution for efficient open-vocabulary semantic segmentation</div>
+<div class="meta">Everything done in Phases 0–6 and the thesis additions, in one place · December 2026 · written to be read before writing the thesis</div>
+
+<div class="box"><div class="t">How to read this guide</div>
+<p>Section 1 is a one-page answer to "did it work?". Sections 2–4 teach the background and the method from the ground up. Sections 5–9 give every result with its numbers. Section 10 lists the setbacks and what each one taught us. Section 11 checks every goal that was set for the project, including the ones set with your professor. Sections 12–14 cover limitations, the file map and a glossary. Every number here comes from a file in the repository; the file is named next to it.</p></div>
+
+<div class="toc">
+<div>1. The short answer</div><div>2. The problem, in plain words</div><div>3. Background you need</div>
+<div>4. How GRACE works</div><div>5. How it was evaluated</div><div>6. Phase-by-phase results</div>
+<div>7. Final results on all eight benchmarks</div><div>8. Ablations</div><div>9. The SAM study (image-level gate)</div>
+<div>10. Setbacks and what they taught us</div><div>11. Did we achieve the goals?</div><div>12. Limitations and future work</div>
+<div>13. Where everything is</div><div>14. Glossary</div></div>
+
+<h2>1. The short answer</h2>
+<p><b>Question.</b> Training-free open-vocabulary segmenters such as ProxyCLIP get their accuracy from an expensive second model (DINO) that is run on every sliding window of every image. Can a small model look at the cheap CLIP-only result for a window and predict whether the expensive refinement is worth running there?</p>
+<p><b>Answer: yes, with a clear but moderate margin.</b></p>
+<ul>
+<li><b>The benefit is concentrated (H1, confirmed).</b> A perfect selector keeps 80% of the refine-all gain while refining only 20–30% of windows, and refining only the right windows even beats refining all of them, because about a quarter of windows get <i>worse</i> when refined.</li>
+<li><b>Confidence does not find it.</b> Window entropy, the obvious signal, is no better than random at ranking windows (Spearman −0.14 to −0.03 with the true gain). "Uncertain" is not the same as "fixable"; that was the central intuition of the proposal and it holds.</li>
+<li><b>The benefit is learnable (H2, partly).</b> A 5-network ensemble trained on cheap-pass features reaches Spearman 0.47–0.51 with the true gain and keeps 61–67% of the refine-all gain at 30% of windows on its own dataset, running 2.05–2.24× faster than refine-all in real GPU time.</li>
+<li><b>It generalises without target labels (H3, yes, modestly).</b> Trained on other datasets only and calibrated online, GRACE keeps 0.527 of the gain at 30% of windows, averaged over all eight benchmarks, against 0.456 for the strongest confidence baseline (per-image entropy) and 0.384 for random. The difference over entropy is +0.071, 95% CI [0.049, 0.092]. The gated pipeline at 30% costs 0.41× the FLOPs of refining everything.</li>
+<li><b>Against an external efficient method</b> (CLIP-DINOiser, reproduced within 1.3 mIoU of its paper), the GRACE cascade is significantly better on 5 of 8 datasets and ties on 3, at about 1.7× its FLOPs.</li>
+<li><b>It also transfers to a different refiner.</b> Used as an image-level gate for Trident's SAM refinement, which it was never trained on, GRACE keeps 0.43 of the SAM gain at 30% of images, against 0.30 for random and 0.20 for entropy (Section 9).</li>
+<li><b>What was not reached:</b> the ambitious target from the proposal review, "≥95% of the gain at ≤40% of windows", is reached by the oracle but not by the learned estimator. The absolute mIoU differences are small (refinement itself only adds 2–6.5 mIoU), and the advantage over per-image entropy comes mostly from VOC and Context.</li>
+</ul>
+<div class="box ok"><div class="t">Verdict</div><p>The go/no-go criteria agreed with your professor were met on both datasets (Section 11). The main research question is answered positively and with statistics. The project is ready for writing; the open items are packaging (code release, backup), not experiments.</p></div>
+
+<h2>2. The problem, in plain words</h2>
+<p><b>Semantic segmentation</b> gives every pixel a class label. <b>Open-vocabulary</b> segmentation lets the classes be any words you type ("sofa", "traffic cone"), instead of a fixed list learned in training. The best <b>training-free</b> methods use CLIP, which knows how words and images match, but CLIP was trained on whole images with captions, so its pixel-level maps are blurry and noisy.</p>
+<p>The fix that works best is to borrow spatial structure from a second, self-supervised model such as DINO, which knows which pixels belong together but knows nothing about words. ProxyCLIP does this: it replaces CLIP's last attention layer with attention computed from DINO features. The result is much sharper, but DINO has to run too, and in our measurements it is <b>84% of the total computation</b> (79 GFLOPs for CLIP-only versus 508 GFLOPs with DINO ViT-B/8 refinement, per VOC image).</p>
+<p>These methods cut each image into overlapping 336×336 <b>windows</b> and process each one. Looking at the outputs, many windows are already right after the cheap CLIP-only pass (a sky, a road), and refining them changes nothing, or even makes them worse. GRACE asks: <b>before</b> paying for DINO, can we predict how much it will help this window, and skip it where it will not?</p>
+
+<h2>3. Background you need</h2>
+<dl>
+<dt>CLIP (ViT-B/16)</dt><dd>A vision transformer trained to match images with captions. Splits a window into 16×16-pixel patches, runs 12 transformer blocks, and compares each patch's feature with the text embedding of every class name. The class with the highest similarity wins.</dd>
+<dt>Why raw CLIP segments badly</dt><dd>Its last block's attention mixes every patch with the global image content, so patch features lose their location. Training-free methods modify only that last block.</dd>
+<dt>NACLIP (our cheap head)</dt><dd>Replaces the last-block attention with "neighbourhood-aware" attention: each patch attends to itself and, through a Gaussian kernel, to nearby patches, and the feed-forward part is dropped. Costs almost nothing extra. This is GRACE's cheap path.</dd>
+<dt>DINO ViT-B/8</dt><dd>A self-supervised vision transformer with 8×8 patches. Its features group pixels of the same object very well. Running it is the expensive part.</dd>
+<dt>ProxyCLIP (our expensive head)</dt><dd>Computes the last-block attention weights from DINO features ("proxy attention") and applies them to CLIP's value vectors. Language from CLIP, grouping from DINO.</dd>
+<dt>Sliding windows</dt><dd>Images are resized (short side 336 for most datasets) and covered by 336×336 windows with stride 112, so neighbouring windows overlap. Each window's class scores are upsampled and averaged where windows overlap. A VOC image has 2–3 windows, an ADE20K image about 8, a Cityscapes image 21.</dd>
+<dt>SAM</dt><dd>Segment Anything, a promptable mask model. Trident uses it as a final refinement step on the whole image (Section 9).</dd>
+<dt>mIoU</dt><dd>Mean intersection over union across classes, computed over the whole dataset. It does not split into per-window pieces, which is why GRACE needs its own per-window gain definition.</dd>
+</dl>
+
+<h2>4. How GRACE works</h2>
+<figure><svg viewBox="0 0 760 150" width="100%">
+  <defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 z" fill="#444"/></marker></defs>
+  <g font-size="10" stroke-width="1.1">
+    <rect x="0" y="50" width="78" height="46" rx="3" fill="#f3f3f3" stroke="#666"/><text x="39" y="70" text-anchor="middle">image</text><text x="39" y="85" text-anchor="middle" fill="#555">336-px windows</text>
+    <line x1="78" y1="73" x2="96" y2="73" stroke="#444" marker-end="url(#a)"/>
+    <rect x="98" y="44" width="140" height="58" rx="3" fill="#e8f0fb" stroke="#2b5d9b"/><text x="168" y="62" text-anchor="middle" font-weight="600">shared CLIP ViT-B/16</text><text x="168" y="77" text-anchor="middle">layers 1 … L−1, q/k/v</text><text x="168" y="92" text-anchor="middle" fill="#555">computed once</text>
+    <line x1="238" y1="73" x2="256" y2="73" stroke="#444" marker-end="url(#a)"/>
+    <rect x="258" y="44" width="122" height="58" rx="3" fill="#e8f0fb" stroke="#2b5d9b"/><text x="319" y="62" text-anchor="middle" font-weight="600">cheap path</text><text x="319" y="77" text-anchor="middle">NACLIP head</text><text x="319" y="92" text-anchor="middle" fill="#555">every window</text>
+    <line x1="380" y1="73" x2="398" y2="73" stroke="#444" marker-end="url(#a)"/>
+    <rect x="400" y="44" width="122" height="58" rx="3" fill="#fff6e0" stroke="#9a6700" stroke-dasharray="4 2"/><text x="461" y="62" text-anchor="middle" font-weight="600">benefit estimator</text><text x="461" y="77" text-anchor="middle">predicted gain</text><text x="461" y="92" text-anchor="middle" fill="#555">(Phases 4–5)</text>
+    <line x1="522" y1="73" x2="540" y2="73" stroke="#444" marker-end="url(#a)"/>
+    <rect x="542" y="10" width="128" height="52" rx="3" fill="#eaf6ec" stroke="#1a7f37"/><text x="606" y="30" text-anchor="middle" font-weight="600">expensive path</text><text x="606" y="45" text-anchor="middle">DINO ViT-B/8 + proxy attn</text><text x="606" y="57" text-anchor="middle" fill="#555" font-size="9">selected windows only</text>
+    <rect x="542" y="86" width="128" height="44" rx="3" fill="#f3f3f3" stroke="#666"/><text x="606" y="105" text-anchor="middle">keep cheap result</text><text x="606" y="120" text-anchor="middle" fill="#555" font-size="9">other windows</text>
+    <line x1="530" y1="73" x2="540" y2="40" stroke="#444" marker-end="url(#a)"/><line x1="530" y1="73" x2="540" y2="104" stroke="#444" marker-end="url(#a)"/>
+    <line x1="670" y1="36" x2="700" y2="66" stroke="#444" marker-end="url(#a)"/><line x1="670" y1="108" x2="700" y2="82" stroke="#444" marker-end="url(#a)"/>
+    <rect x="702" y="58" width="56" height="30" rx="3" fill="#f3f3f3" stroke="#666"/><text x="730" y="77" text-anchor="middle">merge</text>
+  </g>
+</svg></figure>
+<div class="cap"><b>Figure 1.</b> The GRACE pipeline. CLIP layers 1 to L−1 run once per window and are shared by both heads. The cheap NACLIP head runs on every window; the estimator scores each window from the cheap output only; selected windows go through DINO and proxy attention; all windows are merged exactly as ProxyCLIP does.</div>
+
+<h3>4.1 One shared pipeline (Phase 2)</h3>
+<p>NACLIP and ProxyCLIP change CLIP in the same place: only the last block. So GRACE runs CLIP layers 1 to L−1 once per window, computes the cheap NACLIP head for every window, and for a selected window additionally runs DINO and proxy attention. Refining a window therefore costs one DINO pass plus one attention layer, never a second CLIP pass. Both heads run under ProxyCLIP's evaluation protocol (336-pixel windows, its background threshold, no post-processing). Two properties were verified before anything else: refining every window gives exactly ProxyCLIP's mIoU (to two decimals on all benchmarks checked), and refining none gives the NACLIP head under that protocol. Selected windows are refined in batches of 32, which is 2.7× faster than one at a time; fp16 batching flips about 0.15% of pixels at near-ties and never changes any dataset's mIoU.</p>
+
+<h3>4.2 What "gain" means (Phase 3)</h3>
+<p>The estimator needs a training target per window. GRACE uses <code>dcorrect</code>: refine only that window, merge the full image, and count how many more pixels are now correct than with no refinement. Because windows overlap, this measures a window's real effect on the final map, not just on its own crop. (A simpler window-local accuracy gain, <code>g_win</code>, was also logged; it correlates 0.73–0.87 with <code>dcorrect</code>.) Gains can be negative: about 22–29% of windows get worse when refined.</p>
+
+<h3>4.3 The features (Phase 4)</h3>
+<p>Everything is computed from the cheap pass only, so a skipped window never touches DINO. Per window:</p>
+<ul>
+<li><b>33 scalar features</b> (from <code>estimator/features.py</code>): entropy statistics (mean, quantiles, spread), top-2 margin and max-probability statistics, number and area shares of predicted classes, area entropy, edge density of the label map, share of isolated or weak pixels, how many labels flip under 3×3 and 5×5 smoothing, text-similarity statistics between the predicted classes, the window's position, size, aspect and whether it touches the border, and the same uncertainty features relative to the rest of the image.</li>
+<li><b>Two embeddings</b>: the pooled CLIP feature of the window and an area-weighted text embedding of the classes it predicts (1,024 numbers together).</li>
+</ul>
+<p>One expensive feature (<code>disagree_merged</code>) was dropped after it proved useless (same ranking quality without it). Computing all features takes about 3 ms per image, against 22–24 ms to refine one window.</p>
+
+<h3>4.4 The estimator (Phases 4–5)</h3>
+<p>The deployed estimator is an <b>ensemble of 5 small MLPs</b> (two hidden layers, e.g. 512 and 128 units, dropout), each trained with a Huber regression loss on <code>dcorrect</code> from a different random seed. Their outputs are z-scored and averaged. Training data came from logging the true gain of every window of every training image: 116,287 COCO-Stuff images (298k windows) and 19,210 ADE20K images (143k windows). Seed ensembles beat every single model tried (gradient-boosted trees, wider, deeper, ranking loss, binary loss).</p>
+
+<h3>4.5 Deciding which windows to refine</h3>
+<ul>
+<li><b>Global threshold</b> (Phase 5): refine a window when its score is above the threshold that would refine a share <i>b</i> of windows on a calibration set.</li>
+<li><b>Online threshold</b> (Phase 6c, the final method, called <code>gonline</code>): the threshold is the (1−b) quantile of the scores of the test windows seen so far. Nothing about the target dataset is needed in advance.</li>
+<li><b>Per-image top-k</b> (<code>gtopk</code>): refine the top share b of each image's windows; no calibration at all, but it cannot move budget between easy and hard images.</li>
+</ul>
+
+<h3>4.6 Generalising to unseen datasets: leave-one-domain-out (Phase 6)</h3>
+<p>A COCO-trained estimator does not transfer to ADE20K (Section 10). The thesis claim, however, is about datasets the estimator never saw. So for each benchmark, a separate ensemble is trained on the gain logs of the <i>other</i> domains (VOC, Context, COCO, ADE20K, Cityscapes; datasets that share images are held out together) and never sees the target's images or labels. This is the "label-free" GRACE reported in Section 7.</p>
+
+<h3>4.7 The cascade (Phase 6)</h3>
+<p>Phase 6 found that a cheaper refiner applied everywhere (DINO ViT-B/16 instead of B/8) is a strong rival to gating B/8. GRACE therefore also runs as a <b>cascade</b>: B/16 refines every window, and the estimator picks which windows additionally get B/8. Separate estimators were trained on B/8-over-B/16 gains for this.</p>
+
+<h2>5. How it was evaluated</h2>
+<ul>
+<li><b>Benchmarks</b> (validation sets, all eight standard ones): Pascal VOC with and without background (VOC21, VOC20; 1,449 images), Pascal Context with 60 and 59 classes (5,105 images), COCO-Stuff (171 classes) and COCO-Object (81) on the same 5,000 images, ADE20K (150 classes, 2,000 images) and Cityscapes (19 classes, 500 images).</li>
+<li><b>Gain share</b>, the main metric: (mIoU of the method − mIoU of refine-none) / (mIoU of refine-all − mIoU of refine-none). 0 means no better than the cheap head, 1 means as good as refining everything. Compared at an <b>equal realised refine rate of 30%</b>, linearly interpolated, so policies that over- or under-shoot their budget are compared fairly.</li>
+<li><b>Uncertainty</b>: paired bootstrap over images (2,000 resamples), reporting 95% confidence intervals and p-values.</li>
+<li><b>Cost</b>: mean GPU forward time per image (synchronised, warm-up dropped) and FLOPs counted with the PyTorch profiler (2 FLOPs per multiply-add; Phase 2's numbers used fvcore's 1 FLOP per multiply-add, so the two are not mixed).</li>
+<li><b>Boundary IoU</b> (Cheng et al. 2021) to check that gains and seams at window borders are captured.</li>
+<li><b>Proxy metrics</b> for quick model selection without a GPU: Spearman correlation with <code>dcorrect</code> and the share of the summed true gain captured by the top-scored windows.</li>
+</ul>
+
+<h2>6. Phase-by-phase results</h2>
+<table><thead><tr><th>Phase</th><th>What was done</th><th>Key result</th></tr></thead><tbody>
+<tr><td>0 Setup</td><td>CCR account, conda env (PyTorch 1.13.1, CUDA 11.7, MMSeg 1.1.1), lean storage design</td><td>Whole project fits in a few GB of a 99%-full group folder; datasets unpacked to node-local disk per job</td></tr>
+<tr><td>1 Datasets</td><td>All 8 benchmarks converted and checked; fixed image lists for later phases</td><td>8/8 sanity checks pass; Pascal Context rebuilt from the original .mat files</td></tr>
+<tr><td>2 Baselines</td><td>ProxyCLIP, NACLIP, SCLIP reproduced; shared pipeline built and verified</td><td>ProxyCLIP within 0.06 mIoU of its paper on 7/8; refine-all = ProxyCLIP exactly; refinement = 84% of FLOPs</td></tr>
+<tr><td>3 Oracle study</td><td>True gain of every window on 1,000 COCO-Stuff and 1,000 ADE20K train images</td><td>GO: oracle keeps 80% of gain at 30% / 20% of windows; entropy ≈ random</td></tr>
+<tr><td>4 Estimator</td><td>Features, GBT/MLP/ranking/binary/ConfidNet models</td><td>In-domain Spearman 0.44, 53% of gain at 30%; no transfer COCO → ADE20K</td></tr>
+<tr><td>5 Gated pipeline</td><td>End-to-end gating on GPU; 116k + 19k training images; ensembles</td><td>61% / 67% of gain at 30%, 2.05× / 2.24× faster than refine-all (COCO-Stuff / ADE20K)</td></tr>
+<tr><td>6 Evaluation</td><td>Label-free LODO on 8 sets, cascade, stride 224, online calibration, CIs, Boundary IoU, FLOPs, CLIP-DINOiser</td><td>0.527 gain share vs 0.456 per-image entropy; +0.071 [0.049, 0.092]; 0.41× FLOPs</td></tr>
+<tr><td>Thesis additions</td><td>Consolidated ablations, window vs whole-image decisions, qualitative figures, SAM study</td><td>Sections 8–9</td></tr>
+</tbody></table>
+
+<h3>6.1 Phase 2 reproduction (mIoU, %)</h3>
+<table><thead><tr><th>Method</th><th class="n">VOC21</th><th class="n">VOC20</th><th class="n">Ctx60</th><th class="n">Ctx59</th><th class="n">COCO-St</th><th class="n">COCO-Ob</th><th class="n">ADE20K</th><th class="n">City</th></tr></thead><tbody>
+<tr><td>ProxyCLIP, reproduced</td><td class="n">61.24</td><td class="n">80.33</td><td class="n">36.70</td><td class="n">39.32</td><td class="n">26.53</td><td class="n">37.54</td><td class="n">20.17</td><td class="n">38.07</td></tr>
+<tr><td>ProxyCLIP, published</td><td class="n">61.3</td><td class="n">80.3</td><td class="n">35.3</td><td class="n">39.1</td><td class="n">26.5</td><td class="n">37.5</td><td class="n">20.2</td><td class="n">38.1</td></tr>
+<tr class="sep"><td>GRACE refine none (cheap head)</td><td class="n">54.70</td><td class="n">–</td><td class="n">32.57</td><td class="n">–</td><td class="n">23.51</td><td class="n">–</td><td class="n">18.22</td><td class="n">33.52</td></tr>
+<tr><td>Headroom (all − none)</td><td class="n">+6.54</td><td class="n">–</td><td class="n">+4.13</td><td class="n">–</td><td class="n">+3.02</td><td class="n">–</td><td class="n">+1.95</td><td class="n">+4.55</td></tr>
+</tbody></table>
+<div class="cap">The Context-60 gap (+1.4 above the paper) comes from the rebuilt labels, not the code: Context-59, the same images without the background class, matches within 0.22.</div>
+
+<h3>6.2 Phase 3: the go/no-go oracle study</h3>
+<table><thead><tr><th></th><th>COCO-Stuff (1,000 train images, 2,551 windows)</th><th>ADE20K (1,000 train images, 7,450 windows)</th></tr></thead><tbody>
+<tr><td>Refine none / all (mIoU)</td><td>24.31 / 28.00</td><td>18.42 / 20.73</td></tr>
+<tr><td>Windows that improve / get worse</td><td>78% / 22%</td><td>70% / 29%</td></tr>
+<tr><td>Oracle budget for 80% of the gain</td><td>30% of windows</td><td>20% of windows</td></tr>
+<tr><td>Oracle best point</td><td>28.63 at 80% (above refine-all)</td><td>21.29 at 60% (above refine-all)</td></tr>
+<tr><td>Entropy behind the oracle at that budget</td><td>2.14 mIoU</td><td>1.35 mIoU</td></tr>
+<tr><td>Spearman(entropy, true gain)</td><td>−0.14</td><td>−0.03</td></tr>
+</tbody></table>
+<figure><img src="../../analysis/figures/phase3_coco_stuff_curves.png" style="width:72%;margin-left:14%"></figure>
+<div class="cap"><b>Figure 2.</b> Phase 3 on COCO-Stuff: mIoU against share of windows refined for the oracle, entropy, margin and random selectors.</div>
+
+<h3>6.3 Phases 4–5: in-domain estimator</h3>
+<table><thead><tr><th>Dataset</th><th class="n">b = 0.1</th><th class="n">0.2</th><th class="n">0.3</th><th class="n">0.5</th><th class="n">0.7</th><th>At 30%: random / entropy</th><th>Speed-up at 30%</th></tr></thead><tbody>
+<tr><td>COCO-Stuff, gain share</td><td class="n">0.32</td><td class="n">0.47</td><td class="n">0.61</td><td class="n">0.80</td><td class="n">0.95</td><td>0.38 / 0.21</td><td>2.05× (38.4 vs 78.5 ms)</td></tr>
+<tr><td>ADE20K, gain share</td><td class="n">0.34</td><td class="n">0.53</td><td class="n">0.67</td><td class="n">0.87</td><td class="n">0.99</td><td>0.44 / 0.29</td><td>2.24× (85.5 vs 191.6 ms)</td></tr>
+</tbody></table>
+<div class="cap">Full validation sets, V100, final ensembles trained on all COCO-Stuff / ADE20K training images (results/phase5, docs/run_log.md Phase 5b). At 70% of windows the result essentially equals refine-all at 1.2–1.3× the speed.</div>
+
+<h2>7. Final results on all eight benchmarks (label-free GRACE)</h2>
+<p>These are the headline numbers for the thesis: the estimator never saw the target dataset, and the threshold is set online from test windows as they arrive.</p>
+<table><thead><tr><th>Gain share at 30% of windows</th><th class="n">VOC21</th><th class="n">VOC20</th><th class="n">Ctx60</th><th class="n">Ctx59</th><th class="n">COCO-St</th><th class="n">COCO-Ob</th><th class="n">ADE</th><th class="n">City</th><th class="n">Mean</th></tr></thead><tbody>
+<tr><td colspan="10"><i>Gate: refine selected windows with DINO B/8, keep the cheap head elsewhere</i></td></tr>
+<tr><td><b>GRACE online</b></td><td class="n">0.70</td><td class="n">0.72</td><td class="n">0.50</td><td class="n">0.49</td><td class="n">0.41</td><td class="n">0.48</td><td class="n">0.44</td><td class="n">0.48</td><td class="n"><b>0.527</b></td></tr>
+<tr><td>Entropy, per image</td><td class="n">0.42</td><td class="n">0.51</td><td class="n">0.42</td><td class="n">0.46</td><td class="n">0.46</td><td class="n">0.41</td><td class="n">0.45</td><td class="n">0.52</td><td class="n">0.456</td></tr>
+<tr><td>Entropy, global threshold</td><td class="n">0.36</td><td class="n">0.12</td><td class="n">0.27</td><td class="n">0.31</td><td class="n">0.23</td><td class="n">0.29</td><td class="n">0.29</td><td class="n">0.53</td><td class="n">0.300</td></tr>
+<tr><td>Random</td><td class="n">0.35</td><td class="n">0.40</td><td class="n">0.36</td><td class="n">0.36</td><td class="n">0.39</td><td class="n">0.39</td><td class="n">0.44</td><td class="n">0.39</td><td class="n">0.384</td></tr>
+<tr class="sep"><td colspan="10"><i>Cascade: B/16 everywhere, B/8 on selected windows (share of the B/16 → B/8 gap)</i></td></tr>
+<tr><td><b>GRACE online</b></td><td class="n">0.62</td><td class="n">0.78</td><td class="n">0.50</td><td class="n">0.49</td><td class="n">0.45</td><td class="n">0.43</td><td class="n">0.38</td><td class="n">0.47</td><td class="n"><b>0.515</b></td></tr>
+<tr><td>Entropy, per image</td><td class="n">0.42</td><td class="n">0.58</td><td class="n">0.42</td><td class="n">0.43</td><td class="n">0.47</td><td class="n">0.44</td><td class="n">0.39</td><td class="n">0.54</td><td class="n">0.463</td></tr>
+<tr><td>Random</td><td class="n">0.33</td><td class="n">0.32</td><td class="n">0.40</td><td class="n">0.38</td><td class="n">0.38</td><td class="n">0.35</td><td class="n">0.35</td><td class="n">0.40</td><td class="n">0.363</td></tr>
+</tbody></table>
+<div class="cap">results/phase6/share_at_rate0.3.json. Bootstrap (results/phase6/ci_summary.json): GRACE − per-image entropy = +0.071 [0.049, 0.092] (gate), +0.051 [0.019, 0.089] (cascade); GRACE − random = +0.142 [0.119, 0.166] and +0.151 [0.112, 0.206]; all p &lt; 0.001.</div>
+<figure><img src="../../analysis/figures/phase6d_ci.png" style="width:86%;margin-left:7%"></figure>
+<div class="cap"><b>Figure 3.</b> GRACE online minus per-image entropy (orange) and minus random (grey): difference in gain share at a 30% refine rate, with 95% bootstrap intervals, per dataset and on the mean. Left: gate; right: cascade.</div>
+
+<h3>7.1 Where GRACE wins and where it does not</h3>
+<ul>
+<li><b>Significantly better than per-image entropy:</b> VOC21, VOC20, Context60, Context59 (cascade; gate interval touches 0), COCO-Object (gate).</li>
+<li><b>Ties:</b> ADE20K (both), COCO-Object (cascade), COCO-Stuff (cascade), Cityscapes (gate).</li>
+<li><b>Worse:</b> COCO-Stuff gate (−0.054 [−0.091, −0.020]) and Cityscapes cascade (−0.066 [−0.110, −0.020]).</li>
+<li><b>Boundaries:</b> refinement helps boundaries more than area (VOC21 Boundary IoU 25.6 → 34.8 with refine-all). Boundary gain share at 30%: GRACE 0.41 [0.40, 0.42], per-image entropy 0.35, random 0.30.</li>
+</ul>
+
+<h3>7.2 Cost</h3>
+<table><thead><tr><th>GFLOPs per image</th><th class="n">Cheap head</th><th class="n">B/16 all</th><th class="n">Gate @30%</th><th class="n">Cascade @30%</th><th class="n">B/8 all (ProxyCLIP)</th></tr></thead><tbody>
+<tr><td>VOC21</td><td class="n">199</td><td class="n">412</td><td class="n">523 (0.41×)</td><td class="n">672 (0.53×)</td><td class="n">1,278</td></tr>
+<tr><td>ADE20K</td><td class="n">620</td><td class="n">1,281</td><td class="n">1,627</td><td class="n">2,090</td><td class="n">3,979</td></tr>
+</tbody></table>
+<div class="cap">results/phase6/flops.json. Cost is linear in the refine rate; the estimator and features are a small fixed cost per image (about 3 ms).</div>
+
+<h3>7.3 Against CLIP-DINOiser</h3>
+<table><thead><tr><th>mIoU (GFLOPs)</th><th class="n">CLIP-DINOiser</th><th class="n">Uniform B/16</th><th class="n">Gate @30%</th><th class="n">Cascade @30%</th><th class="n">Uniform B/8</th></tr></thead><tbody>
+<tr><td>VOC21</td><td class="n"><b>61.6</b> (397)</td><td class="n">59.3 (412)</td><td class="n">59.3 (523)</td><td class="n">60.6 (672)</td><td class="n">61.2 (1,278)</td></tr>
+<tr><td>VOC20</td><td class="n"><b>80.6</b></td><td class="n">79.7</td><td class="n">79.4</td><td class="n">80.2</td><td class="n">80.3</td></tr>
+<tr><td>Context60</td><td class="n">33.7</td><td class="n">35.8</td><td class="n">34.7</td><td class="n">36.2</td><td class="n"><b>36.7</b></td></tr>
+<tr><td>Context59</td><td class="n">35.8</td><td class="n">38.2</td><td class="n">37.6</td><td class="n">38.7</td><td class="n"><b>39.3</b></td></tr>
+<tr><td>COCO-Stuff</td><td class="n">24.6</td><td class="n">25.7</td><td class="n">24.7</td><td class="n">26.1</td><td class="n"><b>26.5</b></td></tr>
+<tr><td>COCO-Object</td><td class="n">34.6</td><td class="n">36.3</td><td class="n">34.8</td><td class="n">36.8</td><td class="n"><b>37.5</b></td></tr>
+<tr><td>ADE20K</td><td class="n">20.1</td><td class="n">19.4</td><td class="n">19.2</td><td class="n">19.7</td><td class="n"><b>20.2</b></td></tr>
+<tr><td>Cityscapes</td><td class="n">31.1</td><td class="n">36.0</td><td class="n">35.4</td><td class="n">37.0</td><td class="n"><b>38.1</b></td></tr>
+<tr class="sep"><td>Mean</td><td class="n">40.3</td><td class="n">41.3</td><td class="n">40.6</td><td class="n">41.9</td><td class="n">42.5</td></tr>
+</tbody></table>
+<div class="cap">results/phase6/dinoiser.json. Cascade @30% minus CLIP-DINOiser (paired CIs): significantly better on Context60, Context59, COCO-Stuff, COCO-Object, Cityscapes (+1.5 to +5.8), ties on VOC21, VOC20, ADE20K. CLIP-DINOiser is cheaper (about 390 GFLOPs); its VOC advantage is largely its FOUND background filter.</div>
+
+<h2>8. Ablations</h2>
+<p>All in <code>results/ablations.md</code> (generated by <code>analysis/ablations.py</code>). Proxy numbers are measured on held-out training images (1,000 COCO-Stuff and 1,000 ADE20K) as the share of the summed true per-window gain kept at 30% of windows.</p>
+<table><thead><tr><th>Ablation</th><th>Finding</th></tr></thead><tbody>
+<tr><td>Training target and loss</td><td>Regressing the gain works best (GBT 0.573, MLP 0.588 on COCO); ranking losses are close (0.56–0.57); a binary "does it improve" target is clearly worse (0.43–0.44). A ConfidNet-style model that predicts where the cheap pass is <i>wrong</i> scores 0.18, below random (0.30): predicting error is not predicting fixability.</td></tr>
+<tr><td>Feature groups</td><td>All features 0.585; without the text embedding 0.550; without the pooled CLIP feature 0.569; scalar features only 0.510. The embeddings carry most of the in-domain signal, which also explains why a COCO model does not transfer to ADE20K (no feature subset fixes that: 0.29–0.40 on ADE).</td></tr>
+<tr><td>Model family</td><td>Seed ensembles beat every single model: COCO 116k images, single MLP 0.596, 5-MLP ensemble 0.619, wide ensemble 0.623; ADE single 0.662, ensemble 0.698, GBT+ensemble blend 0.714.</td></tr>
+<tr><td>Training-set size</td><td>COCO-Stuff 1k → 19k images: 0.45 → 0.57 (MLP), flattening; ADE20K 1k → 19k: 0.54 → 0.66, still rising.</td></tr>
+<tr><td>Decision unit (new)</td><td>With today's estimator, refining whole images (ranked by mean window score) keeps about the same share as refining windows (COCO 0.592 vs 0.585, ADE 0.542 vs 0.556). But the oracle shows window-level decisions have much more room (ADE 1.10 vs 0.87): the untapped headroom is in ranking windows <i>within</i> an image.</td></tr>
+<tr><td>Calibration and budget</td><td>Online threshold = transductive threshold (0.527 vs 0.526); per-image top-k is worse for GRACE (0.488) because it cannot shift budget to hard images; source-calibrated thresholds do not transfer (realised rate 0.04–0.42 for a nominal 0.30).</td></tr>
+<tr><td>Refiner target (cascade)</td><td>Estimators trained on B/8-over-B/16 gains keep 0.52 of the cascade gap vs 0.45 for estimators trained on B/8-over-cheap gains.</td></tr>
+<tr><td>Cheaper uniform refiners</td><td>DINO B/16 on every window (25.70 mIoU, 27.0 ms on COCO-Stuff) dominates gating B/8 at 30% (24.72, 39.6 ms); this motivated the cascade. B/8 at stride 224 nearly matches stride 112.</td></tr>
+</tbody></table>
+<h3>8.1 Qualitative examples</h3>
+<figure><img src="../../analysis/figures/thesis_qualitative_success.png"></figure>
+<div class="cap"><b>Figure 4.</b> Successes: GRACE refines few windows (boxes) and recovers most of the refine-all improvement; the fixes are mostly object boundaries and cluttered regions. Change map: green fixed by GRACE, red made worse, orange fixable but skipped.</div>
+<figure><img src="../../analysis/figures/thesis_qualitative_failure.png"></figure>
+<div class="cap"><b>Figure 5.</b> Failures: whole images where every window scores below the threshold although refinement would help a lot (water vs grass texture on Context59, large stuff regions on COCO-Stuff). These are image-level misses, consistent with the decision-unit ablation.</div>
+
+<h2>9. The SAM study: an image-level gate</h2>
+<p><b>Why.</b> The plan asked whether GRACE generalises beyond DINO, using Trident's SAM refinement as a second expensive step. Trident (Shi et al., ICCV 2025) refines the <i>whole image</i> with SAM after segmentation: each connected region of the coarse prediction becomes a point and box prompt, SAM predicts a mask per region, and low-quality masks fall back to the coarse prediction. There is no per-window version, so window gating does not apply. Instead, GRACE decides <b>per image</b> whether to run SAM.</p>
+<p><b>How.</b> Trident's refinement code was ported with attribution (<code>grace/sam_refine.py</code>; SAM ViT-B, Trident's settings) and applied to the cheap head's prediction on every validation image of all eight benchmarks (job <code>slurm/jobs/thesis_sam.txt</code>). Each image's score is the mean of its windows' scores from the same label-free leave-one-domain-out estimator used in Section 7. That estimator was trained only to predict DINO gains; it never saw SAM. Because mIoU can be rebuilt from per-image class areas, any subset of images can be "refined" offline and compared at equal budgets (<code>analysis/sam_gate.py</code>, 1,000 paired bootstrap resamples).</p>
+<table><thead><tr><th>Share of the SAM gain at 30% of images</th><th class="n">mIoU cheap → +SAM</th><th class="n">SAM ms/img</th><th class="n">GRACE</th><th class="n">Entropy</th><th class="n">Random</th><th class="n">Oracle</th><th class="n">GRACE − random, 95% CI</th></tr></thead><tbody>
+<tr><td>VOC21</td><td class="n">54.7 → 63.4</td><td class="n">120</td><td class="n"><b>0.54</b></td><td class="n">0.31</td><td class="n">0.30</td><td class="n">0.87</td><td class="n">+0.18 to +0.28</td></tr>
+<tr><td>VOC20</td><td class="n">76.7 → 81.4</td><td class="n">132</td><td class="n"><b>0.58</b></td><td class="n">0.20</td><td class="n">0.30</td><td class="n">0.98</td><td class="n">+0.21 to +0.35</td></tr>
+<tr><td>Context60</td><td class="n">32.6 → 36.7</td><td class="n">133</td><td class="n"><b>0.44</b></td><td class="n">0.24</td><td class="n">0.30</td><td class="n">0.69</td><td class="n">+0.12 to +0.16</td></tr>
+<tr><td>Context59</td><td class="n">35.7 → 38.7</td><td class="n">148</td><td class="n"><b>0.43</b></td><td class="n">0.21</td><td class="n">0.29</td><td class="n">0.73</td><td class="n">+0.12 to +0.16</td></tr>
+<tr><td>COCO-Stuff</td><td class="n">23.5 → 24.8</td><td class="n">176</td><td class="n"><b>0.32</b></td><td class="n">0.08</td><td class="n">0.30</td><td class="n">0.90</td><td class="n">-0.02 to +0.05</td></tr>
+<tr><td>COCO-Object</td><td class="n">32.2 → 37.7</td><td class="n">158</td><td class="n"><b>0.41</b></td><td class="n">0.17</td><td class="n">0.30</td><td class="n">0.98</td><td class="n">+0.08 to +0.15</td></tr>
+<tr><td>ADE20K</td><td class="n">18.2 → 18.8</td><td class="n">142</td><td class="n"><b>0.43</b></td><td class="n">0.14</td><td class="n">0.30</td><td class="n">1.15</td><td class="n">+0.01 to +0.24</td></tr>
+<tr><td>Cityscapes</td><td class="n">33.5 → 38.8</td><td class="n">850</td><td class="n"><b>0.34</b></td><td class="n">0.27</td><td class="n">0.29</td><td class="n">0.43</td><td class="n">+0.01 to +0.09</td></tr>
+<tr class="sep"><td>Mean</td><td></td><td></td><td class="n"><b>0.435</b></td><td class="n">0.203</td><td class="n">0.297</td><td class="n">0.842</td><td></td></tr>
+</tbody></table>
+<div class="cap">results/thesis_sam.json. SAM time is measured on V100/A100 per image and includes reading the image and building prompts; the cheap pass costs about 15–30 ms per image, so SAM is the expensive step. Oracle = images ranked by their true gain in correct pixels.</div>
+<figure><img src="../../analysis/figures/thesis_sam_gate.png"></figure>
+<div class="cap"><b>Figure 6.</b> Share of the SAM gain kept against the share of images refined with SAM, per benchmark.</div>
+<div class="box ok"><div class="t">What it shows</div><ul>
+<li><b>The estimator transfers to a different refiner.</b> Without any SAM training, GRACE keeps 0.43 of the SAM gain at 30% of images, against 0.30 for random and 0.20 for entropy. It beats random significantly on 7 of 8 benchmarks (COCO-Stuff ties) and beats entropy on all 8.</li>
+<li><b>Entropy is worse than random again</b>, as for DINO: the most uncertain images are not the ones SAM fixes.</li>
+<li><b>SAM on the cheap head is strong:</b> on VOC21 it gives 63.4 mIoU, above ProxyCLIP (61.2), for about 120 ms of SAM per image. On ADE20K and COCO-Stuff it adds little (+0.5, +1.3).</li>
+</ul></div>
+<div class="box warn"><div class="t">Caveats</div><ul>
+<li>This is Trident's SAM refinement step applied to GRACE's cheap head, not the full Trident model (which also uses SAM features inside CLIP and larger sub-images); Trident's own numbers were not reproduced.</li>
+<li>The gate is image-level, the weaker form of GRACE; the gap to the oracle (0.84) is large, as for DINO.</li>
+<li>SAM time was measured inside the evaluation job, not in a dedicated timing run.</li>
+</ul></div>
+
+<h2>10. Setbacks and what they taught us</h2>
+<table><thead><tr><th>Setback</th><th>What happened</th><th>How it was handled / lesson</th></tr></thead><tbody>
+<tr><td>Storage</td><td>The group folder had 34 GB free (now about 99% full) against a planned ~100 GB.</td><td>"Lean" design: datasets kept as packed tars, unpacked to the compute node's local disk per job; only small tables written back. Whole project ~12 GB at Phase 2.</td></tr>
+<tr><td>Hardware/software</td><td>H100 nodes cannot run the CUDA 11.7 / PyTorch 1.13 stack the baselines need; several packages had to be pinned.</td><td>Accuracy jobs on A100/V100, timing on one GPU type; environment frozen by a script.</td></tr>
+<tr><td>Pascal Context labels</td><td>The file MMSegmentation uses to build Context labels is no longer hosted anywhere.</td><td>Rebuilt from the original Stanford .mat files; class list and split sizes match; leaves a +1.4 mIoU offset on Context60 only.</td></tr>
+<tr><td>Exactness</td><td>A first re-merge in Phase 3 agreed with the pipeline on only 99.90% of pixels (fp16 vs fp32 upsampling).</td><td>Fixed to 100%; self-checks added to every logging run. Lesson: verify equivalence before trusting gains measured to a fraction of a mIoU.</td></tr>
+<tr><td>Confidence fails</td><td>Entropy and margin are no better than random at finding gainful windows.</td><td>Not a setback for the thesis, it is its motivation: a learned selector was needed.</td></tr>
+<tr><td>Phase 4 below target</td><td>First estimator kept 53% of the gain at 30% (target 60%).</td><td>More data (6× COCO, 19k ADE images) and seed ensembles: 61% / 67%.</td></tr>
+<tr><td>No cross-dataset transfer</td><td>A COCO-trained estimator ranked ADE20K windows at random level (Spearman 0.13); its threshold barely refined anything on ADE20K.</td><td>No feature change fixed it; target-domain labels did. The final answer was leave-one-domain-out training on five domains plus online calibration, which transfers to unseen datasets.</td></tr>
+<tr><td>Calibration shift</td><td>Thresholds calibrated on source datasets gave realised refine rates from 0.04 to 0.42 for a 0.30 budget.</td><td>Online quantile threshold from the test stream; matches target-calibrated thresholds exactly.</td></tr>
+<tr><td>Strong uniform baselines</td><td>DINO B/16 on every window beat gating B/8; B/8 at stride 224 was also strong.</td><td>Reframed as a cascade (B/16 everywhere, B/8 where GRACE says); the cascade is on the Pareto front between B/16 and B/8 on 7/8 sets.</td></tr>
+<tr><td>Per-image entropy is strong</td><td>Ranking windows by entropy within each image (0.456) is much better than a global entropy threshold (0.300), shrinking GRACE's lead from ~0.22 to ~0.07.</td><td>Reported honestly as the main baseline; the lead is still significant (CI above 0) but driven by VOC/Context.</td></tr>
+<tr><td>Small absolute gains</td><td>Refinement adds only 2–6.5 mIoU, so differences between selectors are a few tenths of a mIoU.</td><td>All comparisons use gain share with bootstrap CIs rather than raw mIoU.</td></tr>
+<tr><td>Feature cost</td><td>First features cost 2.3–2.9 ms per window (target ~0.3 ms).</td><td>Vectorised; one useless feature dropped: ~3 ms per image (1.6–5.6% of refining one window). Above the "≤2% of one DINO pass" target on images with few windows.</td></tr>
+<tr><td>Operational</td><td>A job watcher misread remote exit codes; Python occasionally segfaulted at exit after writing results; raw ADE20K had to be deleted to save space.</td><td>Watcher fixed; results verified written; re-download (~1 GB) needed only for new ADE training data.</td></tr>
+<tr><td>SAM refiner mismatch</td><td>Trident's SAM step refines whole images, not windows, so window-level gating does not apply.</td><td>Studied as an image-level gate (Section 9), with the DINO-trained estimator transferred as is.</td></tr>
+</tbody></table>
+
+<h2>11. Did we achieve the goals?</h2>
+<p>Three sets of goals were written down: the go/no-go gate in the execution plan, decided at the week-10 meeting with your professor; the targets and hypotheses in the proposal review notes; and the "done when" criteria of each phase. If your professor gave other goals verbally that are not in the repository, add them here.</p>
+<h3>11.1 The go/no-go gate (meeting with your professor)</h3>
+<table><thead><tr><th>Criterion</th><th>COCO-Stuff</th><th>ADE20K</th><th>Status</th></tr></thead><tbody>
+<tr><td>Oracle keeps ≥80% of the refine-all gain while refining ≤50% of windows</td><td>80% at 30% of windows</td><td>80% at 20%</td><td class="met">Met</td></tr>
+<tr><td>Entropy trails the oracle by ≥0.5 mIoU at that budget</td><td>2.14 mIoU</td><td>1.35 mIoU</td><td class="met">Met</td></tr>
+</tbody></table>
+<p>Both criteria held on both datasets, so the project took the main path (learned estimator) rather than the pivot path.</p>
+<h3>11.2 Proposal review: target and hypotheses</h3>
+<table><thead><tr><th>Goal</th><th>Result</th><th>Status</th></tr></thead><tbody>
+<tr><td>≥95% of ProxyCLIP's gain at ≤40% of windows</td><td>Oracle: yes (98% on COCO, &gt;100% on ADE at 40%). Learned, in-domain: about 70–77% at 40% (interpolated), 95–99% only at 70%. Label-free: 0.53 at 30%.</td><td class="no">Not met</td></tr>
+<tr><td>H1: the gain is concentrated</td><td>80% of the gain in 20–30% of windows; 22–29% of windows are hurt by refinement</td><td class="met">Confirmed</td></tr>
+<tr><td>H2: the gain is predictable from the cheap pass</td><td>Spearman 0.47–0.51 in-domain, 61–67% of gain at 30%; far from the oracle (86–110%)</td><td class="part">Partly</td></tr>
+<tr><td>H3: a gain-trained selector beats confidence under shift</td><td>Label-free on 8 sets: +0.071 [0.049, 0.092] over per-image entropy, +0.23 over global entropy; not on every dataset</td><td class="met">Confirmed (modest)</td></tr>
+<tr><td>Spearman(predicted, true gain) and share of oracle gain at top-k%</td><td>Reported throughout (Sections 6–8)</td><td class="met">Done</td></tr>
+<tr><td>mIoU vs GFLOPs curve over budgets</td><td>Pareto curves (analysis/figures/phase6_pareto.png) and FLOPs table; area under the curve not computed</td><td class="part">Mostly</td></tr>
+<tr><td>Whole-image gating baseline</td><td>Decision-unit ablation (Section 8)</td><td class="met">Done</td></tr>
+<tr><td>Measure negative gain</td><td>22–29% of windows hurt; oracle beats refine-all</td><td class="met">Done</td></tr>
+<tr><td>Seams / Boundary IoU</td><td>Boundary IoU on all 8 sets; GRACE boundary share 0.41 vs 0.35 entropy</td><td class="met">Done</td></tr>
+<tr><td>Ablate pooled CLIP features (class-agnostic claim); test on Cityscapes</td><td>Ablated (Section 8); Cityscapes evaluated: GRACE ties entropy there</td><td class="met">Done</td></tr>
+<tr><td>Fair comparison with CLIP-DINOiser</td><td>Reproduced and compared with paired CIs</td><td class="met">Done</td></tr>
+<tr><td>ConfidNet-style and cheaper-refiner baselines</td><td>ConfidNet below random; cheaper DINO refiners led to the cascade (DINO S/16, B/16 rather than DINOv2 ViT-S)</td><td class="met">Done</td></tr>
+</tbody></table>
+<h3>11.3 Phase "done when" criteria</h3>
+<table><thead><tr><th>Phase</th><th>Criterion</th><th>Status</th></tr></thead><tbody>
+<tr><td>0–2</td><td>Environment works; 8 sets checked; baselines reproduced; shared pipeline verified; cost table</td><td class="met">Met</td></tr>
+<tr><td>3</td><td>Feasibility report with curves and go/no-go decision</td><td class="met">Met</td></tr>
+<tr><td>4</td><td>Estimator chosen, compared with entropy, ConfidNet-style and oracle on held-out data</td><td class="met">Met</td></tr>
+<tr><td>5</td><td>Budget-accuracy and latency curves on two datasets; real wall-clock speed-up</td><td class="met">Met (2.05× / 2.24×)</td></tr>
+<tr><td>6</td><td>All tables and figures regenerable from scripts, on datasets the estimator never saw; Trident SAM study</td><td class="met">Met (SAM as an image-level gate)</td></tr>
+<tr><td>7</td><td>Thesis submitted, paper under review, code public</td><td class="part">To do</td></tr>
+</tbody></table>
+<div class="box"><div class="t">Bottom line on the goals</div><p>Everything that decides whether the research succeeded was met: the go/no-go gate, H1, H3, and every phase criterion through Phase 6. The one quantitative stretch target (95% of the gain at 40% of windows) was not reached by the learned estimator, only by the oracle; the thesis should state this plainly and present the gap to the oracle as the clearest direction for future work.</p></div>
+
+<h2>12. Limitations and future work</h2>
+<ul>
+<li><b>Gap to the oracle.</b> The estimator keeps about half the gain where the oracle keeps 80–110%. The decision-unit ablation says the missing part is ranking windows within an image; window features that look at neighbours, or a small model trained on window pairs, are natural next steps.</li>
+<li><b>Advantage concentrated in VOC and Context.</b> On COCO-Stuff, ADE20K and Cityscapes GRACE ties or loses to per-image entropy. A hybrid score (GRACE plus within-image entropy rank) is cheap to try.</li>
+<li><b>Small absolute effect.</b> Because refinement itself adds only 2–6.5 mIoU, GRACE's value is in cost, not peak accuracy. Uniform cheaper refiners are strong competitors; the cascade is the honest framing.</li>
+<li><b>Learned component.</b> GRACE is a training-free segmenter plus a small learned gate trained on segmentation labels from other datasets; it should be presented that way, especially against CLIP-DINOiser, which is also trained.</li>
+<li><b>One CLIP backbone, one protocol.</b> All results use CLIP ViT-B/16 under ProxyCLIP's protocol; larger backbones and DINOv2 refiners are untested at full scale.</li>
+<li><b>Images with few windows.</b> VOC images have 2–3 windows, so savings there are coarse; the fixed feature cost matters more on such images.</li>
+<li><b>SAM study:</b> see Section 9 for its own caveats.</li>
+</ul>
+
+<h2>13. Where everything is</h2>
+<table><thead><tr><th>Path</th><th>Contents</th></tr></thead><tbody>
+<tr><td><code>grace/pipeline.py</code></td><td>Shared sliding-window pipeline: CLIP trunk, cheap head, selective refinement, merge</td></tr>
+<tr><td><code>grace/heads.py</code>, <code>grace/segmentor.py</code></td><td>NACLIP and proxy-attention heads; MMSeg segmentor (also the mask dump and SAM study modes)</td></tr>
+<tr><td><code>grace/policies.py</code></td><td>All selection policies (all/none, random, entropy, GRACE global/online/top-k)</td></tr>
+<tr><td><code>grace/sam_refine.py</code></td><td>Trident's SAM refinement step, ported with attribution</td></tr>
+<tr><td><code>gain_logging/</code></td><td>True per-window gain logging (Phase 3 onward)</td></tr>
+<tr><td><code>estimator/</code></td><td>Features, training, model search, LODO training, export of ensembles</td></tr>
+<tr><td><code>eval/run_eval.py</code></td><td>Single entry point for every evaluation run</td></tr>
+<tr><td><code>slurm/</code>, <code>slurm/jobs/</code></td><td>Batch scripts and the exact argument lists of every job array</td></tr>
+<tr><td><code>analysis/</code></td><td>Every table and figure script; figures in <code>analysis/figures/</code></td></tr>
+<tr><td><code>results/</code></td><td>Small result files (JSON, CSV) behind every number in this guide</td></tr>
+<tr><td><code>docs/run_log.md</code></td><td>Chronological log of every job, number and decision</td></tr>
+<tr><td><code>docs/*.pdf</code></td><td>Earlier reports: Phase 0–2 academic report, Phase 3 feasibility, Phase 0–5, Phase 6, full Phase 0–6</td></tr>
+<tr><td>CCR <code>$PROJ=/projects/academic/shamsadp/cpeddave/grace</code></td><td>Datasets (packed), environments, estimators, large outputs; code in <code>~/grace</code></td></tr>
+</tbody></table>
+
+<h2>14. Glossary</h2>
+<dl>
+<dt>Window</dt><dd>One 336×336 crop of the resized image; the unit GRACE decides on.</dd>
+<dt>Cheap head / refine none</dt><dd>NACLIP's last block on CLIP: GRACE's always-run path.</dd>
+<dt>Refine all</dt><dd>DINO proxy attention on every window; identical to ProxyCLIP.</dd>
+<dt>dcorrect</dt><dd>Change in correct pixels of the merged image when only one window is refined; the estimator's target.</dd>
+<dt>Gain share</dt><dd>How much of the refine-all improvement a policy keeps, from 0 (none) to 1 (all); can exceed 1 if skipping harmful windows.</dd>
+<dt>Realised refine rate</dt><dd>The share of windows actually refined, which can differ from the requested budget.</dd>
+<dt>Oracle</dt><dd>A selector that knows the true gain; an upper bound, not a usable method.</dd>
+<dt>LODO</dt><dd>Leave-one-domain-out: train on all other dataset domains, test on the held-out one.</dd>
+<dt>Online threshold</dt><dd>Refine a window if its score is in the top b of all test window scores seen so far.</dd>
+<dt>Gate / cascade</dt><dd>Gate: B/8 on selected windows, cheap head elsewhere. Cascade: B/16 everywhere, B/8 on selected windows.</dd>
+<dt>Per-image entropy</dt><dd>Baseline that refines the most uncertain share b of each image's windows.</dd>
+<dt>Paired bootstrap</dt><dd>Resampling images with replacement and recomputing both methods on the same resample, to get a confidence interval for their difference.</dd>
+</dl>
+</body></html>

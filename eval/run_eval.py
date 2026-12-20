@@ -86,6 +86,9 @@ def parse_args():
     ap.add_argument("--base-head", default="naclip", choices=["naclip", "vanilla"])
     ap.add_argument("--vfm-arch", help="GRACE refiner DINO variant (default dino_vitb8): dino_vits16 | dino_vits8 | dino_vitb16")
     ap.add_argument("--cascade-arch", help="cascade: refine unselected windows with this cheaper DINO (e.g. dino_vitb16)")
+    ap.add_argument("--sam-study", metavar="EST",
+                    help="thesis SAM study: also refine each image with Trident's SAM step and score it with this "
+                         "estimator; writes <out>/sam_study.npz (use with --refine none)")
     ap.add_argument("--slide-stride", type=int, help="override the config's sliding-window stride (fewer windows)")
     ap.add_argument("--window-batch", type=int, default=32, help="windows per forward (0 = all)")
     # NACLIP
@@ -135,6 +138,8 @@ def main():
             m.vfm_arch = args.vfm_arch
         if args.cascade_arch:
             m.cascade_arch = args.cascade_arch
+        if args.sam_study:
+            m.sam_study = args.sam_study
     if args.method == "clipdinoiser":
         from mmseg.registry import DATASETS as DS_REG
         classes = DS_REG.get(cfg.test_dataloader.dataset.type).METAINFO["classes"]
@@ -177,6 +182,8 @@ def main():
         "policy_threshold": getattr(getattr(model, "policy", None), "threshold", None),
         "slurm_job": os.environ.get("SLURM_JOB_ID"),
     }
+    if getattr(model, "sam_study", None):
+        model.save_sam_study(out / "sam_study.npz")
     (out / "metrics.json").write_text(json.dumps(record, indent=2) + "\n")
     print(json.dumps(record["metrics"]), "->", out / "metrics.json")
 

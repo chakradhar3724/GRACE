@@ -1,0 +1,11 @@
+# Thesis SAM study (image-level gate): cheap head + Trident's SAM refinement per image, scored by the label-free
+# GRACE estimator (lodosrc_<ds>, never saw the target). Full val sets. Analysis: analysis/sam_gate.py
+#   GRACE_ESTIMATORS=$PROJ/results/phase6/estimators JOBS_FILE=thesis_sam.txt sbatch --time=04:00:00 --array=0-7 slurm/phase2_reproduce.sbatch
+--method grace --dataset voc21 --refine none --sam-study lodosrc_voc21 --out /projects/academic/shamsadp/cpeddave/grace/outputs/thesis_sam/voc21
+--method grace --dataset voc20 --refine none --sam-study lodosrc_voc20 --out /projects/academic/shamsadp/cpeddave/grace/outputs/thesis_sam/voc20
+--method grace --dataset context60 --refine none --sam-study lodosrc_context60 --out /projects/academic/shamsadp/cpeddave/grace/outputs/thesis_sam/context60
+--method grace --dataset context59 --refine none --sam-study lodosrc_context59 --out /projects/academic/shamsadp/cpeddave/grace/outputs/thesis_sam/context59
+--method grace --dataset coco_stuff --refine none --sam-study lodosrc_coco_stuff --out /projects/academic/shamsadp/cpeddave/grace/outputs/thesis_sam/coco_stuff
+--method grace --dataset coco_object --refine none --sam-study lodosrc_coco_object --out /projects/academic/shamsadp/cpeddave/grace/outputs/thesis_sam/coco_object
+--method grace --dataset ade20k --refine none --sam-study lodosrc_ade20k --out /projects/academic/shamsadp/cpeddave/grace/outputs/thesis_sam/ade20k
+--method grace --dataset cityscapes --refine none --sam-study lodosrc_cityscapes --out /projects/academic/shamsadp/cpeddave/grace/outputs/thesis_sam/cityscapes

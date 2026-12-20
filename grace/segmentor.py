@@ -29,7 +29,7 @@ from .policies import make_policy                      # noqa: E402
 @MODELS.register_module()
 class GraceSegmentation(ProxyCLIPSegmentation):
     def __init__(self, base_head="naclip", gaussian_std=5.0, refine="all", refine_seed=0,
-                 max_window_batch=32, vfm_arch=None, cascade_arch=None, **kwargs):
+                 max_window_batch=32, vfm_arch=None, cascade_arch=None, sam_study=None, **kwargs):
         super().__init__(**kwargs)
         if vfm_arch and vfm_arch != "dino_vitb8":
             # Phase 6 baseline: a cheaper refiner (ProxyCLIP hard-codes DINO ViT-B/8), e.g. dino_vits16
@@ -64,6 +64,20 @@ class GraceSegmentation(ProxyCLIPSegmentation):
         # GRACE_DUMP=<dir> (qualitative figures): per image also run refine-none and refine-all and save the
         # three label maps, the ground truth, the window boxes, the policy's decisions and scores to <dir>/<i>.npz
         self.dump_dir = os.environ.get("GRACE_DUMP")
+        # thesis SAM study (image-level gate): sam_study=<estimator>. Per image, keep the prediction of this run
+        # (use refine none: the cheap head) and also refine it with Trident's SAM step (grace/sam_refine.py);
+        # record per-class areas of both, the image's GRACE score (mean of its windows' learned scores), mean
+        # window entropy and SAM time. Saved by save_sam_study() (eval/run_eval.py --sam-study).
+        self.sam_study = sam_study
+        if sam_study:
+            from .policies import GlobalThresholdPolicy
+            from .sam_refine import SamRefiner
+            dev = next(self.clip.parameters()).device
+            self.sam = SamRefiner(dev)
+            self.sam_scorer = GlobalThresholdPolicy(sam_study, 0.5, "learned").bind(
+                self.pipeline.text, self.query_idx, self.logit_scale)
+            self.sam_rec = {k: [] for k in ("area_cheap", "area_sam", "score", "score_max", "entropy",
+                                            "n_windows", "sam_ms", "img_path")}
 
     def predict(self, inputs, data_samples):
         if data_samples is not None:
@@ -92,7 +106,43 @@ class GraceSegmentation(ProxyCLIPSegmentation):
         out = self.postprocess_result(seg_logits, data_samples)
         if self.dump_dir and data_samples is not None:
             self._dump(img, res, out, data_samples, metas[0])
+        if self.sam_study and data_samples is not None:
+            self._sam_study(img, res, out[0], metas[0])
         return out
+
+    @staticmethod
+    def _areas(pred, gt, n):
+        """(4, n) int64: intersect, union, pred, label areas per class (mmseg IoUMetric convention, ignore 255)."""
+        v = gt != 255
+        pred, gt = pred[v].long(), gt[v].long()
+        inter = torch.bincount(pred[pred == gt], minlength=n)[:n]
+        ap, al = torch.bincount(pred, minlength=n)[:n], torch.bincount(gt, minlength=n)[:n]
+        return torch.stack([inter, ap + al - inter, ap, al]).cpu().numpy()
+
+    @torch.no_grad()
+    def _sam_study(self, img, res, ds, meta):
+        from .policies import window_entropy
+        probs, pred = ds.seg_logits.data, ds.pred_sem_seg.data
+        gt = ds.gt_sem_seg.data[0].to(pred.device)
+        n = probs.shape[0]
+        torch.cuda.synchronize()
+        t0 = time.perf_counter()
+        sam_pred = self.sam(meta["img_path"], pred.clone(), probs)
+        torch.cuda.synchronize()
+        r = self.sam_rec
+        r["sam_ms"].append((time.perf_counter() - t0) * 1e3)
+        r["area_cheap"].append(self._areas(pred[0], gt, n))
+        r["area_sam"].append(self._areas(sam_pred[0], gt, n))
+        s = self.sam_scorer.scores(res.base_logits, res.boxes, res.extras["pooled"], tuple(img.shape[2:]))
+        r["score"].append(float(s.mean()))
+        r["score_max"].append(float(s.max()))
+        r["entropy"].append(float(window_entropy(res.base_logits, self.logit_scale).mean()))
+        r["n_windows"].append(len(res.boxes))
+        r["img_path"].append(os.path.basename(meta["img_path"]))
+
+    def save_sam_study(self, path):
+        import numpy as np
+        np.savez_compressed(path, **{k: np.array(v) for k, v in self.sam_rec.items()})
 
     @torch.no_grad()
     def _dump(self, img, res, out, data_samples, meta):

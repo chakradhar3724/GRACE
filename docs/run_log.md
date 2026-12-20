@@ -560,3 +560,22 @@ were extracted from the packed tars for the 12 picked images only.
 Reading: successes are refinements of cluttered regions and object boundaries; the clearest failures are whole images
 where every window scores below the threshold (0 of 3-8 windows refined) although refine-all helps a lot, e.g. water
 vs grass texture on Context59 and large COCO-Stuff stuff regions.
+
+## Thesis SAM study: image-level GRACE gate for Trident's SAM refinement (2026-12-19)
+
+Downloads (approved): SAM ViT-B checkpoint sam_vit_b_01ec64.pth (375 MB, dl.fbaipublicfiles.com, md5 prefix 01ec64
+matches) -> $PROJ/cache/sam/; segment-anything 1.0 (pip --target, --no-deps) -> $PROJ/envs/sam_site (grace env untouched).
+`grace/sam_refine.py`: Trident's sam_refinement and helpers (seg_utils/utils.py, Apache-2.0, attributed), SAM ViT-B fp16
+with fp32 prompt encoder / mask decoder, Trident config (coarse_thresh 0.2, minimal_area 225, sam_mask_coff 0.005,
+sam_iou_thresh 0.80); encoder input cast to fp16 in our own set_image. Trident refines whole images, so the gate is
+per image. `eval/run_eval.py --sam-study <est>` (with --refine none): per image, class areas of the cheap head and of
+cheap + SAM, GRACE score = mean of the label-free LODO estimator's window scores (lodosrc_<ds>, trained on DINO gains
+only), mean window entropy, SAM ms. Debug 27261812 (A40, 5 images); full array 27261814 (8 sets, all COMPLETED, 5-20 min
+each). `analysis/sam_gate.py` -> results/thesis_sam.json, analysis/figures/thesis_sam_gate.png (1,000 paired bootstrap).
+
+Share of the SAM gain at 30 % of images: GRACE 0.435, entropy 0.203, random 0.297, oracle 0.842 (mean of 8).
+GRACE > random on 7/8 (CIs above 0; COCO-Stuff tie), > entropy on 8/8. Cheap + SAM mIoU: VOC21 54.7 -> 63.4 (above
+ProxyCLIP 61.2), COCO-Stuff 23.5 -> 24.8, ADE20K 18.2 -> 18.8, Cityscapes 33.5 -> 38.8. SAM 120-176 ms per image
+(850 ms on Cityscapes, 2048x1024). Caveat: Trident's SAM step on GRACE's cheap head, not the full Trident model.
+
+Project guide for the thesis: docs/GRACE_Project_Guide.pdf (17 pages, source docs/report/GRACE_Project_Guide.html).
