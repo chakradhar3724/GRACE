@@ -1,0 +1,46 @@
+{
+ "voc21": {
+  "images": 1449,
+  "pixel_share": 0.331,
+  "miou_share": 0.424
+ },
+ "voc20": {
+  "images": 1449,
+  "pixel_share": 0.319,
+  "miou_share": 0.508
+ },
+ "context60": {
+  "images": 5105,
+  "pixel_share": 0.329,
+  "miou_share": 0.42
+ },
+ "context59": {
+  "images": 5105,
+  "pixel_share": 0.332,
+  "miou_share": 0.458
+ },
+ "coco_stuff": {
+  "images": 5000,
+  "pixel_share": 0.341,
+  "miou_share": 0.458
+ },
+ "coco_object": {
+  "images": 5000,
+  "pixel_share": 0.34,
+  "miou_share": 0.415
+ },
+ "ade20k": {
+  "images": 2000,
+  "pixel_share": 0.322,
+  "miou_share": 0.448
+ },
+ "cityscapes": {
+  "images": 500,
+  "pixel_share": 0.427,
+  "miou_share": 0.516
+ },
+ "mean": {
+  "pixel_share": 0.343,
+  "miou_share": 0.456
+ }
+}

@@ -579,3 +579,18 @@ ProxyCLIP 61.2), COCO-Stuff 23.5 -> 24.8, ADE20K 18.2 -> 18.8, Cityscapes 33.5 -
 (850 ms on Cityscapes, 2048x1024). Caveat: Trident's SAM step on GRACE's cheap head, not the full Trident model.
 
 Project guide for the thesis: docs/GRACE_Project_Guide.pdf (17 pages, source docs/report/GRACE_Project_Guide.html).
+
+## Hybrid selector: tested, not adopted (2026-12-25)
+
+`analysis/hybrid_select.py` -> results/hybrid_select.json. Score z(g) - lam * image mean + w * within-image entropy rank,
+settings chosen on held-out train images only (oracle_coco, oracle_ade; saved gbt_reg_emb scores). The idea was motivated
+by the Phase 6 val results, so it is a follow-up, not a pre-planned experiment. Rule fixed before looking: adopt only if
+the paired bootstrap CI of hybrid - GRACE is above 0. Pixel-gain share at 30 %: COCO 0.585 -> 0.592 (CI -0.008..+0.018),
+COCO -> ADE20K shift 0.387 -> 0.398 (CI -0.001..+0.021) for lam 0, w 0.25. Not adopted; lam > 0 does not help on either set.
+A hard one-window-per-image minimum was not run: at 2.5 windows per image it needs about 40 % of COCO-Stuff windows.
+Limits: pixel proxy, not mIoU; GBT scores, not the deployed LODO ensembles.
+
+Diagnostic (`analysis/proxy_vs_miou.py`, results/proxy_vs_miou.json): per-image entropy keeps 0.343 of the dcorrect gain
+but 0.456 of the mIoU gain (mean of 8; higher in mIoU on all 8). Random also exceeds its rate in mIoU (0.384 at 30 %), so
+only part of the gap is specific to entropy. Hypothesis: a class-balanced (linearised mIoU) target would help. Needs per-class
+areas per window, which were not logged, so gain logging and training must be rerun on CCR (unreachable today, VPN).
