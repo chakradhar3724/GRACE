@@ -1,0 +1,32 @@
+# <packed tar> <output name> <gain_logging/run.py args>; see slurm/phase7_class_log.sbatch
+voc val_voc21_0 --dataset voc21 --val --shard 0/1
+ade20k val_ade20k_0 --dataset ade20k --val --shard 0/1
+cityscapes_val val_cityscapes_0 --dataset cityscapes --val --shard 0/1
+voc val_voc20_0 --dataset voc20 --val --shard 0/1
+context val_context60_0 --dataset context60 --val --shard 0/2
+context val_context60_1 --dataset context60 --val --shard 1/2
+context val_context59_0 --dataset context59 --val --shard 0/2
+context val_context59_1 --dataset context59 --val --shard 1/2
+coco_stuff164k_val val_coco_stuff_0 --dataset coco_stuff --val --shard 0/2
+coco_stuff164k_val val_coco_stuff_1 --dataset coco_stuff --val --shard 1/2
+coco_stuff164k_val val_coco_object_0 --dataset coco_object --val --shard 0/2
+coco_stuff164k_val val_coco_object_1 --dataset coco_object --val --shard 1/2
+coco_stuff164k_train_subset oracle_coco --dataset coco_stuff --split splits/oracle_coco_stuff.txt
+ade20k_train_subset oracle_ade --dataset ade20k --split splits/oracle_ade20k.txt
+coco_stuff164k_train_subset est_train_0 --dataset coco_stuff --split splits/estimator_train.txt --shard 0/4
+coco_stuff164k_train_subset est_train_1 --dataset coco_stuff --split splits/estimator_train.txt --shard 1/4
+coco_stuff164k_train_subset est_train_2 --dataset coco_stuff --split splits/estimator_train.txt --shard 2/4
+coco_stuff164k_train_subset est_train_3 --dataset coco_stuff --split splits/estimator_train.txt --shard 3/4
+ade20k_train_extra ade_extra_0 --dataset ade20k --split splits/ade20k_extra.txt --shard 0/6
+ade20k_train_extra ade_extra_1 --dataset ade20k --split splits/ade20k_extra.txt --shard 1/6
+ade20k_train_extra ade_extra_2 --dataset ade20k --split splits/ade20k_extra.txt --shard 2/6
+ade20k_train_extra ade_extra_3 --dataset ade20k --split splits/ade20k_extra.txt --shard 3/6
+ade20k_train_extra ade_extra_4 --dataset ade20k --split splits/ade20k_extra.txt --shard 4/6
+ade20k_train_extra ade_extra_5 --dataset ade20k --split splits/ade20k_extra.txt --shard 5/6
+ade20k_train_extra2 ade_extra2_0 --dataset ade20k --split splits/ade20k_extra2.txt --shard 0/7
+ade20k_train_extra2 ade_extra2_1 --dataset ade20k --split splits/ade20k_extra2.txt --shard 1/7
+ade20k_train_extra2 ade_extra2_2 --dataset ade20k --split splits/ade20k_extra2.txt --shard 2/7
+ade20k_train_extra2 ade_extra2_3 --dataset ade20k --split splits/ade20k_extra2.txt --shard 3/7
+ade20k_train_extra2 ade_extra2_4 --dataset ade20k --split splits/ade20k_extra2.txt --shard 4/7
+ade20k_train_extra2 ade_extra2_5 --dataset ade20k --split splits/ade20k_extra2.txt --shard 5/7
+ade20k_train_extra2 ade_extra2_6 --dataset ade20k --split splits/ade20k_extra2.txt --shard 6/7

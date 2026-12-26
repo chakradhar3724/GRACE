@@ -1,0 +1,157 @@
+{
+ "budget": 0.3,
+ "cases": {
+  "coco -> coco": {
+   "members": 5,
+   "mIoU none/all": [
+    24.31,
+    28.0
+   ],
+   "share": {
+    "pixel": 0.6412,
+    "miou": 0.808,
+    "blend": 0.7618,
+    "oracle_pixel": 0.9853,
+    "oracle_miou": 1.3035,
+    "additive_all": 1.3824,
+    "random0": 0.437,
+    "random1": 0.4171,
+    "random2": 0.341,
+    "entropy_per_image": 0.5546
+   },
+   "entropy_rate": 0.381,
+   "spearman_with_miou_gain": {
+    "pixel": 0.304,
+    "miou": 0.414,
+    "blend": 0.403
+   },
+   "miou - pixel ci95": [
+    0.0879,
+    0.2375
+   ],
+   "blend - pixel ci95": [
+    0.064,
+    0.1848
+   ]
+  },
+  "ade -> coco": {
+   "members": 5,
+   "mIoU none/all": [
+    24.31,
+    28.0
+   ],
+   "share": {
+    "pixel": 0.3981,
+    "miou": 0.4612,
+    "blend": 0.4471,
+    "oracle_pixel": 0.9853,
+    "oracle_miou": 1.3035,
+    "additive_all": 1.3824,
+    "random0": 0.437,
+    "random1": 0.4171,
+    "random2": 0.341,
+    "entropy_per_image": 0.5546
+   },
+   "entropy_rate": 0.381,
+   "spearman_with_miou_gain": {
+    "pixel": -0.022,
+    "miou": 0.097,
+    "blend": 0.042
+   },
+   "miou - pixel ci95": [
+    -0.1001,
+    0.1768
+   ],
+   "blend - pixel ci95": [
+    -0.0172,
+    0.1057
+   ]
+  },
+  "coco -> ade": {
+   "members": 5,
+   "mIoU none/all": [
+    18.42,
+    20.73
+   ],
+   "share": {
+    "pixel": 0.386,
+    "miou": 0.6925,
+    "blend": 0.3943,
+    "oracle_pixel": 1.268,
+    "oracle_miou": 1.948,
+    "additive_all": 1.7081,
+    "random0": 0.4623,
+    "random1": 0.4652,
+    "random2": 0.4386,
+    "entropy_per_image": 0.4511
+   },
+   "entropy_rate": 0.262,
+   "spearman_with_miou_gain": {
+    "pixel": -0.023,
+    "miou": 0.036,
+    "blend": -0.021
+   },
+   "miou - pixel ci95": [
+    0.1857,
+    0.4097
+   ],
+   "blend - pixel ci95": [
+    -0.0046,
+    0.0222
+   ]
+  },
+  "ade -> ade": {
+   "members": 5,
+   "mIoU none/all": [
+    18.42,
+    20.73
+   ],
+   "share": {
+    "pixel": 0.757,
+    "miou": 1.083,
+    "blend": 0.993,
+    "oracle_pixel": 1.268,
+    "oracle_miou": 1.948,
+    "additive_all": 1.7081,
+    "random0": 0.4623,
+    "random1": 0.4652,
+    "random2": 0.4386,
+    "entropy_per_image": 0.4511
+   },
+   "entropy_rate": 0.262,
+   "spearman_with_miou_gain": {
+    "pixel": 0.242,
+    "miou": 0.312,
+    "blend": 0.309
+   },
+   "miou - pixel ci95": [
+    0.2056,
+    0.4248
+   ],
+   "blend - pixel ci95": [
+    0.1391,
+    0.3072
+   ]
+  }
+ },
+ "mean": {
+  "miou": {
+   "diff": 0.2156,
+   "ci95": [
+    0.1424,
+    0.2687
+   ]
+  },
+  "blend": {
+   "diff": 0.1035,
+   "ci95": [
+    0.0651,
+    0.1309
+   ]
+  }
+ },
+ "decision": {
+  "best": "miou",
+  "go": true
+ }
+}

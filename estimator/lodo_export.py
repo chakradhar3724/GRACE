@@ -36,10 +36,11 @@ TRAIN = {"coco": ["est_train_*", "coco_extra_*", "est_val", "oracle_coco"], "ade
 TRAIN_TAG = {"b16": {"coco": ["b16_train_coco_stuff_*"], "ade": ["b16_train_ade20k_*"]}}
 
 
-def sample(d, cap, rng):
+def sample(d, cap, rng, y=None):
     X = feats(d, "full")
+    y = d["dcorrect"] if y is None else y
     idx = rng.permutation(len(X))[:cap]
-    return X[idx], d["dcorrect"][idx] / d["dcorrect"].std()
+    return X[idx], y[idx] / y.std()
 
 
 def fit_split(X, y, seed, **kw):
@@ -59,12 +60,20 @@ def main():
     ap.add_argument("--dropout", type=float, default=0.3)
     ap.add_argument("--tag", default="", choices=["", "b16"],
                     help="b16: cascade gains (B/8 over B/16); reads b16_val_* / b16_train_*, writes grace_lodo16_*")
+    ap.add_argument("--class-logs", help="class-balanced target (estimator/class_target.py) from the class_deltas.npz logs "
+                    "in this folder; train logs without one are skipped; writes grace_lodocb_*")
     a = ap.parse_args()
     torch.set_num_threads(int(os.environ.get("SLURM_CPUS_PER_TASK", torch.get_num_threads())))
     V, T, out = Path(a.val), Path(a.train), Path(a.out)
     vpre, train, name = "val", TRAIN, "lodo"
     if a.tag:
         vpre, train, name, T = f"{a.tag}_val", TRAIN_TAG[a.tag], "lodo16", V
+    target = lambda d, dirs: None
+    if a.class_logs:
+        from class_target import aligned, class_logs
+        assert not a.tag, "class logs exist for the gate only"
+        name, cl = "lodocb", Path(a.class_logs)
+        target = lambda d, dirs: aligned(d, class_logs([cl / p.name for p in dirs]))
     out.mkdir(parents=True, exist_ok=True)
     rng = np.random.default_rng(0)
 
@@ -74,14 +83,19 @@ def main():
         if dom == a.domain:
             continue
         for ds in dss:
-            x, y = sample(load(sorted(V.glob(f"{vpre}_{ds}_*")), DROP), a.cap, rng)
+            dirs = sorted(V.glob(f"{vpre}_{ds}_*"))
+            d = load(dirs, DROP)
+            x, y = sample(d, a.cap, rng, target(d, dirs))
             Xs.append(x), ys.append(y), Xv.append(x), yv.append(y)
             used.append(f"{ds} val ({len(y)} windows)")
     for dom, pats in train.items():
         if dom == a.domain:
             continue
-        d = load(sorted(p for pat in pats for p in T.glob(pat)), DROP)
-        x, y = sample(d, a.cap, rng)
+        dirs = sorted(p for pat in pats for p in T.glob(pat))
+        if a.class_logs:
+            dirs = [p for p in dirs if (cl / p.name / "class_deltas.npz").exists()]
+        d = load(dirs, DROP)
+        x, y = sample(d, a.cap, rng, target(d, dirs))
         Xs.append(x), ys.append(y)
         used.append(f"{dom} train logs ({len(y)} of {len(d['X'])} windows)")
         del d

@@ -49,9 +49,11 @@ def main():
     ap.add_argument("--est", required=True)
     ap.add_argument("--cap", type=int, default=40000)
     ap.add_argument("--tag", default="", choices=["", "b16"])
+    ap.add_argument("--name", help="estimator family to recalibrate (default lodo, or lodo16 with --tag b16)")
     a = ap.parse_args()
     V, E = Path(a.val), Path(a.est)
     vpre, name = ("b16_val", "lodo16") if a.tag else ("val", "lodo")
+    name = a.name or name
     rng = np.random.default_rng(0)
 
     Xs, ents, used = [], [], []

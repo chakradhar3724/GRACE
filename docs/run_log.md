@@ -594,3 +594,24 @@ Diagnostic (`analysis/proxy_vs_miou.py`, results/proxy_vs_miou.json): per-image 
 but 0.456 of the mIoU gain (mean of 8; higher in mIoU on all 8). Random also exceeds its rate in mIoU (0.384 at 30 %), so
 only part of the gap is specific to entropy. Hypothesis: a class-balanced (linearised mIoU) target would help. Needs per-class
 areas per window, which were not logged, so gain logging and training must be rerun on CCR (unreachable today, VPN).
+
+## Phase 7 follow-up: class-balanced (mIoU) target, adopted for the gate (2026-12-25)
+
+Motivated by results/proxy_vs_miou.json (benchmark results), so a follow-up, not a pre-planned experiment.
+`gain_logging/run.py --class-deltas`: per window dI, dP per class, per image class areas (no / all windows refined). Debug 27335604
+(2 x 20 images: sum dI = dcorrect exactly, correlation with the old logs > 0.999), full array 27335779 (31 tasks, all
+COMPLETED) -> $PROJ/results/phase7/<log>/class_deltas.npz (69 MB). Target = first-order mIoU change on the source dataset
+(`estimator/class_target.py`; checked against exact finite differences on synthetic data, max error 0.03 %).
+
+Held-out test on train images (27335780 / 27335781, results/phase7/dev.json; rule fixed first: go only if the mean paired CI > 0).
+Share at 30 %, pixel -> class-balanced: COCO->COCO 0.641 -> 0.808, ADE->ADE 0.757 -> 1.083, COCO->ADE 0.386 -> 0.693,
+ADE->COCO 0.398 -> 0.461 (CI includes 0). Mean +0.216 [0.142, 0.269]; blend of both targets +0.104. GO with class-balanced.
+Offline additive mIoU overstates gains with overlapping windows (refine-all scores 1.38 / 1.71 instead of 1).
+
+Benchmarks: LODO export + source calibration 27336491 (`lodo_export.py --class-logs`, estimators grace_lodocb[src]_<ds>.pt
+in $PROJ/results/phase7/estimators; COCO windows sampled from est_train + oracle_coco only), 32 real runs 27336492
+(slurm/jobs/phase7_cb.txt), `analysis/phase7_cb.py` -> results/phase7/cb_summary.json. Rule: adopt if mean paired CI > 0.
+Gain share at 30 % (voc21 voc20 ctx60 ctx59 stuff object ade city | mean):
+class-balanced 0.718 0.787 0.553 0.523 0.475 0.601 0.554 0.434 | 0.581;  pixel 0.696 0.726 0.500 0.492 0.404 0.481 0.437 0.476 | 0.527
+class-balanced - pixel +0.054 [0.036, 0.072]; - per-image entropy +0.125 [0.103, 0.146] (6 wins, COCO-Stuff tie, Cityscapes loss).
+ADOPTED for the gate. Not redone with this target: cascade, SAM study, CLIP-DINOiser comparison, timing/FLOPs (same network size).

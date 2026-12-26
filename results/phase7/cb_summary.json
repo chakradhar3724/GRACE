@@ -1,0 +1,686 @@
+{
+ "boot": 1000,
+ "datasets": {
+  "voc21": {
+   "mIoU@0.3": {
+    "class-balanced": 59.49,
+    "pixel (deployed)": 59.28,
+    "entropy per-image": 58.55,
+    "random": 56.99
+   },
+   "rate@0.3": {
+    "class-balanced": 0.31,
+    "pixel (deployed)": 0.304,
+    "entropy per-image": 0.424,
+    "random": 0.301
+   },
+   "share": {
+    "class-balanced": {
+     "point": 0.7182,
+     "lo": 0.6647,
+     "hi": 0.7668
+    },
+    "pixel (deployed)": {
+     "point": 0.6963,
+     "lo": 0.6405,
+     "hi": 0.7487
+    },
+    "entropy per-image": {
+     "point": 0.4236,
+     "lo": 0.3984,
+     "hi": 0.4487
+    },
+    "random": {
+     "point": 0.3498,
+     "lo": 0.303,
+     "hi": 0.4029
+    }
+   },
+   "boundary_share": {
+    "class-balanced": {
+     "point": 0.5304,
+     "lo": 0.4912,
+     "hi": 0.5677
+    },
+    "pixel (deployed)": {
+     "point": 0.5204,
+     "lo": 0.478,
+     "hi": 0.5589
+    },
+    "entropy per-image": {
+     "point": 0.3159,
+     "lo": 0.2998,
+     "hi": 0.3313
+    },
+    "random": {
+     "point": 0.294,
+     "lo": 0.2643,
+     "hi": 0.3257
+    }
+   },
+   "minus": {
+    "pixel (deployed)": {
+     "point": 0.0219,
+     "lo": -0.0181,
+     "hi": 0.0616
+    },
+    "entropy per-image": {
+     "point": 0.2947,
+     "lo": 0.2387,
+     "hi": 0.3476
+    },
+    "random": {
+     "point": 0.3684,
+     "lo": 0.2983,
+     "hi": 0.4345
+    }
+   }
+  },
+  "voc20": {
+   "mIoU@0.3": {
+    "class-balanced": 79.66,
+    "pixel (deployed)": 79.38,
+    "entropy per-image": 79.23,
+    "random": 78.15
+   },
+   "rate@0.3": {
+    "class-balanced": 0.32,
+    "pixel (deployed)": 0.312,
+    "entropy per-image": 0.424,
+    "random": 0.301
+   },
+   "share": {
+    "class-balanced": {
+     "point": 0.7873,
+     "lo": 0.6823,
+     "hi": 0.9054
+    },
+    "pixel (deployed)": {
+     "point": 0.7257,
+     "lo": 0.6148,
+     "hi": 0.8492
+    },
+    "entropy per-image": {
+     "point": 0.5082,
+     "lo": 0.4552,
+     "hi": 0.577
+    },
+    "random": {
+     "point": 0.3972,
+     "lo": 0.3185,
+     "hi": 0.4819
+    }
+   },
+   "boundary_share": {
+    "class-balanced": {
+     "point": 0.3939,
+     "lo": 0.3212,
+     "hi": 0.4668
+    },
+    "pixel (deployed)": {
+     "point": 0.4115,
+     "lo": 0.3424,
+     "hi": 0.4847
+    },
+    "entropy per-image": {
+     "point": 0.2397,
+     "lo": 0.1975,
+     "hi": 0.2785
+    },
+    "random": {
+     "point": 0.2289,
+     "lo": 0.1665,
+     "hi": 0.293
+    }
+   },
+   "minus": {
+    "pixel (deployed)": {
+     "point": 0.0616,
+     "lo": -0.013,
+     "hi": 0.139
+    },
+    "entropy per-image": {
+     "point": 0.2792,
+     "lo": 0.1682,
+     "hi": 0.3881
+    },
+    "random": {
+     "point": 0.3902,
+     "lo": 0.2759,
+     "hi": 0.5219
+    }
+   }
+  },
+  "context60": {
+   "mIoU@0.3": {
+    "class-balanced": 35.04,
+    "pixel (deployed)": 34.74,
+    "entropy per-image": 34.97,
+    "random": 34.01
+   },
+   "rate@0.3": {
+    "class-balanced": 0.341,
+    "pixel (deployed)": 0.321,
+    "entropy per-image": 0.424,
+    "random": 0.294
+   },
+   "share": {
+    "class-balanced": {
+     "point": 0.5527,
+     "lo": 0.5219,
+     "hi": 0.5852
+    },
+    "pixel (deployed)": {
+     "point": 0.4998,
+     "lo": 0.4698,
+     "hi": 0.5344
+    },
+    "entropy per-image": {
+     "point": 0.4193,
+     "lo": 0.4032,
+     "hi": 0.4371
+    },
+    "random": {
+     "point": 0.3557,
+     "lo": 0.3284,
+     "hi": 0.3855
+    }
+   },
+   "boundary_share": {
+    "class-balanced": {
+     "point": 0.4289,
+     "lo": 0.4101,
+     "hi": 0.4473
+    },
+    "pixel (deployed)": {
+     "point": 0.3803,
+     "lo": 0.3632,
+     "hi": 0.399
+    },
+    "entropy per-image": {
+     "point": 0.3273,
+     "lo": 0.3188,
+     "hi": 0.3363
+    },
+    "random": {
+     "point": 0.2841,
+     "lo": 0.268,
+     "hi": 0.3001
+    }
+   },
+   "minus": {
+    "pixel (deployed)": {
+     "point": 0.0529,
+     "lo": 0.024,
+     "hi": 0.0811
+    },
+    "entropy per-image": {
+     "point": 0.1334,
+     "lo": 0.1026,
+     "hi": 0.166
+    },
+    "random": {
+     "point": 0.197,
+     "lo": 0.153,
+     "hi": 0.2392
+    }
+   }
+  },
+  "context59": {
+   "mIoU@0.3": {
+    "class-balanced": 37.76,
+    "pixel (deployed)": 37.57,
+    "entropy per-image": 37.99,
+    "random": 36.99
+   },
+   "rate@0.3": {
+    "class-balanced": 0.341,
+    "pixel (deployed)": 0.321,
+    "entropy per-image": 0.424,
+    "random": 0.294
+   },
+   "share": {
+    "class-balanced": {
+     "point": 0.5227,
+     "lo": 0.4915,
+     "hi": 0.5528
+    },
+    "pixel (deployed)": {
+     "point": 0.4921,
+     "lo": 0.4596,
+     "hi": 0.5249
+    },
+    "entropy per-image": {
+     "point": 0.4576,
+     "lo": 0.4394,
+     "hi": 0.4766
+    },
+    "random": {
+     "point": 0.3657,
+     "lo": 0.3386,
+     "hi": 0.3937
+    }
+   },
+   "boundary_share": {
+    "class-balanced": {
+     "point": 0.416,
+     "lo": 0.3992,
+     "hi": 0.4339
+    },
+    "pixel (deployed)": {
+     "point": 0.3784,
+     "lo": 0.3622,
+     "hi": 0.3955
+    },
+    "entropy per-image": {
+     "point": 0.3489,
+     "lo": 0.3409,
+     "hi": 0.3564
+    },
+    "random": {
+     "point": 0.2911,
+     "lo": 0.2769,
+     "hi": 0.3056
+    }
+   },
+   "minus": {
+    "pixel (deployed)": {
+     "point": 0.0306,
+     "lo": 0.0004,
+     "hi": 0.0607
+    },
+    "entropy per-image": {
+     "point": 0.0651,
+     "lo": 0.0322,
+     "hi": 0.0964
+    },
+    "random": {
+     "point": 0.1569,
+     "lo": 0.1182,
+     "hi": 0.1966
+    }
+   }
+  },
+  "coco_stuff": {
+   "mIoU@0.3": {
+    "class-balanced": 24.94,
+    "pixel (deployed)": 24.74,
+    "entropy per-image": 25.33,
+    "random": 24.66
+   },
+   "rate@0.3": {
+    "class-balanced": 0.298,
+    "pixel (deployed)": 0.302,
+    "entropy per-image": 0.409,
+    "random": 0.294
+   },
+   "share": {
+    "class-balanced": {
+     "point": 0.4753,
+     "lo": 0.4393,
+     "hi": 0.5091
+    },
+    "pixel (deployed)": {
+     "point": 0.4039,
+     "lo": 0.3683,
+     "hi": 0.4378
+    },
+    "entropy per-image": {
+     "point": 0.4583,
+     "lo": 0.4399,
+     "hi": 0.4785
+    },
+    "random": {
+     "point": 0.3874,
+     "lo": 0.3556,
+     "hi": 0.4168
+    }
+   },
+   "boundary_share": {
+    "class-balanced": {
+     "point": 0.3724,
+     "lo": 0.3504,
+     "hi": 0.3948
+    },
+    "pixel (deployed)": {
+     "point": 0.3508,
+     "lo": 0.3297,
+     "hi": 0.3719
+    },
+    "entropy per-image": {
+     "point": 0.365,
+     "lo": 0.3544,
+     "hi": 0.3764
+    },
+    "random": {
+     "point": 0.3101,
+     "lo": 0.2906,
+     "hi": 0.3287
+    }
+   },
+   "minus": {
+    "pixel (deployed)": {
+     "point": 0.0714,
+     "lo": 0.028,
+     "hi": 0.1158
+    },
+    "entropy per-image": {
+     "point": 0.017,
+     "lo": -0.0236,
+     "hi": 0.0547
+    },
+    "random": {
+     "point": 0.0879,
+     "lo": 0.0426,
+     "hi": 0.1333
+    }
+   }
+  },
+  "coco_object": {
+   "mIoU@0.3": {
+    "class-balanced": 35.44,
+    "pixel (deployed)": 34.75,
+    "entropy per-image": 35.13,
+    "random": 34.24
+   },
+   "rate@0.3": {
+    "class-balanced": 0.303,
+    "pixel (deployed)": 0.293,
+    "entropy per-image": 0.409,
+    "random": 0.294
+   },
+   "share": {
+    "class-balanced": {
+     "point": 0.6005,
+     "lo": 0.5472,
+     "hi": 0.6486
+    },
+    "pixel (deployed)": {
+     "point": 0.481,
+     "lo": 0.4324,
+     "hi": 0.527
+    },
+    "entropy per-image": {
+     "point": 0.4141,
+     "lo": 0.3857,
+     "hi": 0.442
+    },
+    "random": {
+     "point": 0.3851,
+     "lo": 0.3439,
+     "hi": 0.4264
+    }
+   },
+   "boundary_share": {
+    "class-balanced": {
+     "point": 0.4926,
+     "lo": 0.4526,
+     "hi": 0.5306
+    },
+    "pixel (deployed)": {
+     "point": 0.4145,
+     "lo": 0.378,
+     "hi": 0.449
+    },
+    "entropy per-image": {
+     "point": 0.3606,
+     "lo": 0.3413,
+     "hi": 0.3816
+    },
+    "random": {
+     "point": 0.3252,
+     "lo": 0.2954,
+     "hi": 0.3567
+    }
+   },
+   "minus": {
+    "pixel (deployed)": {
+     "point": 0.1194,
+     "lo": 0.0702,
+     "hi": 0.1775
+    },
+    "entropy per-image": {
+     "point": 0.1864,
+     "lo": 0.1323,
+     "hi": 0.2401
+    },
+    "random": {
+     "point": 0.2153,
+     "lo": 0.1451,
+     "hi": 0.2866
+    }
+   }
+  },
+  "ade20k": {
+   "mIoU@0.3": {
+    "class-balanced": 19.32,
+    "pixel (deployed)": 19.2,
+    "entropy per-image": 19.27,
+    "random": 19.07
+   },
+   "rate@0.3": {
+    "class-balanced": 0.305,
+    "pixel (deployed)": 0.345,
+    "entropy per-image": 0.375,
+    "random": 0.296
+   },
+   "share": {
+    "class-balanced": {
+     "point": 0.5543,
+     "lo": 0.491,
+     "hi": 0.612
+    },
+    "pixel (deployed)": {
+     "point": 0.4373,
+     "lo": 0.381,
+     "hi": 0.4921
+    },
+    "entropy per-image": {
+     "point": 0.4444,
+     "lo": 0.4016,
+     "hi": 0.4927
+    },
+    "random": {
+     "point": 0.4397,
+     "lo": 0.3914,
+     "hi": 0.4824
+    }
+   },
+   "boundary_share": {
+    "class-balanced": {
+     "point": 0.4229,
+     "lo": 0.3888,
+     "hi": 0.4631
+    },
+    "pixel (deployed)": {
+     "point": 0.3813,
+     "lo": 0.3463,
+     "hi": 0.4152
+    },
+    "entropy per-image": {
+     "point": 0.3438,
+     "lo": 0.3189,
+     "hi": 0.3691
+    },
+    "random": {
+     "point": 0.3385,
+     "lo": 0.3129,
+     "hi": 0.3673
+    }
+   },
+   "minus": {
+    "pixel (deployed)": {
+     "point": 0.117,
+     "lo": 0.0519,
+     "hi": 0.1821
+    },
+    "entropy per-image": {
+     "point": 0.1099,
+     "lo": 0.0423,
+     "hi": 0.1768
+    },
+    "random": {
+     "point": 0.1146,
+     "lo": 0.0422,
+     "hi": 0.1892
+    }
+   }
+  },
+  "cityscapes": {
+   "mIoU@0.3": {
+    "class-balanced": 35.44,
+    "pixel (deployed)": 35.41,
+    "entropy per-image": 36.1,
+    "random": 35.28
+   },
+   "rate@0.3": {
+    "class-balanced": 0.293,
+    "pixel (deployed)": 0.251,
+    "entropy per-image": 0.333,
+    "random": 0.296
+   },
+   "share": {
+    "class-balanced": {
+     "point": 0.4335,
+     "lo": 0.3943,
+     "hi": 0.4665
+    },
+    "pixel (deployed)": {
+     "point": 0.4757,
+     "lo": 0.4428,
+     "hi": 0.5152
+    },
+    "entropy per-image": {
+     "point": 0.5176,
+     "lo": 0.474,
+     "hi": 0.5589
+    },
+    "random": {
+     "point": 0.3928,
+     "lo": 0.3587,
+     "hi": 0.429
+    }
+   },
+   "boundary_share": {
+    "class-balanced": {
+     "point": 0.3831,
+     "lo": 0.3539,
+     "hi": 0.4084
+    },
+    "pixel (deployed)": {
+     "point": 0.4525,
+     "lo": 0.4246,
+     "hi": 0.4855
+    },
+    "entropy per-image": {
+     "point": 0.4802,
+     "lo": 0.4485,
+     "hi": 0.5124
+    },
+    "random": {
+     "point": 0.3559,
+     "lo": 0.3302,
+     "hi": 0.385
+    }
+   },
+   "minus": {
+    "pixel (deployed)": {
+     "point": -0.0422,
+     "lo": -0.0942,
+     "hi": 0.0002
+    },
+    "entropy per-image": {
+     "point": -0.0841,
+     "lo": -0.1455,
+     "hi": -0.0293
+    },
+    "random": {
+     "point": 0.0407,
+     "lo": -0.0124,
+     "hi": 0.085
+    }
+   }
+  }
+ },
+ "mean": {
+  "share": {
+   "class-balanced": {
+    "point": 0.5806,
+    "lo": 0.5591,
+    "hi": 0.5994
+   },
+   "pixel (deployed)": {
+    "point": 0.5265,
+    "lo": 0.5039,
+    "hi": 0.546
+   },
+   "entropy per-image": {
+    "point": 0.4554,
+    "lo": 0.4437,
+    "hi": 0.4678
+   },
+   "random": {
+    "point": 0.3842,
+    "lo": 0.3681,
+    "hi": 0.4001
+   }
+  },
+  "share_minus": {
+   "pixel (deployed)": {
+    "point": 0.0541,
+    "lo": 0.036,
+    "hi": 0.0718
+   },
+   "entropy per-image": {
+    "point": 0.1252,
+    "lo": 0.1031,
+    "hi": 0.1455
+   },
+   "random": {
+    "point": 0.1964,
+    "lo": 0.1719,
+    "hi": 0.2202
+   }
+  },
+  "boundary_share": {
+   "class-balanced": {
+    "point": 0.43,
+    "lo": 0.4163,
+    "hi": 0.4429
+   },
+   "pixel (deployed)": {
+    "point": 0.4112,
+    "lo": 0.3976,
+    "hi": 0.4247
+   },
+   "entropy per-image": {
+    "point": 0.3477,
+    "lo": 0.3396,
+    "hi": 0.3555
+   },
+   "random": {
+    "point": 0.3035,
+    "lo": 0.2928,
+    "hi": 0.3146
+   }
+  },
+  "boundary_share_minus": {
+   "pixel (deployed)": {
+    "point": 0.0188,
+    "lo": 0.0047,
+    "hi": 0.032
+   },
+   "entropy per-image": {
+    "point": 0.0823,
+    "lo": 0.0673,
+    "hi": 0.0971
+   },
+   "random": {
+    "point": 0.1265,
+    "lo": 0.11,
+    "hi": 0.1427
+   }
+  }
+ },
+ "adopt": true
+}

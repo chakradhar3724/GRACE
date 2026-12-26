@@ -90,6 +90,9 @@ def parse_args():
     ap.add_argument("--features", action="store_true", help="log Phase 4 estimator features")
     ap.add_argument("--stream", action="store_true", help="pass 1 only, keep nothing in RAM")
     ap.add_argument("--shard", default="0/1", help="i/n: every n-th image starting at i")
+    ap.add_argument("--class-deltas", action="store_true", help="also write class_deltas.npz: per window the change in "
+                    "per-class intersection / predicted area when only it is refined, and per image the class areas of "
+                    "refine none / all (what mIoU is computed from)")
     ap.add_argument("--scores", help="CSV (name, win, <selector>...) of extra pass-2 selectors")
     return ap.parse_args()
 
@@ -292,6 +295,8 @@ def main():
 
     # ------------------------------------------------ pass 1
     store, rows = [], []
+    cd = {k: [] for k in ("row", "cls", "dI", "dP")}             # sparse, --class-deltas
+    areas = {k: [] for k in ("none_I", "none_P", "all_I", "all_P", "L")}
     direct = {"all": Scorer(C), "none": Scorer(C)}
     with torch.no_grad():
         for i, batch in enumerate(loader):
@@ -329,6 +334,13 @@ def main():
                 assert agree > 0.9999, f"re-merge differs from pipeline merge ({agree:.6f})"
             valid = gt != 255
             correct_none = int(((none_pred == gt) & valid).sum())
+            if args.class_deltas:
+                bc = lambda t: torch.bincount(t, minlength=C)[:C].int().cpu().numpy()
+                g_ = gt[valid]
+                for tag, pr_ in (("none", none_pred[valid]), ("all", all_pred[valid])):
+                    areas[f"{tag}_I"].append(bc(g_[pr_ == g_]))
+                    areas[f"{tag}_P"].append(bc(pr_))
+                areas["L"].append(bc(g_))
             sc = window_scores(base, model.logit_scale)
             if args.features:
                 torch.cuda.synchronize()
@@ -353,6 +365,14 @@ def main():
                 one[n] = True
                 p1 = final_pred(im.merged(one), ori, model)
                 dcorrect = int(((p1 == gt) & valid).sum()) - correct_none
+                if args.class_deltas:
+                    ch = valid & (p1 != none_pred)
+                    new, old, gc = p1[ch], none_pred[ch], gt[ch]
+                    dI, dP = bc(gc[new == gc]) - bc(gc[old == gc]), bc(new) - bc(old)
+                    assert int(dI.sum()) == dcorrect and int(dP.sum()) == 0
+                    nz = np.flatnonzero((dI != 0) | (dP != 0))
+                    cd["row"].append(np.full(len(nz), len(rows), dtype=np.int32))
+                    cd["cls"].append(nz.astype(np.int16)), cd["dI"].append(dI[nz]), cd["dP"].append(dP[nz])
                 rows.append({
                     "img": i, "name": names[i], "win": n, "n_windows": N, "y1": y1, "y2": y2, "x1": x1, "x2": x2,
                     "H": H, "W": W, "valid_win": nv, "valid_img": int(valid.sum()),
@@ -379,6 +399,9 @@ def main():
         w = csv.DictWriter(f, fieldnames=list(rows[0]))
         w.writeheader()
         w.writerows(rows)
+    if args.class_deltas:
+        np.savez_compressed(out / "class_deltas.npz", **{k: np.concatenate(v) for k, v in cd.items()},
+                            **{k: np.stack(v) for k, v in areas.items()}, img=np.array([r["img"] for r in rows]))
     if args.features:
         np.save(out / "emb.npy", np.concatenate(embs))
         fm = {"feature_ms_per_window_median": round(float(np.median(feat_ms)), 3),
